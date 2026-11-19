@@ -21,6 +21,10 @@
   --color-stamp: light-dark(#B3123F, #B3123F);
 }
 
+@theme inline {
+  --font-manga: var(--font-bangers), var(--font-display);
+}
+
 :root {
   color-scheme: light dark;
   --duration-instant: 120ms;
@@ -50,6 +54,82 @@ h3 {
 }
 
 @layer components {
+.briefing-desk {
+  background: linear-gradient(var(--color-night), color-mix(in oklab, var(--color-card) 90%, transparent)), url("/decors/decor-bureau-nuit.webp") center / cover;
+}
+.case-dossier {
+  border-block-start: 8px solid var(--color-paper-ink);
+  border-inline-start: 4px solid var(--color-stamp);
+}
+.case-dossier .icon-frame {
+  color: var(--color-paper-ink);
+  border-color: var(--color-paper-ink);
+}
+.opponent-card:hover:not(:disabled) { border-color: var(--camp-color); }
+.character-portrait[data-camp="agence"] { --camp-color: var(--color-cyan); }
+.character-portrait[data-camp="cercle"] { --camp-color: var(--color-cercle); }
+.character-portrait img {
+  filter: drop-shadow(1px 0 0 var(--camp-color)) drop-shadow(-1px 0 0 var(--camp-color));
+}
+.face-off-stage {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  background: var(--color-night);
+}
+.face-off-arena {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-height: 28rem;
+}
+.face-off-camp {
+  position: relative;
+  min-width: 0;
+  padding: 1.5rem 0.75rem 7rem;
+}
+.face-off-camp::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-block: 4px solid var(--camp-color);
+  background: color-mix(in oklab, var(--color-card) 94%, var(--camp-color));
+}
+.face-off-camp[data-camp="agence"]::before {
+  right: -3rem;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 6rem) 100%, 0 100%);
+}
+.face-off-camp[data-camp="cercle"]::before {
+  left: -3rem;
+  clip-path: polygon(6rem 0, 100% 0, 100% 100%, 0 100%);
+}
+.face-off-camp h2 { color: var(--camp-color); margin-bottom: 1rem; }
+.face-off-vs {
+  position: absolute;
+  left: 50%;
+  bottom: 8rem;
+  transform: translateX(-50%) rotate(-12deg);
+  padding: 0.25rem 0.75rem;
+  background: var(--color-paper);
+  color: var(--color-paper-ink);
+  font-size: 3rem;
+  line-height: 1;
+}
+.face-off-countdown {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 1rem;
+  text-align: center;
+}
+html.fx-off .face-off-arena { display: none; }
+html.fx-off .face-off-countdown { position: static; padding: 3rem; }
+@media (prefers-reduced-motion: reduce) {
+  .face-off-arena { display: none; }
+  .face-off-countdown { position: static; padding: 3rem; }
+}
+
 .skip-link {
   position: fixed;
   top: 0.75rem;

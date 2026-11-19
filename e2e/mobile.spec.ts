@@ -40,7 +40,7 @@ test.describe("DES-06 — mobile tactile", () => {
     await expect(page.getByRole("heading", { name: "Salles publiques", exact: true })).toBeVisible();
     await expectNoHorizontalScroll(page);
     await prepareRace(page, { wordCount: 40, botLevels: ["NOOB"] });
-    await expect(page.getByRole("button", { name: "Lancer la course", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Lancer l'affaire", exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Quitter la salle", exact: true })).toBeVisible();
     await expectNoHorizontalScroll(page);
     await launchRace(page);
@@ -79,7 +79,7 @@ test.describe("DES-06 — mobile tactile", () => {
 
     await page.getByRole("button", { name: "Créer une salle", exact: true }).click();
     await expect(page.getByText("En direct", { exact: true })).toBeVisible();
-    const launch = page.getByRole("button", { name: "Lancer la course", exact: true });
+    const launch = page.getByRole("button", { name: "Lancer l'affaire", exact: true });
     await expect(launch).toBeInViewport({ ratio: 1 });
     await expect(page.locator("summary").filter({ hasText: "Inviter des joueurs" })).toBeInViewport({ ratio: 1 });
     await expect(page.getByRole("heading", { name: "Participants (1)" })).toBeInViewport({ ratio: 1 });

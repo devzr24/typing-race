@@ -6,6 +6,10 @@ export async function openRoomRules(page: Page) {
   if (await details.getAttribute("open") === null) await rules.click();
 }
 
+const botLevelLabels: Record<string, string> = {
+  NOOB: "Novice", BEGINNER: "Débutant", INTERMEDIATE: "Intermédiaire", EXPERT: "Expert", IMPOSSIBLE: "Impossible",
+};
+
 export async function prepareRace(page: Page, { wordCount = 10, capacity, botLevels = ["IMPOSSIBLE"], bonusesEnabled = false }: {
   wordCount?: number; capacity?: number; botLevels?: string[]; bonusesEnabled?: boolean;
 } = {}) {
@@ -21,12 +25,11 @@ export async function prepareRace(page: Page, { wordCount = 10, capacity, botLev
     await openRoomRules(page);
     await page.getByLabel("Capacité", { exact: true }).fill(String(capacity));
     await page.getByRole("button", { name: "Enregistrer l’accès" }).click();
-    await expect(page.getByRole("button", { name: "Ajouter un bot" })).toBeEnabled();
+    await expect(page.getByRole("button", { name: /bot Novice/ })).toBeEnabled();
     await expect(page.getByLabel("Capacité", { exact: true })).toHaveValue(String(capacity));
   }
   for (const [index, level] of botLevels.entries()) {
-    await page.getByLabel("Niveau du bot").selectOption(level);
-    await page.getByRole("button", { name: "Ajouter un bot" }).click();
+    await page.getByRole("button", { name: new RegExp(`bot ${botLevelLabels[level]}`) }).click();
     await expect(page.getByText("bot", { exact: true })).toHaveCount(index + 1);
   }
   await openRoomRules(page);
@@ -39,11 +42,11 @@ export async function prepareRace(page: Page, { wordCount = 10, capacity, botLev
   await page.getByLabel("Bonus activés", { exact: true }).setChecked(bonusesEnabled);
   await page.getByRole("button", { name: "Enregistrer la configuration" }).click();
   await expect(page.getByLabel("Nombre de mots")).toHaveValue(String(wordCount));
-  await expect(page.getByRole("button", { name: "Lancer la course" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Lancer l'affaire" })).toBeEnabled();
 }
 
 export async function launchRace(page: Page) {
-  await page.getByRole("button", { name: "Lancer la course" }).click();
+  await page.getByRole("button", { name: "Lancer l'affaire" }).click();
   await expect(page.getByRole("status", { name: "Décompte" })).toBeVisible();
   await expect(page.getByLabel("Zone de frappe", { exact: true })).toBeEnabled({ timeout: 10000 });
 }
