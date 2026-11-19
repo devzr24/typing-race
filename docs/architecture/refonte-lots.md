@@ -36,7 +36,7 @@ Références de conception : [ADR 0021](../adr/0021-direction-artistique-bureau-
 | 3 | `feat/ui-adresses-refonte` | Nouvelles adresses, redirections, retour après connexion | Moyen | 2 | Fusionné (PR #30) |
 | 4 | `feat/ui-fondations` | Jetons, polices, images, composants de base, en-tête, suppression de l'ancienne interface | Grand | 3 | Fusionné (PR #32) |
 | 5 | `feat/ui-accueil-compte` | Accueil, connexion, inscription, convocation, 404, erreur | Moyen | 4 | Fusionné (PR #33) |
-| 6 | `feat/ui-jouer` | Page Jouer, fiches, « Aucune affaire ouverte » | Moyen | 4 (parallèle au 5) | À faire |
+| 6 | `feat/ui-jouer` | Page Jouer, fiches, « Aucune affaire ouverte » | Moyen | 4 (parallèle au 5) | Fait, à fusionner |
 | 7 | `feat/ui-salle` | Les quatre scènes, sélecteur d'adversaire, piste, rapport | Grand | 4 | À faire |
 | 8 | `feat/ui-dossier` | Dossier, archives, grade | Moyen | 4 (parallèle au 7) | À faire |
 | 9 | `feat/ui-animations` | Catalogue d'animations et View Transitions | Moyen | 5 à 8 | À faire |
@@ -122,6 +122,15 @@ Page à deux colonnes, mur de fiches en direct, filtres en onglets, écran « Au
 ouverte », bandeau après exclusion. `LobbyRoom` reçoit le nombre de mots, le temps limite
 et les niveaux des bots (test Vitest). Playwright : rejoindre par code, par fiche, partie
 rapide sans salle.
+
+Livré : `LobbyRoom` porte `wordCount`, `timeLimitSec`, `botLevels` ; filtres en boutons
+`dossier-tab` avec `aria-pressed` (style ajouté dans `globals.css`) ; le bouton « Rejoindre »
+d'une fiche est sous le papier (le néon `cyan` n'a pas le contraste sur `paper`) ; le code
+de salle est un `span.font-mono` dans le titre, car la règle `h1,h2,h3` non stratifiée de
+`globals.css` écrase une classe utilitaire posée sur le titre lui-même. Les formulaires
+restent ceux de `home-actions.tsx` (lot 5) : le bouton « Rejoindre » du code doit y être
+secondaire pour garder un seul bouton principal sur `/rooms`. Le nettoyage de base de
+`e2e/jouer.spec.ts` ne tourne que sur une base `localhost`.
 
 ## Lot 7 — Salle
 

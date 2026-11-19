@@ -216,10 +216,10 @@ h3 {
   background: var(--color-card);
   clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 100%, 0 100%);
 }
-.dossier-tab:is([aria-current="page"], [aria-selected="true"]) {
+.dossier-tab:is([aria-current="page"], [aria-selected="true"], [aria-pressed="true"]) {
   color: var(--color-paper-ink);
 }
-.dossier-tab:is([aria-current="page"], [aria-selected="true"])::before { background: var(--color-paper); }
+.dossier-tab:is([aria-current="page"], [aria-selected="true"], [aria-pressed="true"])::before { background: var(--color-paper); }
 
 html.fx-off *,
 html.fx-off *::before,
