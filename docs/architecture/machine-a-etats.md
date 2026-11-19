@@ -47,3 +47,38 @@ stateDiagram-v2
   salle et annule sa minuterie. `room:update: null` informe tous les abonnés.
 - Au redémarrage du processus, texte et minuteries sont perdus ; les présences
   persistées bénéficient du délai de grâce existant. L'hôte peut fermer la salle.
+
+## Scènes de la salle (refonte, ADR 0021 et 0022)
+
+Après la refonte, la page de salle affiche une scène par état du serveur, chacune dans son
+propre fichier. Le choix de la scène dépend seulement de `PublicRoom.status` et de la place
+du joueur ; aucune transition nouvelle n'est ajoutée côté serveur.
+
+```mermaid
+stateDiagram-v2
+    state "Briefing" as Briefing
+    state "Face-à-face (3 s)" as FaceAFace
+    state "Poursuite" as Poursuite
+    state "Révélation" as Revelation
+    [*] --> Briefing : EN_ATTENTE
+    Briefing --> FaceAFace : DECOMPTE
+    FaceAFace --> Poursuite : EN_COURSE
+    Poursuite --> Revelation : RESULTATS
+    Revelation --> Briefing : EN_ATTENTE (nouvelle manche)
+    Briefing --> [*] : FERMEE ou room:removed → retour sur Jouer avec bandeau
+    Poursuite --> [*] : FERMEE
+    Revelation --> [*] : FERMEE
+```
+
+| État du serveur | Scène | Variantes selon le joueur |
+| --- | --- | --- |
+| `EN_ATTENTE` | Briefing : dossier de l'affaire, équipe, sélecteur d'adversaire | Hôte : « Lancer l'affaire » ; autres : « En attente du chef d'enquête » |
+| `DECOMPTE` | Face-à-face : Agence contre Cercle, « VS », 3, 2, 1 | Sans bot du Cercle : Monsieur Corbeau seul ; effets coupés : décompte simple |
+| `EN_COURSE` | Poursuite : piste, zone de frappe, trois chiffres | Observateur : piste en grand, sans zone de frappe ; coureur arrivé : résultat provisoire |
+| `RESULTATS` | Révélation : planche manga puis rapport d'enquête | Arrivée pendant les résultats : « Vous arrivez après l'affaire » ; non-hôte : « En attente du chef d'enquête » |
+| `FERMEE` | Aucune : retour sur Jouer | Message en bandeau (expulsion, départ, fermeture) |
+
+- Pendant les 30 s de grâce après une déconnexion, toute scène affiche « Reconnexion… ».
+- On ne rejoint toujours pas une salle en course, même en observateur (PERF-03).
+- La connexion temps réel (événements, décalage d'horloge, reconnexion) est fournie à toutes
+  les scènes par le hook `useRoomConnection` (lot 2).
