@@ -36,7 +36,8 @@ test("profil modifié sans reconnexion puis historique d’une course", async ({
     name: "photo.png", mimeType: "image/png", buffer: image,
   });
   await page.getByRole("button", { name: "Téléverser la photo" }).click();
-  const avatar = header.locator("img");
+  // L'en-tête contient aussi le logo de Kei : on cible l'avatar par son adresse.
+  const avatar = header.locator('img[src*="/api/avatars/"]');
   await expect(avatar).toHaveAttribute("src", /(?:\/|%2F)api(?:\/|%2F)avatars(?:\/|%2F)/);
   await expect.poll(() => avatar.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
   await page.reload();
