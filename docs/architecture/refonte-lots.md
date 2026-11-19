@@ -38,7 +38,7 @@ Références de conception : [ADR 0021](../adr/0021-direction-artistique-bureau-
 | 5 | `feat/ui-accueil-compte` | Accueil, connexion, inscription, convocation, 404, erreur | Moyen | 4 | Fusionné (PR #33) |
 | 6 | `feat/ui-jouer` | Page Jouer, fiches, « Aucune affaire ouverte » | Moyen | 4 (parallèle au 5) | Fusionné (PR #35) |
 | 7 | `feat/ui-salle` | Les quatre scènes, sélecteur d'adversaire, piste, rapport | Grand | 4 | À faire |
-| 8 | `feat/ui-dossier` | Dossier, archives, grade | Moyen | 4 (parallèle au 7) | À faire |
+| 8 | `feat/ui-dossier` | Dossier, archives, grade | Moyen | 4 (parallèle au 7) | Fusionné (PR #40) |
 | 9 | `feat/ui-animations` | Catalogue d'animations et View Transitions | Moyen | 5 à 8 | À faire |
 | 10 | `test/qa-refonte` | Contrôle final, documentation, déploiement | Moyen | 9 | À faire |
 
