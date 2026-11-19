@@ -34,7 +34,7 @@ Références de conception : [ADR 0021](../adr/0021-direction-artistique-bureau-
 | 1 | `docs/adr-refonte` | ADR 0021 à 0023, correspondance états/scènes | Petit | 0 | Fusionné (PR #28) |
 | 2 | `refactor/room-extraction` | Extraire les comportements cachés, sans changement visible | Moyen | 0 (parallèle au 1) | Fusionné (PR #29) |
 | 3 | `feat/ui-adresses-refonte` | Nouvelles adresses, redirections, retour après connexion | Moyen | 2 | Fusionné (PR #30) |
-| 4 | `feat/ui-fondations` | Jetons, polices, images, composants de base, en-tête, suppression de l'ancienne interface | Grand | 3 | Terminé, à fusionner |
+| 4 | `feat/ui-fondations` | Jetons, polices, images, composants de base, en-tête, suppression de l'ancienne interface | Grand | 3 | Fusionné (PR #32) |
 | 5 | `feat/ui-accueil-compte` | Accueil, connexion, inscription, convocation, 404, erreur | Moyen | 4 | À faire |
 | 6 | `feat/ui-jouer` | Page Jouer, fiches, « Aucune affaire ouverte » | Moyen | 4 (parallèle au 5) | À faire |
 | 7 | `feat/ui-salle` | Les quatre scènes, sélecteur d'adversaire, piste, rapport | Grand | 4 | À faire |
