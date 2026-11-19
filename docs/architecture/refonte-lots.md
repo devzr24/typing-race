@@ -34,7 +34,7 @@ Références de conception : [ADR 0021](../adr/0021-direction-artistique-bureau-
 | 1 | `docs/adr-refonte` | ADR 0021 à 0023, correspondance états/scènes | Petit | 0 | Fusionné (PR #28) |
 | 2 | `refactor/room-extraction` | Extraire les comportements cachés, sans changement visible | Moyen | 0 (parallèle au 1) | Fusionné (PR #29) |
 | 3 | `feat/ui-adresses-refonte` | Nouvelles adresses, redirections, retour après connexion | Moyen | 2 | Fusionné (PR #30) |
-| 4 | `feat/ui-fondations` | Jetons, polices, images, composants de base, en-tête, suppression de l'ancienne interface | Grand | 3 | À faire |
+| 4 | `feat/ui-fondations` | Jetons, polices, images, composants de base, en-tête, suppression de l'ancienne interface | Grand | 3 | Terminé, à fusionner |
 | 5 | `feat/ui-accueil-compte` | Accueil, connexion, inscription, convocation, 404, erreur | Moyen | 4 | À faire |
 | 6 | `feat/ui-jouer` | Page Jouer, fiches, « Aucune affaire ouverte » | Moyen | 4 (parallèle au 5) | À faire |
 | 7 | `feat/ui-salle` | Les quatre scènes, sélecteur d'adversaire, piste, rapport | Grand | 4 | À faire |
@@ -90,6 +90,13 @@ Découpé en trois sous-lots vérifiés séparément.
 
 Critère : lint, types, Vitest et Playwright passent ; plus aucune référence aux fichiers
 supprimés.
+
+Livré (à connaître pour les lots suivants) : images `public/characters/<nom>-icone.webp`
+(128 px) et `<nom>-neutre|victoire|defaite.webp` (512 px ; Kei a aussi `reflexion`, `surpris`),
+noms `bourdon`, `complice`, `corbeau`, `doc-vega`, `fantome`, `kei`, `onyx`, `pepin`, `recrue` ;
+décors `decor-bureau-nuit`, `decor-ville-vs`. Bouton : variantes `primary`, `secondary`,
+`discreet`, `danger`. Bangers pas encore chargée (lot 7). À reprendre au lot 6 : le `h2` du
+code de salle dans `lobby-view.tsx` hérite de Barlow Condensed (règle `h1,h2,h3`) au lieu de `font-mono`.
 
 ## Lot 5 — Accueil et compte
 
