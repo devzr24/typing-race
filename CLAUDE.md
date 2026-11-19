@@ -46,6 +46,9 @@ explicitement demandée par le checkpoint, on ne la code pas, même partiellemen
 - `public/characters/`, `public/decors/` — images WebP des personnages (icônes 128 px, bustes 512 px) et décors.
 - `.claude/` — travail multi-agents : règles d'orchestration (`workflow/`), pont vers Codex
   (`scripts/delegate.ts`), sous-agents Claude (`agents/`) et skills.
+- Système UI : skills `keyclue-design` (direction condensée, chargée par tout agent qui touche l'UI),
+  `ui-captures` (captures avant/après économes) et `ui-audit` (`/ui-audit [pages]`) ; plan, garde-fous
+  à venir et points ouverts dans `docs/architecture/systeme-ui.md`.
 - `docs/adr/` — décisions d'architecture (ADR). Toute nouvelle décision structurante = nouvel ADR.
 
 ## Interface
