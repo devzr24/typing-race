@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 
 const axe = (page: import("@playwright/test").Page) =>
-  new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]);
+  new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]);
 import { expect, test, type Page } from "@playwright/test";
 import { startShortRace } from "./helpers/race";
 
