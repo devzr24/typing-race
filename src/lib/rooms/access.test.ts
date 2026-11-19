@@ -25,6 +25,14 @@ async function invitation(): Promise<CreatedInvite> {
 }
 
 describe("accès et capacité", () => {
+  it("expose la longueur, le temps limite et les niveaux des bots dans leur ordre", async () => {
+    const room = store.rooms.get(code)!;
+    expect(await command({ type: "configure", config: { ...room.config, wordCount: 40, timeLimitSec: 60 } })).toEqual({ ok: true });
+    expect(await command({ type: "addBot", level: "NOOB" })).toEqual({ ok: true });
+    expect(await command({ type: "addBot", level: "EXPERT" })).toEqual({ ok: true });
+    expect((await listLobbyRooms(store))[0]).toMatchObject({ wordCount: 40, timeLimitSec: 60, botLevels: ["NOOB", "EXPERT"] });
+  });
+
   it.each(["PUBLIQUE", "SUR_CODE", "PRIVEE"] as const)("applique la visibilité %s au code et à l’explorateur", async (visibility) => {
     await command({ type: "configureAccess", access: { visibility, capacity: 8 } });
     expect((await listLobbyRooms(store)).map((r) => r.code)).toEqual(visibility === "PUBLIQUE" ? [code] : []);

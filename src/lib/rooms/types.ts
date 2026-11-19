@@ -101,5 +101,8 @@ export type LobbyRoom = Pick<PublicRoom, "code" | "status" | "capacity"> & {
   count: number;
   textLanguage: RaceConfig["textLanguage"];
   complexity: RaceConfig["complexity"];
+  wordCount: RaceConfig["wordCount"];
+  timeLimitSec: RaceConfig["timeLimitSec"];
+  botLevels: RoomBot["level"][];
   hostName: string;
 };

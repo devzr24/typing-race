@@ -164,6 +164,8 @@ export async function listLobbyRooms(store: RoomStore): Promise<LobbyRoom[]> {
   return (await store.listRooms()).filter((r) => r.visibility === "PUBLIQUE" && r.status !== "FERMEE").map((r) => ({
     code: r.code, status: r.status, capacity: r.capacity, count: participantCount(r),
     textLanguage: r.config.textLanguage, complexity: r.config.complexity,
+    wordCount: r.config.wordCount, timeLimitSec: r.config.timeLimitSec,
+    botLevels: r.bots.map((bot) => bot.level),
     hostName: r.participants.find((p) => p.key === r.hostKey)?.displayName ?? "",
   }));
 }
