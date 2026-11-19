@@ -196,6 +196,12 @@ export const fr = {
     faceOff: "Face-à-face",
     versus: "VS",
     sidekickNumber: "{name} — n° {number}",
+    reveal: {
+      title: "Révélation", solved: "Affaire résolue !", escaped: "Le Cercle s'échappe !",
+      unsolved: "Affaire classée sans suite", localWin: "Bien joué, détective",
+      winner: "Première place", defeated: "Après la poursuite", reaction: "Le regard de Kei",
+      noFinisher: "Aucun participant n'a terminé la course.", more: "+{count}",
+    },
   },
   characters: {
     pepin: { name: "Pépin", sidekick: "Complice de Pépin" },
@@ -207,6 +213,8 @@ export const fr = {
     camps: { agence: "l'Agence", cercle: "le Cercle" },
   },
   results: {
+    report: "Rapport d'enquête", caseNumber: "Affaire n° {number}", filed: "Enquête consignée",
+    archived: "Dossier archivé", archiveDescription: "Le classement et les indices de cette affaire sont conservés dans ce rapport.",
     podium: "Podium", table: "Classement complet", rank: "Rang", participant: "Participant",
     rawMpm: "MPM brut", errors: "Erreurs", time: "Temps", status: "Statut", bonuses: "Bonus reçus",
     none: "Aucun", unavailable: "—", personalBest: "Record personnel", permalink: "Ouvrir les résultats enregistrés",

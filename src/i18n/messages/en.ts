@@ -196,6 +196,12 @@ export const en: Messages = {
     faceOff: "Face-off",
     versus: "VS",
     sidekickNumber: "{name} — no. {number}",
+    reveal: {
+      title: "Reveal", solved: "Case solved!", escaped: "The Circle escapes!",
+      unsolved: "Case closed without resolution", localWin: "Well done, detective",
+      winner: "First place", defeated: "After the chase", reaction: "Kei's perspective",
+      noFinisher: "No participant finished the race.", more: "+{count}",
+    },
   },
   characters: {
     pepin: { name: "Pépin", sidekick: "Pépin's accomplice" },
@@ -207,6 +213,8 @@ export const en: Messages = {
     camps: { agence: "the Agency", cercle: "the Circle" },
   },
   results: {
+    report: "Investigation report", caseNumber: "Case no. {number}", filed: "Investigation filed",
+    archived: "Archived case file", archiveDescription: "The standings and clues from this case are preserved in this report.",
     podium: "Podium", table: "Full standings", rank: "Rank", participant: "Participant",
     rawMpm: "Raw WPM", errors: "Errors", time: "Time", status: "Status", bonuses: "Received bonuses",
     none: "None", unavailable: "—", personalBest: "Personal best", permalink: "Open saved results",

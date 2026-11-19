@@ -184,7 +184,7 @@ test("deux joueurs terminent la même course et l’hôte la retrouve dans son h
       const text = await page.getByRole("region", { name: "Texte de la course" }).innerText();
       await input.focus();
       await page.keyboard.type(text, { delay: 55 });
-      await expect(page.getByRole("heading", { name: "Résultats de la course" })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Rapport d'enquête" })).toBeVisible();
     }));
     const saved = host.getByRole("link", { name: "Ouvrir les résultats enregistrés" });
     await expect(saved).toBeVisible();
