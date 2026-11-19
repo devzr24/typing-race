@@ -36,7 +36,7 @@ Références de conception : [ADR 0021](../adr/0021-direction-artistique-bureau-
 | 3 | `feat/ui-adresses-refonte` | Nouvelles adresses, redirections, retour après connexion | Moyen | 2 | Fusionné (PR #30) |
 | 4 | `feat/ui-fondations` | Jetons, polices, images, composants de base, en-tête, suppression de l'ancienne interface | Grand | 3 | Fusionné (PR #32) |
 | 5 | `feat/ui-accueil-compte` | Accueil, connexion, inscription, convocation, 404, erreur | Moyen | 4 | Fusionné (PR #33) |
-| 6 | `feat/ui-jouer` | Page Jouer, fiches, « Aucune affaire ouverte » | Moyen | 4 (parallèle au 5) | Fait, à fusionner |
+| 6 | `feat/ui-jouer` | Page Jouer, fiches, « Aucune affaire ouverte » | Moyen | 4 (parallèle au 5) | Fusionné (PR #35) |
 | 7 | `feat/ui-salle` | Les quatre scènes, sélecteur d'adversaire, piste, rapport | Grand | 4 | À faire |
 | 8 | `feat/ui-dossier` | Dossier, archives, grade | Moyen | 4 (parallèle au 7) | À faire |
 | 9 | `feat/ui-animations` | Catalogue d'animations et View Transitions | Moyen | 5 à 8 | À faire |
@@ -113,7 +113,7 @@ conservé et convocation annoncée seulement pour une salle ou une invitation. P
 erreur avec Kei ; réessai par `retry`. Actions serveur inchangées. Spécifications Playwright
 adaptées (clavier, mobile, accessibilité, record et parcours visiteur → partie rapide).
 
-## Lot 6 — Jouer
+## Lot 6 — Jouer (fusionné)
 
 **ADR** : 0021, 0023. Fichiers : `src/app/rooms/page.tsx`, `lobby-view.tsx`, le type
 `LobbyRoom` dans `src/lib/rooms/`.
