@@ -11,6 +11,7 @@ export const en: Messages = {
   },
   header: {
     navigation: "Main navigation",
+    menu: "Menu",
     login: "Log in",
     logout: "Log out",
     guest: "(guest)",
@@ -40,6 +41,10 @@ export const en: Messages = {
     point: "{date}: {mpm} WPM", empty: "Take part in a race to see your progression.",
   },
   home: {
+    headline: "Hands on the keys.",
+    headlineAccent: "The race is on.",
+    joinTitle: "Join a room",
+    createTitle: "New room",
     leaveAndJoin: "Leave {code} and join",
     accountRequired: "Log in with an account to create a room.",
     hostRole: "Your role in the room",
@@ -84,6 +89,12 @@ export const en: Messages = {
     login: "Log in",
   },
   room: {
+    invitePlayers: "Invite players",
+    waitingForHost: "Waiting for the host",
+    editRules: "Edit rules",
+    viewRules: "View all rules",
+    duration: "Time limit",
+    unlimited: "Unlimited",
     access: "Room access",
     visibility: "Visibility",
     capacity: "Capacity",

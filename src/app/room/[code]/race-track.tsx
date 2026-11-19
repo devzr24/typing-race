@@ -100,7 +100,7 @@ const RacerRow = memo(function RacerRow({ racer, isSelf, bonus }: { racer: Racer
       <span className="race-status whitespace-nowrap">{m.race.statuses[racer.status]}</span>
       {bonus ? <BonusBadge key={bonus.id} grant={bonus.grant} triggered={bonus.grant.playerId === racer.id && bonus.grant.targetId !== racer.id} /> : null}
     </div>
-    <div data-racer-id={racer.id} className="h-3 rounded bg-steel px-1.5" aria-hidden="true" />
+    <div data-racer-id={racer.id} className="race-lane" aria-hidden="true" />
   </li>;
 }, (previous, next) => previous.isSelf === next.isSelf && previous.bonus === next.bonus
   && previous.racer.name === next.racer.name && previous.racer.image === next.racer.image
