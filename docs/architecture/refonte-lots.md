@@ -37,7 +37,7 @@ Références de conception : [ADR 0021](../adr/0021-direction-artistique-bureau-
 | 4 | `feat/ui-fondations` | Jetons, polices, images, composants de base, en-tête, suppression de l'ancienne interface | Grand | 3 | Fusionné (PR #32) |
 | 5 | `feat/ui-accueil-compte` | Accueil, connexion, inscription, convocation, 404, erreur | Moyen | 4 | Fusionné (PR #33) |
 | 6 | `feat/ui-jouer` | Page Jouer, fiches, « Aucune affaire ouverte » | Moyen | 4 (parallèle au 5) | Fusionné (PR #35) |
-| 7 | `feat/ui-salle` | Les quatre scènes, sélecteur d'adversaire, piste, rapport | Grand | 4 | À faire |
+| 7 | `feat/ui-salle` | Les quatre scènes, sélecteur d'adversaire, piste, rapport | Grand | 4 | En revue |
 | 8 | `feat/ui-dossier` | Dossier, archives, grade | Moyen | 4 (parallèle au 7) | À faire |
 | 9 | `feat/ui-animations` | Catalogue d'animations et View Transitions | Moyen | 5 à 8 | À faire |
 | 10 | `test/qa-refonte` | Contrôle final, documentation, déploiement | Moyen | 9 | À faire |
@@ -147,6 +147,18 @@ Découpé en trois sous-lots.
   (préchargées une fois, mesure à 30 coureurs), indicateur de reconnexion, vue observateur.
 - **7c** — révélation en planche manga, titres selon le vainqueur, rapport `/races/[id]` ;
   `race-results.test.ts` et `races/[id]/page.test.ts` adaptés en gardant leurs garanties.
+
+Livré : `room-view.tsx` aiguille vers `briefing-scene.tsx`, `face-off-scene.tsx`, `chase-scene.tsx`,
+`reveal-scene.tsx` (parties communes dans `room-scene-parts.tsx`). Correspondance niveau → personnage
+(choisie d'après les images, aucune source antérieure) : NOOB Pépin (Cercle), BEGINNER Bourdon (Agence),
+INTERMEDIATE Doc Vega (Agence), EXPERT Onyx (Cercle), IMPOSSIBLE le Fantôme (Cercle) ; sbires
+« Complice de … » (Cercle) et « Recrue de … » (Agence), numérotés. Les humains sont dans l'Agence.
+Monsieur Corbeau seulement au face-à-face sans bot du Cercle ; absent de la révélation (pas d'image
+de victoire/défaite, il ne court pas) ; le vainqueur humain est illustré par Kei `victoire`.
+Bangers chargée par `src/app/rooms/[code]/manga-font.ts` (jeton `font-manga`). Avec Effets coupés
+ou mouvement réduit, le face-à-face se réduit au décompte. L'archive `/races/[id]` ne connaît pas le
+niveau des bots : icône générique et nom enregistré. Le sélecteur d'adversaire remplace le `<select>`
+« Niveau du bot » (sélecteurs e2e : bouton nommé « … bot <Niveau> … », « Lancer l'affaire »).
 
 ## Lot 8 — Dossier
 
