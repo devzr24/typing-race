@@ -12,7 +12,7 @@ artistique), [ADR 0022](../adr/0022-animations-et-view-transitions.md) (animatio
 Règles communes :
 
 - Groupe A ne touche que `.claude/`, `CLAUDE.md` et ce fichier ; groupe B part de `master`
-  à jour **après fusion de la PR #37** (`fix/ui-fondations-audit`).
+  à jour après fusion de la PR #37 (`fix/ui-fondations-audit`, fusionnée).
 - Une branche par étape (ou par paire d'étapes parallèles sans fichier commun) ; fusion en
   commit de fusion, CI verte.
 - Captures d'écran coûteuses en tokens : seulement les pages et formats touchés, jamais la
@@ -23,18 +23,20 @@ Règles communes :
 
 | Étape | Groupe | Branche | Objectif | Dépend de | Statut |
 |---|---|---|---|---|---|
-| 1 | A | `claude/ui-systeme-groupe-a-8a047c` | Skill `keyclue-design` | — | Fait, à fusionner |
-| 4 | A | idem | Agent `ui-designer` en lecture seule, juge des captures | 1 | Fait, à fusionner |
-| 5 | A | idem | Skills `ui-captures` et `ui-audit` | 4 | Fait, à fusionner |
+| 1 | A | `chore/ui-systeme` | Skill `keyclue-design` | — | Fusionné (PR #38) |
+| 4 | A | idem | Agent `ui-designer` en lecture seule, juge des captures | 1 | Fusionné (PR #38) |
+| 5 | A | idem | Skills `ui-captures` et `ui-audit` | 4 | Fusionné (PR #38) |
 | 6 | A | — | Plugins UI externes | — | À installer par l'utilisateur |
-| 7 | A | idem | Pipeline UI dans l'orchestrateur, CLAUDE.md | 1, 4, 5 | Fait, à fusionner |
-| 2a | B | `test/ui-garde-fous` | Test Vitest : aucune couleur hors de `globals.css` | PR #37 | À faire |
-| 2b | B | `test/ui-garde-fous` | axe avec le tag `wcag22aa` | PR #37 | À faire |
-| 3 | B | `feat/ui-catalogue` | Page catalogue `/dev/ui` (développement seulement) | 2a, 2b ; accord de l'utilisateur | À faire |
+| 7 | A | idem | Pipeline UI dans l'orchestrateur, CLAUDE.md | 1, 4, 5 | Fusionné (PR #38) |
+| 2a | B | `test/ui-garde-fous` | Test Vitest : aucune couleur hors de `globals.css` | PR #37 | Fait, à fusionner |
+| 2b | B | `test/ui-garde-fous` | axe avec le tag `wcag22aa` | PR #37 | Fait, à fusionner (0 violation) |
+| 3 | B | `feat/ui-catalogue` | Page catalogue `/dev/ui` (développement seulement) | 2a, 2b, lots 7 et 8 fusionnés | À faire |
 | 2c | B | `test/ui-captures-reference` | Captures de référence Playwright + ADR | 3 | À faire |
 
-Ordre du groupe B : 2a et 2b en parallèle, puis 3, puis 2c. Les lots 7 à 9 de la refonte
-mettent ensuite à jour leurs captures de référence.
+Ordre du groupe B : 2a et 2b en parallèle, puis 3, puis 2c. Les lots 7 et 8 ayant démarré le
+2026-11-19, 3 et 2c attendent leur fusion : 3 partage `fr.ts`/`en.ts` avec eux et doit montrer
+leurs composants ; des captures de référence prises avant seraient à refaire. Le lot 9 met
+ensuite à jour ses captures de référence.
 
 ## Groupe A — connaissances et processus (`.claude/`)
 
@@ -78,13 +80,15 @@ par défaut (pas de majuscules, pas de rayon 0) contredisent la direction ; les 
 - **Objectif** : test Vitest qui échoue si une couleur hex, `rgb(`, `rgba(`, `hsl(`, `oklch(`
   apparaît dans `src/` hors de `src/app/globals.css` (tolérer les fichiers générés et les
   images).
-- **Fichiers** : `src/app/design-tokens.test.ts` (nom libre), `docs/EXIGENCES.md`.
+- **Fichiers** : `src/app/design-tokens.test.ts`, `docs/EXIGENCES.md` (DES-03).
+- **Fait** : refuse hex, fonctions de couleur et palette Tailwind par défaut ; test d'auto-détection des motifs.
 
 ### Étape 2b — axe WCAG 2.2
 
 - **Objectif** : ajouter le tag `wcag22aa` (avec `wcag2a`, `wcag2aa`, `wcag21aa`) dans
   `e2e/a11y.spec.ts` et corriger ce qu'il trouve.
-- **Fichiers** : `e2e/a11y.spec.ts`, composants concernés, `docs/EXIGENCES.md`.
+- **Fichiers** : `e2e/a11y.spec.ts`, `docs/EXIGENCES.md` (A11Y-01).
+- **Fait** : 0 violation dans les deux thèmes (cibles de 44 px déjà posées par la PR #37).
 
 ### Étape 3 — Catalogue `/dev/ui` (hors checkpoint : accord de l'utilisateur requis)
 
@@ -117,4 +121,5 @@ par défaut (pas de majuscules, pas de rayon 0) contredisent la direction ; les 
 - `fx-off` et `prefers-reduced-motion` coupent tout au lieu de fondus de 120 ms (ADR 0022) ;
   durées non exposées à Tailwind.
 - Ombre des fiches en thème clair — **change la direction : à valider**.
-- Champs sur papier (bordure `mist` ≈ 2:1) : à régler avant le lot 7.
+- Champs sur papier (bordure `mist` ≈ 2:1) : le lot 7 a démarré, il ne doit poser aucun champ
+  sur le papier (champs dans un `Panel`).
