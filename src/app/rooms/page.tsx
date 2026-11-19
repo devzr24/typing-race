@@ -5,9 +5,10 @@ import { listLobbyRooms } from "@/lib/rooms/service";
 import { QuickRaceForm } from "@/app/home-actions";
 import { LobbyView } from "./lobby-view";
 
-export default async function RoomsPage() {
-  const [m, session, rooms] = await Promise.all([getMessages(), auth(), listLobbyRooms(roomStore)]);
+export default async function RoomsPage({ searchParams }: PageProps<"/rooms">) {
+  const [m, session, rooms, { notice }] = await Promise.all([getMessages(), auth(), listLobbyRooms(roomStore), searchParams]);
   return <main id="contenu" tabIndex={-1} className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-10">
+    {notice === "roomKicked" || notice === "noLongerInRoom" ? <p role="alert" className="text-alert">{m.errors[notice]}</p> : null}
     <h1 className="text-2xl font-semibold">{m.lobby.title}</h1>
     <QuickRaceForm canCreate={session?.user?.isGuest === false} />
     <LobbyView initialRooms={rooms} />

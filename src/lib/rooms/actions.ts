@@ -1,6 +1,6 @@
 "use server";
 
-import { homePath, roomPath } from "@/lib/routes";
+import { roomsPath, roomPath } from "@/lib/routes";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { auth } from "@/auth";
@@ -88,5 +88,5 @@ export async function leaveRoomAction(formData: FormData): Promise<void> {
     const code = parsed.data;
     if ((await leaveRoom(roomStore, code, identity.key, await connectedRoomKeys(code))) !== "not-in-room") await publishDeparture(code, identity.key);
   }
-  redirect(homePath());
+  redirect(roomsPath());
 }

@@ -59,6 +59,7 @@ export const fr = {
     goToLogin: "Aller à la page de connexion",
   },
   login: {
+    nextHint: "Une convocation vous attend : connectez-vous pour la rejoindre.",
     title: "Connexion",
     github: "Continuer avec GitHub",
     discord: "Continuer avec Discord",
@@ -147,7 +148,6 @@ export const fr = {
     leave: "Quitter la salle",
     backHome: "Retour à l'accueil",
     notFoundTitle: "Salle introuvable",
-    loginRequiredTitle: "Connexion requise",
     notJoinedTitle: "Salle non rejointe",
   },
   results: {
@@ -239,7 +239,6 @@ export const fr = {
     roomClosed: "Cette salle a été fermée.",
     notInRoom: "Tu ne fais pas partie de cette salle. Rejoins-la avec son code depuis l'accueil.",
     noLongerInRoom: "Tu ne fais plus partie de cette salle.",
-    loginRequiredForRoom: "Connecte-toi ou continue en invité, puis rejoins la salle avec son code.",
     serverError: "Erreur du serveur. Recharge la page.",
   },
 };

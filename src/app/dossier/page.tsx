@@ -1,4 +1,4 @@
-import { loginPath } from "@/lib/routes";
+import { loginPath, profilePath } from "@/lib/routes";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function ProfilePage() {
   const session = await auth();
-  if (!session?.user.id || session.user.isGuest) redirect(loginPath());
+  if (!session?.user.id || session.user.isGuest) redirect(loginPath(session?.user.isGuest ? undefined : profilePath()));
   const [m, locale, user, results] = await Promise.all([
     getMessages(), getLocale(),
     prisma.user.findUniqueOrThrow({ where: { id: session.user.id } }),

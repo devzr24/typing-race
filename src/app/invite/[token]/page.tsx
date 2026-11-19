@@ -1,4 +1,4 @@
-import { roomPath } from "@/lib/routes";
+import { invitePath, loginPath, roomPath } from "@/lib/routes";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
@@ -15,8 +15,8 @@ export const metadata = { robots: { index: false, follow: false }, referrer: "no
 export default async function InvitePage({ params }: PageProps<"/invite/[token]">) {
   const [{ token }, session, m] = await Promise.all([params, auth(), getMessages()]);
   const identity = identityFromSession(session);
-  const result = identity ? await joinInvite(roomStore, token, identity, clientIp(await headers()))
-    : { ok: false as const, error: "loginRequired" as const };
+  if (!identity) redirect(loginPath(invitePath(token)));
+  const result = await joinInvite(roomStore, token, identity, clientIp(await headers()));
   if (result.ok) {
     await publishRoom(result.code);
     redirect(roomPath(result.code));

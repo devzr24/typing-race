@@ -14,12 +14,13 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: `${m.history.title} — ${m.app.name}` };
 }
 
-export default async function HistoryPage({ searchParams }: PageProps<"/history">) {
+export default async function HistoryPage({ searchParams }: PageProps<"/dossier/archives">) {
   const session = await auth();
-  if (!session?.user.id || session.user.isGuest) redirect(loginPath());
+  const query = await searchParams;
+  if (!session?.user.id || session.user.isGuest) redirect(loginPath(session?.user.isGuest ? undefined : historyPath(typeof query.page === "string" ? Number(query.page) || undefined : undefined)));
   const where = { userId: session.user.id };
-  const [m, locale, count, query] = await Promise.all([
-    getMessages(), getLocale(), prisma.raceResult.count({ where }), searchParams,
+  const [m, locale, count] = await Promise.all([
+    getMessages(), getLocale(), prisma.raceResult.count({ where }),
   ]);
   const pagination = historyPagination(query.page, count);
   const results = await prisma.raceResult.findMany({

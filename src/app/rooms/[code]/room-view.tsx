@@ -13,7 +13,7 @@ import { errorText, format } from "@/i18n/format";
 import { leaveRoomAction } from "@/lib/rooms/actions";
 import type { PublicParticipant, PublicRoom } from "@/lib/rooms/types";
 import { launchError } from "@/lib/rooms/state-machine";
-import { homePath, invitePath } from "@/lib/routes";
+import { roomsPath, invitePath } from "@/lib/routes";
 import { AddBotForm, RaceCountdown, RoomConfiguration } from "./room-configuration";
 import { RaceTrack } from "./race-track";
 import { TypingZone } from "./typing-zone";
@@ -42,7 +42,7 @@ export function RoomView({ initialRoom, selfId }: { initialRoom: PublicRoom; sel
       <>
         <h1 className="text-2xl font-semibold">{format(m.room.title, { code })}</h1>
         <p role="alert">{errorText(m, error ?? "roomClosed")}</p>
-        <Link href={homePath()} className="underline">
+        <Link href={roomsPath()} className="underline">
           {m.room.backHome}
         </Link>
       </>

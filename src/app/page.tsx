@@ -6,12 +6,11 @@ import { TypedTagline } from "@/components/effects";
 import { getMessages } from "@/i18n/server";
 import { CreateRoomForm, JoinRoomForm, QuickRaceForm } from "./home-actions";
 
-export default async function Home({ searchParams }: PageProps<"/">) {
-  const [m, session, { notice }] = await Promise.all([getMessages(), auth(), searchParams]);
+export default async function Home() {
+  const [m, session] = await Promise.all([getMessages(), auth()]);
   const canCreate = session?.user?.isGuest === false;
   return (
     <main id="contenu" tabIndex={-1} className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-4 sm:gap-6 sm:px-6 sm:py-8 lg:py-12">
-      {notice === "roomKicked" || notice === "noLongerInRoom" ? <p role="alert" className="text-alert">{m.errors[notice]}</p> : null}
       <div className="grid overflow-hidden rounded-2xl border border-line bg-card">
         <div className="relative z-10 flex min-w-0 flex-col justify-center gap-3 p-4 sm:gap-4 sm:p-6 lg:p-10">
           <h1 className="text-[clamp(1.65rem,5vw,3.75rem)] leading-none tracking-tight">

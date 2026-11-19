@@ -8,7 +8,7 @@ export const roomCodeSchema = z.string({ error: "roomCodeInvalid" }).transform(n
     const error = validateRoomCode(value);
     if (error) ctx.addIssue({ code: "custom", message: error });
   });
-/** Segment d'URL `/room/[code]` : décodage sans exception (`%E0%A4%A` → code invalide), puis règles du code. */
+/** Segment d'URL `/rooms/[code]` : décodage sans exception (`%E0%A4%A` → code invalide), puis règles du code. */
 export const roomPathCodeSchema = z.string()
   .transform((raw, ctx) => {
     try {

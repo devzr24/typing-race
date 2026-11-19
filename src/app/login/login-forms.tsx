@@ -11,11 +11,12 @@ import { GUEST_PSEUDO_MAX_LENGTH, GUEST_PSEUDO_MIN_LENGTH } from "@/lib/auth/lim
 
 const initialState: FormState = {};
 
-export function PasswordLoginForm() {
+export function PasswordLoginForm({ next }: { next: string }) {
   const { m } = useI18n();
   const [state, action, pending] = useActionState(loginWithPassword, initialState);
   return (
     <form action={action} className="flex flex-col gap-3" noValidate>
+      <input type="hidden" name="next" value={next} />
       <FormError message={state.error && errorText(m, state.error)} />
       <FormField
         id="username"
@@ -40,11 +41,12 @@ export function PasswordLoginForm() {
   );
 }
 
-export function GuestForm() {
+export function GuestForm({ next }: { next: string }) {
   const { m } = useI18n();
   const [state, action, pending] = useActionState(continueAsGuest, initialState);
   return (
     <form action={action} className="flex flex-col gap-3" noValidate>
+      <input type="hidden" name="next" value={next} />
       <FormError message={state.error && errorText(m, state.error)} />
       <FormField
         id="pseudo"
