@@ -11,7 +11,7 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import { Search, Volume2, VolumeX, Zap, ZapOff } from "lucide-react";
+import { SlidersHorizontal, Volume2, VolumeX, Zap, ZapOff } from "lucide-react";
 import { ThemeSelect } from "@/components/preferences";
 import type { Theme } from "@/i18n/config";
 import { useI18n } from "@/i18n/client";
@@ -120,18 +120,19 @@ export function FeedbackProvider({
 export function SoundToggle() {
   const { m } = useI18n();
   const { sound, setSound } = useFeedback();
-  const label = `${sound ? m.header.soundOn : m.header.soundOff} — ${m.header.soundLabel}`;
+  const label = sound ? m.header.soundOn : m.header.soundOff;
   const Icon = sound ? Volume2 : VolumeX;
   return (
     <button
       type="button"
       className="icon-frame"
+      aria-label={m.header.soundLabel}
       title={label}
       aria-pressed={sound}
       onClick={() => setSound(!sound)}
     >
       <Icon size={18} aria-hidden="true" />
-      {m.header.soundLabel}
+      {label}
     </button>
   );
 }
@@ -143,20 +144,21 @@ export function EffectsToggle() {
   const active = effects && !reducedMotion;
   const label = reducedMotion
     ? m.header.effectsReduced
-    : `${active ? m.header.effectsOn : m.header.effectsOff} — ${m.header.effectsLabel}`;
+    : active ? m.header.effectsOn : m.header.effectsOff;
   const Icon = active ? Zap : ZapOff;
   return (
     <button
       type="button"
       className="icon-frame"
-      aria-label={reducedMotion ? label : undefined}
+      // Nom = début du texte visible (WCAG 2.5.3) ; l'état passe par aria-pressed, la raison par title.
+      aria-label={m.header.effectsLabel}
       title={label}
       aria-pressed={active}
       disabled={reducedMotion}
       onClick={() => setEffects(!effects)}
     >
       <Icon size={18} aria-hidden="true" />
-      {m.header.effectsLabel}
+      {active ? m.header.effectsOn : m.header.effectsOff}
     </button>
   );
 }
@@ -194,13 +196,13 @@ export function Gadgets({ theme }: { theme: Theme | null }) {
     };
   }, [expanded]);
 
-  return <div ref={root} className="relative w-full xl:w-auto">
+  return <div ref={root} className="relative w-full md:w-auto">
     <button ref={toggle} type="button" className="icon-frame" aria-expanded={expanded}
       aria-controls={panelId} onClick={() => setExpanded(!expanded)}>
-      <Search size={18} aria-hidden="true" />{m.header.gadgets}
+      <SlidersHorizontal size={18} aria-hidden="true" />{m.header.gadgets}
     </button>
     <div id={panelId} hidden={!expanded}
-      className="z-30 mt-2 w-full rounded-xl border border-line bg-card p-4 xl:absolute xl:right-0 xl:top-full xl:w-64">
+      className="z-30 mt-2 w-full rounded-xl border border-line bg-card p-4 md:absolute md:right-0 md:top-full md:w-64">
       <div className="flex flex-col items-stretch gap-3">
         <ThemeSelect theme={theme} />
         <SoundToggle />
