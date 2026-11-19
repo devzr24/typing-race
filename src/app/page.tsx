@@ -20,7 +20,10 @@ export default async function Home() {
     where: { userId: session.user.id, outcome: "TERMINE" },
     orderBy: [{ wpm: "desc" }, { createdAt: "desc" }], take: 1,
     select: { wpm: true, accuracy: true, rank: true, outcome: true },
-  }).catch(() => []) : [];
+  }).catch((error: unknown) => {
+    console.error("Lecture du record de l'accueil impossible", error);
+    return [];
+  }) : [];
   return (
     <main id="contenu" tabIndex={-1} className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-4 sm:gap-6 sm:px-6 sm:py-8 lg:py-12">
       <div className="grid overflow-hidden rounded-xl border border-line bg-card md:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]">
