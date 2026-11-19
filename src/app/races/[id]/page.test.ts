@@ -51,10 +51,14 @@ describe("accès aux résultats persistés", () => {
       ],
     } as unknown as Awaited<ReturnType<typeof prisma.race.findFirst>>);
     const element = await RacePage(params());
-    const props = element.props.children.props;
+    const props = element.props.children[1].props;
+    expect(element.props.children[0].props.children[0].props.children).toBe(fr.results.archived);
+    expect(props.caseNumber).toBe("race");
     expect(props.selfId).toBe("result");
     expect(props.selectable).toBe(true);
     expect(props.canOpen).toBe(true);
+    expect(props.botIcons).toBeUndefined();
+    expect(props.results).toHaveLength(3);
     expect(props.results).toMatchObject([
       { name: "Runner", raceId: "race", netMpm: 50, grossMpm: 55, status: "finished", isPersonalBest: true, series: base.wpmSeries, missedKeys: base.missedKeys },
       { name: "Bot", isBot: true },
@@ -64,6 +68,6 @@ describe("accès aux résultats persistés", () => {
   });
   it.each([fr, en])("traduit les métadonnées", async (m) => {
     vi.mocked(getMessages).mockResolvedValue(m);
-    expect(await generateMetadata()).toEqual({ title: `${m.room.results} — ${m.app.name}` });
+    expect(await generateMetadata()).toEqual({ title: `${m.results.report} — ${m.app.name}` });
   });
 });

@@ -52,8 +52,7 @@ test("profil modifié sans reconnexion puis historique d’une course", async ({
   await page.goto("/");
   await page.getByRole("button", { name: "Créer une salle" }).click();
   await expect(page.getByText("En direct", { exact: true })).toBeVisible();
-  await page.getByLabel("Niveau du bot").selectOption("IMPOSSIBLE");
-  await page.getByRole("button", { name: "Ajouter un bot" }).click();
+  await page.getByRole("button", { name: /bot Impossible/ }).click();
   await expect(page.getByText("bot", { exact: true })).toBeVisible();
   await openRoomRules(page);
   await page.getByLabel("Type de texte").selectOption("ALEATOIRE");
@@ -63,8 +62,8 @@ test("profil modifié sans reconnexion puis historique d’une course", async ({
     await page.getByLabel(label, { exact: true }).uncheck();
   }
   await page.getByRole("button", { name: "Enregistrer la configuration" }).click();
-  await expect(page.getByRole("button", { name: "Lancer la course" })).toBeEnabled();
-  await page.getByRole("button", { name: "Lancer la course" }).click();
+  await expect(page.getByRole("button", { name: "Lancer l'affaire" })).toBeEnabled();
+  await page.getByRole("button", { name: "Lancer l'affaire" }).click();
   await expect(page.getByLabel("Zone de frappe", { exact: true })).toBeEnabled({ timeout: 10000 });
   const text = await page.getByRole("region", { name: "Texte de la course" }).innerText();
   await page.getByLabel("Zone de frappe", { exact: true }).focus();

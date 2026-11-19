@@ -21,6 +21,10 @@
   --color-stamp: light-dark(#B3123F, #B3123F);
 }
 
+@theme inline {
+  --font-manga: var(--font-bangers), var(--font-display);
+}
+
 :root {
   color-scheme: light dark;
   --duration-instant: 120ms;
@@ -50,6 +54,116 @@ h3 {
 }
 
 @layer components {
+.briefing-desk {
+  background: linear-gradient(var(--color-night), color-mix(in oklab, var(--color-card) 90%, transparent)), url("/decors/decor-bureau-nuit.webp") center / cover;
+}
+.case-dossier {
+  border-block-start: 8px solid var(--color-paper-ink);
+  border-inline-start: 4px solid var(--color-stamp);
+}
+.case-dossier .icon-frame {
+  color: var(--color-paper-ink);
+  border-color: var(--color-paper-ink);
+}
+/* Trois cases indépendantes, prêtes pour l'apparition séquencée du lot 9. */
+.reveal-board {
+  display: grid;
+  gap: 1rem;
+  padding: 0.75rem;
+  background: var(--color-paper-ink);
+}
+.reveal-panel {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  padding: 1.25rem;
+  color: var(--color-paper-ink);
+}
+.reveal-panel::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  content: "";
+  border: 4px solid var(--color-paper-ink);
+  background: var(--color-paper);
+  transform: skewY(-1deg);
+}
+.reveal-impact::before {
+  background: repeating-conic-gradient(from 12deg at 50% 60%, var(--color-paper) 0deg 15deg, color-mix(in oklab, var(--color-paper-ink) 10%, var(--color-paper)) 15deg 16deg);
+}
+.reveal-defeated::before { transform: skewY(1deg); }
+.reveal-verdict { padding-block: 2rem; }
+@media (min-width: 768px) {
+  .reveal-board { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+  .reveal-impact { grid-row: span 2; }
+}
+.investigation-report { border-block-start: 8px solid var(--color-paper-ink); }
+.investigation-report .report-panel :focus-visible { outline-color: var(--color-cyan); }
+.opponent-card:hover:not(:disabled) { border-color: var(--camp-color); }
+.character-portrait[data-camp="agence"] { --camp-color: var(--color-cyan); }
+.character-portrait[data-camp="cercle"] { --camp-color: var(--color-cercle); }
+.character-portrait img {
+  filter: drop-shadow(1px 0 0 var(--camp-color)) drop-shadow(-1px 0 0 var(--camp-color));
+}
+.face-off-stage {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  background: var(--color-night);
+}
+.face-off-arena {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-height: 28rem;
+}
+.face-off-camp {
+  position: relative;
+  min-width: 0;
+  padding: 1.5rem 0.75rem 7rem;
+}
+.face-off-camp::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-block: 4px solid var(--camp-color);
+  background: color-mix(in oklab, var(--color-card) 94%, var(--camp-color));
+}
+.face-off-camp[data-camp="agence"]::before {
+  right: -3rem;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 6rem) 100%, 0 100%);
+}
+.face-off-camp[data-camp="cercle"]::before {
+  left: -3rem;
+  clip-path: polygon(6rem 0, 100% 0, 100% 100%, 0 100%);
+}
+.face-off-camp h2 { color: var(--camp-color); margin-bottom: 1rem; }
+.face-off-vs {
+  position: absolute;
+  left: 50%;
+  bottom: 8rem;
+  transform: translateX(-50%) rotate(-12deg);
+  padding: 0.25rem 0.75rem;
+  background: var(--color-paper);
+  color: var(--color-paper-ink);
+  font-size: 3rem;
+  line-height: 1;
+}
+.face-off-countdown {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 1rem;
+  text-align: center;
+}
+html.fx-off .face-off-arena { display: none; }
+html.fx-off .face-off-countdown { position: static; padding: 3rem; }
+@media (prefers-reduced-motion: reduce) {
+  .face-off-arena { display: none; }
+  .face-off-countdown { position: static; padding: 3rem; }
+}
+
 .skip-link {
   position: fixed;
   top: 0.75rem;
@@ -74,22 +188,29 @@ h3 {
 }
 .race-row {
   content-visibility: auto;
-  contain-intrinsic-size: auto 142px;
+  contain-intrinsic-size: auto 180px;
 }
+.race-row[data-camp="agence"] { --camp-color: var(--color-cyan); }
+.race-row[data-camp="cercle"] { --camp-color: var(--color-cercle); }
+.race-row[data-self="true"] { border-inline-start-width: 4px; }
+.race-track canvas { font: 600 14px var(--font-sans); }
 .race-lane {
   position: relative;
-  height: 1rem;
-  padding-inline: 0.625rem;
+  height: 2.75rem;
+  padding-inline: 1.375rem;
+  border-block: 1px solid var(--color-line);
   border-radius: 0.25rem;
+  color: var(--camp-color);
   background:
     repeating-linear-gradient(to right, transparent 0 calc(25% - 1px), var(--color-line) calc(25% - 1px) 25%),
+    linear-gradient(to bottom, transparent calc(50% - 1px), color-mix(in oklab, var(--camp-color) 45%, var(--color-line)) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)),
     var(--color-night);
   background-origin: content-box;
 }
 .race-lane::after {
   position: absolute;
   inset-block: 0;
-  inset-inline-end: 0;
+  inset-inline-end: 0.375rem;
   width: 0.5rem;
   content: "";
   background: repeating-conic-gradient(var(--color-ink) 0% 25%, var(--color-card) 0% 50%) 0 / 0.4rem 0.4rem;
@@ -101,11 +222,29 @@ h3 {
 .race-identity {
   grid-column: 1 / -1;
 }
+.race-track[data-spectator="true"] .race-lane { height: 4.5rem; }
+.race-track[data-spectator="true"] .race-row { contain-intrinsic-size: auto 208px; }
 @media (min-width: 640px) {
-  .race-row { contain-intrinsic-size: auto 82px; }
+  .race-row { contain-intrinsic-size: auto 112px; }
+  .race-track[data-spectator="true"] .race-row { contain-intrinsic-size: auto 140px; }
   .race-row-details { grid-template-columns: minmax(0, 1fr) 5ch 10ch 14ch; }
   .race-status { grid-column: auto; }
   .race-identity { grid-column: auto; }
+}
+.race-progress {
+  height: 0.75rem;
+  margin-inline: 2px;
+  overflow: hidden;
+  border: 1px solid var(--color-cyan);
+  background: var(--color-night);
+  transform: skewX(-12deg);
+}
+.race-progress > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--color-cyan);
+  transform-origin: left;
 }
 .race-fog {
   filter: blur(3px);

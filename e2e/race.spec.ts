@@ -25,19 +25,24 @@ test("course complète avec un bot et arrivée du joueur", async ({ page }) => {
   await page.keyboard.type(text, { delay: 40 });
   await expect(track.getByRole("listitem").filter({ has: page.getByText("vous", { exact: true }) }).getByText("Arrivé", { exact: true })).toBeVisible();
   await expect(page.getByRole("region", { name: "Résultat provisoire" })).toContainText("Arrivé");
-  await expect(page.getByRole("heading", { name: "Résultats de la course" })).toBeVisible({ timeout: 30000 });
+  await expect(page.getByRole("heading", { name: "Rapport d'enquête" })).toBeVisible({ timeout: 30000 });
   const podium = page.getByRole("region", { name: "Podium", exact: true });
   const standings = page.getByRole("table", { name: "Classement complet" });
   await expect(podium).toBeVisible();
   await expect(podium.getByRole("listitem")).toHaveCount(2);
   await expect(standings).toBeVisible();
   await expect(standings.getByRole("row")).toHaveCount(3);
-  const rows = await standings.locator("tbody tr").allTextContents();
-  const podiumText = await podium.textContent();
+  // Dans la salle, le bot porte le nom de son personnage ; l'archive ne connaît pas son niveau
+  // (aucune migration) et garde le nom du bot : on compare les chiffres de chaque ligne.
+  await expect(standings.getByRole("rowheader", { name: "le Fantôme (bot)" })).toBeVisible();
+  const cells = await standings.locator("tbody td").allTextContents();
+  const podiumMpm = await podium.getByRole("listitem").allTextContents().then((items) => items.map((item) => item.match(/[\d,]+ MPM/)?.[0]));
   await page.getByRole("link", { name: "Ouvrir les résultats enregistrés" }).click();
   await expect(page).toHaveURL(/\/races\/[^/]+$/);
-  await expect(page.getByRole("table", { name: "Classement complet" }).locator("tbody tr")).toHaveText(rows);
-  await expect(page.getByRole("region", { name: "Podium", exact: true })).toHaveText(podiumText ?? "");
+  await expect(page.getByRole("table", { name: "Classement complet" }).locator("tbody td")).toHaveText(cells);
+  const archivedPodium = page.getByRole("region", { name: "Podium", exact: true }).getByRole("listitem");
+  await expect(archivedPodium).toHaveCount(podiumMpm.length);
+  expect(await archivedPodium.allTextContents().then((items) => items.map((item) => item.match(/[\d,]+ MPM/)?.[0]))).toEqual(podiumMpm);
 });
 
 test("COURSE-08 — reprendre après rechargement conserve la progression et permet l’arrivée", async ({ page }) => {
@@ -137,5 +142,5 @@ test("abandon avec confirmation puis résultats quand le bot Impossible finit", 
   await page.reload();
   await expect(page.getByRole("region", { name: "Résultat provisoire" })).toContainText("Abandon");
   await expect(page.getByLabel("Zone de frappe", { exact: true })).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: "Résultats de la course" })).toBeVisible({ timeout: 30000 });
+  await expect(page.getByRole("heading", { name: "Rapport d'enquête" })).toBeVisible({ timeout: 30000 });
 });

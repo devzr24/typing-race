@@ -6,7 +6,7 @@ import { buttonClass, inputClass, selectClass } from "@/components/form-field";
 import { useI18n } from "@/i18n/client";
 import { errorText } from "@/i18n/format";
 import { raceConfigSchema, roomAccessSchema, type HostCommand } from "@/lib/rooms/schemas";
-import type { PublicRoom, RoomBot } from "@/lib/rooms/types";
+import type { PublicRoom } from "@/lib/rooms/types";
 
 export function RoomConfiguration({ room, isHost, editable, command }: {
   room: PublicRoom; isHost: boolean; editable: boolean; command: (command: HostCommand) => void;
@@ -26,11 +26,11 @@ export function RoomConfiguration({ room, isHost, editable, command }: {
     [m.room.duration, config.timeLimitSec === null ? m.room.unlimited : duration.format(config.timeLimitSec)],
   ];
   return <section className="min-w-0 rounded-2xl border border-line bg-night" aria-labelledby="config-title">
-    <div className="flex flex-col gap-4 p-4 sm:p-5">
+    <div className="paper-card flex flex-col gap-4 p-4 sm:p-5">
       <h2 id="config-title" className="text-lg font-medium">{m.room.configuration}</h2>
       <dl className="grid grid-cols-2 gap-x-3 gap-y-4">
         {rules.map(([label, value]) => <div key={label} className="min-w-0">
-          <dt className="text-sm text-mist">{label}</dt>
+          <dt className="text-sm text-paper-ink">{label}</dt>
           <dd className="break-words font-semibold">{value}</dd>
         </div>)}
       </dl>
@@ -120,28 +120,6 @@ function RoomConfigurationFields({ room, editable, command }: {
   </div>;
 }
 
-export function AddBotForm({ disabled, command }: {
-  disabled: boolean;
-  command: (command: HostCommand) => void;
-}) {
-  const { m } = useI18n();
-  return <form onSubmit={(event) => {
-    event.preventDefault();
-    const level = new FormData(event.currentTarget).get("level") as RoomBot["level"];
-    command({ type: "addBot", level });
-  }}>
-    <fieldset disabled={disabled} className="flex flex-wrap items-end gap-2 disabled:opacity-70">
-      <label className="flex min-w-0 flex-1 flex-col gap-1 text-sm">
-        {m.room.botLevel}
-        <select name="level" className={`${selectClass} min-h-11`} defaultValue="BEGINNER">
-          {(Object.keys(m.room.botLevels) as RoomBot["level"][]).map((level) => <option key={level} value={level}>{m.room.botLevels[level]}</option>)}
-        </select>
-      </label>
-      <button type="submit" className={`${buttonClass} min-h-11`}>{m.room.addBot}</button>
-    </fieldset>
-  </form>;
-}
-
 export function RaceCountdown({ startsAt, serverNow }: { startsAt: number; serverNow: number }) {
   const { locale, m } = useI18n();
   const [remaining, setRemaining] = useState(() => Math.max(1, Math.ceil((startsAt - serverNow) / 1000)));
@@ -150,5 +128,5 @@ export function RaceCountdown({ startsAt, serverNow }: { startsAt: number; serve
     const timer = setInterval(() => setRemaining(Math.max(1, Math.ceil((startsAt - Date.now() - offset) / 1000))), 100);
     return () => clearInterval(timer);
   }, [startsAt, serverNow]);
-  return <p role="status" aria-label={m.room.countdown} className="font-mono text-4xl text-cyan">{new Intl.NumberFormat(locale).format(remaining)}</p>;
+  return <p role="status" aria-label={m.room.countdown} className="font-manga text-7xl text-cyan sm:text-8xl">{new Intl.NumberFormat(locale).format(remaining)}</p>;
 }

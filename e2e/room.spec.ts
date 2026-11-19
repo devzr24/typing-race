@@ -128,10 +128,9 @@ test("configuration et décompte synchronisés dans deux navigateurs", async ({ 
     await expect(player).toHaveURL(`/rooms/${code}`);
     await expect(host.getByText("En direct", { exact: true })).toBeVisible();
     await expect(player.getByText("En direct", { exact: true })).toBeVisible();
-    await host.getByLabel("Niveau du bot").selectOption("EXPERT");
-    await host.getByRole("button", { name: "Ajouter un bot" }).click();
+    await host.getByRole("button", { name: /Onyx.*bot Expert/ }).click();
     await expect(player.getByText("bot", { exact: true })).toBeVisible();
-    await expect(player.getByRole("listitem").filter({ hasText: "Bot-" })).toContainText("Expert");
+    await expect(player.getByRole("listitem").filter({ hasText: "Onyx" })).toContainText("Expert");
     await openRoomRules(host);
     await host.getByLabel("Type de texte").selectOption("ALEATOIRE");
     await host.getByLabel("Nombre de mots").fill("40");
@@ -140,7 +139,7 @@ test("configuration et décompte synchronisés dans deux navigateurs", async ({ 
     await expect(player.getByLabel("Nombre de mots")).toHaveValue("40");
     await expect(player.getByLabel("Type de texte")).toHaveValue("ALEATOIRE");
     await expect(player.getByLabel("Nombre de mots")).toBeDisabled();
-    await host.getByRole("button", { name: "Lancer la course" }).click();
+    await host.getByRole("button", { name: "Lancer l'affaire" }).click();
     await Promise.all([
       expect(host.getByRole("status", { name: "Décompte" })).toBeVisible(),
       expect(player.getByRole("status", { name: "Décompte" })).toBeVisible(),
@@ -178,14 +177,14 @@ test("deux joueurs terminent la même course et l’hôte la retrouve dans son h
     await host.getByRole("button", { name: "Enregistrer la configuration" }).click();
     await openRoomRules(player);
     await expect(player.getByLabel("Nombre de mots")).toHaveValue("10");
-    await host.getByRole("button", { name: "Lancer la course" }).click();
+    await host.getByRole("button", { name: "Lancer l'affaire" }).click();
     await Promise.all([host, player].map(async (page) => {
       const input = page.getByLabel("Zone de frappe", { exact: true });
       await expect(input).toBeEnabled();
       const text = await page.getByRole("region", { name: "Texte de la course" }).innerText();
       await input.focus();
       await page.keyboard.type(text, { delay: 55 });
-      await expect(page.getByRole("heading", { name: "Résultats de la course" })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Rapport d'enquête" })).toBeVisible();
     }));
     const saved = host.getByRole("link", { name: "Ouvrir les résultats enregistrés" });
     await expect(saved).toBeVisible();
