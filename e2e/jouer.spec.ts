@@ -4,6 +4,7 @@ import { Client } from "pg";
 
 async function continueAsGuest(page: Page) {
   await page.goto("/login?next=%2Frooms");
+  await page.getByRole("tab", { name: "Invité", exact: true }).click();
   await page.getByLabel("Pseudo temporaire").fill("jouer-e2e");
   await page.getByRole("button", { name: "Continuer en invité", exact: true }).click();
   await expect(page).toHaveURL("/rooms");
