@@ -35,7 +35,7 @@ Références de conception : [ADR 0021](../adr/0021-direction-artistique-bureau-
 | 2 | `refactor/room-extraction` | Extraire les comportements cachés, sans changement visible | Moyen | 0 (parallèle au 1) | Fusionné (PR #29) |
 | 3 | `feat/ui-adresses-refonte` | Nouvelles adresses, redirections, retour après connexion | Moyen | 2 | Fusionné (PR #30) |
 | 4 | `feat/ui-fondations` | Jetons, polices, images, composants de base, en-tête, suppression de l'ancienne interface | Grand | 3 | Fusionné (PR #32) |
-| 5 | `feat/ui-accueil-compte` | Accueil, connexion, inscription, convocation, 404, erreur | Moyen | 4 | À faire |
+| 5 | `feat/ui-accueil-compte` | Accueil, connexion, inscription, convocation, 404, erreur | Moyen | 4 | En relecture |
 | 6 | `feat/ui-jouer` | Page Jouer, fiches, « Aucune affaire ouverte » | Moyen | 4 (parallèle au 5) | À faire |
 | 7 | `feat/ui-salle` | Les quatre scènes, sélecteur d'adversaire, piste, rapport | Grand | 4 | À faire |
 | 8 | `feat/ui-dossier` | Dossier, archives, grade | Moyen | 4 (parallèle au 7) | À faire |
@@ -106,6 +106,12 @@ code de salle dans `lobby-view.tsx` hérite de Barlow Condensed (règle `h1,h2,h
 
 Accueil visiteur et inscrit (dernier record, champ de code gardé pour JOIN-01), connexion
 à onglets, inscription, convocation. Playwright : parcours visiteur → partie rapide.
+
+Livré pour relecture : composants du lot 4, traductions FR/EN, record limité à la meilleure
+course terminée (une ligne lue, calcul `profileStats`), onglets compte/invité, retour `next`
+conservé et convocation annoncée seulement pour une salle ou une invitation. Pages 404 et
+erreur avec Kei ; réessai par `retry`. Actions serveur inchangées. Spécifications Playwright
+adaptées (clavier, mobile, accessibilité, record et parcours visiteur → partie rapide).
 
 ## Lot 6 — Jouer
 
