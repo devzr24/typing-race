@@ -30,10 +30,7 @@ test("accueil → inscription → créer une salle → le code s'affiche", async
   await registerHost(page);
   const code = await createRoom(page);
 
-  // Le code visible est animé (décodage) ; on attend qu'il affiche le code exact.
-  // (Un second exemplaire, réservé aux lecteurs d'écran, contient toujours le code.)
-  const visibleCode = page.locator('span[aria-hidden="true"]', { hasText: new RegExp(`^${code}$`) });
-  await expect(visibleCode).toBeVisible();
+  await expect(page.getByRole("main").getByText(code, { exact: true })).toBeVisible();
   await expect(page.getByText(code, { exact: true }).first()).toBeAttached();
   await expect(page.getByRole("button", { name: "Copier" })).toBeVisible();
   await expect(page.getByText("En direct")).toBeVisible();
@@ -250,6 +247,7 @@ test("langue et thème : choix appliqués et mémorisés", async ({ page }) => {
   await expect(page.getByText("Log in with an account to create a room.")).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
 
+  await page.getByRole("button", { name: "Gadgets", exact: true }).click();
   await page.getByLabel("Theme").selectOption("dark");
   await expect(page.locator("html")).toHaveClass(/\bdark\b/);
 

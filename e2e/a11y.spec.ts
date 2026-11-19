@@ -1,14 +1,12 @@
 import AxeBuilder from "@axe-core/playwright";
 
-// Le logo est exclu : WCAG 1.4.3 exempte les logotypes, et son grésillement néon fait varier sa couleur
-// d'une image à l'autre (mesure instable). Tout le reste de la page est audité.
 const axe = (page: import("@playwright/test").Page) =>
-  new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).exclude(".logo-neon");
+  new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]);
 import { expect, test, type Page } from "@playwright/test";
 import { startShortRace } from "./helpers/race";
 
 async function audit(page: Page) {
-  // Attend la fin de l'entrée de page et les polices avant le calcul des contrastes.
+  // Attend les polices et les éventuelles cartes avant le calcul des contrastes.
   await page.evaluate(async () => {
     await document.fonts.ready;
     await Promise.all(document.getAnimations().filter((animation) =>

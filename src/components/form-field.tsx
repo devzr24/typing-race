@@ -1,3 +1,5 @@
+import { CircleAlert } from "lucide-react";
+
 type FormFieldProps = {
   id: string;
   label: string;
@@ -6,7 +8,7 @@ type FormFieldProps = {
 } & React.InputHTMLAttributes<HTMLInputElement>;
 
 export const inputClass =
-  "rounded border border-line bg-transparent px-3 py-2 aria-invalid:border-alert";
+  "rounded-md border border-mist bg-transparent px-3 py-2 aria-invalid:border-alert";
 
 export function FormField({ id, label, error, hint, className, ...inputProps }: FormFieldProps) {
   const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
@@ -20,11 +22,12 @@ export function FormField({ id, label, error, hint, className, ...inputProps }: 
         name={id}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
-        className={className ?? inputClass}
+        className={`${inputClass} ${className ?? ""}`}
         {...inputProps}
       />
       {error ? (
-        <p id={`${id}-error`} className="text-sm text-alert">
+        <p id={`${id}-error`} className="flex items-start gap-2 text-sm text-alert">
+          <CircleAlert size={18} className="shrink-0" aria-hidden="true" />
           {error}
         </p>
       ) : hint ? (
@@ -39,23 +42,21 @@ export function FormField({ id, label, error, hint, className, ...inputProps }: 
 export function FormError({ message }: { message?: string }) {
   if (!message) return null;
   return (
-    <p role="alert" className="rounded border border-alert px-3 py-2 text-sm text-alert">
+    <p role="alert" className="flex items-start gap-2 rounded-md border border-alert px-3 py-2 text-sm text-alert">
+      <CircleAlert size={18} className="shrink-0" aria-hidden="true" />
       {message}
     </p>
   );
 }
 
-/** Bouton secondaire : contour (couleur line). */
-// fx-ring(-hover) : bordure néon animée ; fx-magnetic : suit la souris et s'enfonce au clic.
+/** Bouton secondaire : contour incliné, sans incliner le texte. */
 export const buttonClass =
-  "fx-ring fx-ring-hover fx-magnetic inline-flex items-center justify-center rounded border border-line px-4 py-2 font-medium hover:bg-card disabled:opacity-50";
+  "button-secondary inline-flex min-h-11 items-center justify-center gap-2 px-5 py-2 font-display text-xl font-semibold uppercase text-cyan disabled:opacity-50";
 
-/** Bouton principal (signature) : fond neon, texte night (le blanc manque de contraste en foncé). */
+/** La découpe est portée par le fond : l'anneau de focus reste entier. */
 export const primaryButtonClass =
-  // sfx-primary : repère pour le son au survol (src/components/effects.tsx).
-  "sfx-primary fx-ring fx-magnetic inline-flex items-center justify-center rounded border border-neon bg-neon px-4 py-2 font-semibold text-night hover:opacity-90 disabled:opacity-50";
+  "button-primary inline-flex min-h-11 items-center justify-center gap-2 px-6 py-2 font-display text-xl font-extrabold uppercase text-night disabled:opacity-50";
 
-/** Gros bouton principal, avec une légère lueur néon. */
-export const heroButtonClass = `${primaryButtonClass} glow-neon py-3 text-lg`;
+export const heroButtonClass = `${primaryButtonClass} min-h-14 px-8 py-3 text-2xl`;
 
-export const selectClass = "rounded border border-line bg-night px-2 py-1 text-sm";
+export const selectClass = "rounded-md border border-mist bg-night px-2 py-1 text-sm aria-invalid:border-alert";

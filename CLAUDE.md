@@ -39,9 +39,11 @@ explicitement demandée par le checkpoint, on ne la code pas, même partiellemen
 - `src/app/rooms/[code]` — page de salle (liste des participants en direct).
 - `src/i18n/` — langues (ADR 0009) : `messages/fr.ts` (référence) et `en.ts`, `format()`,
   `errorText()`, lecture des cookies `lang`/`theme`.
-- `src/app/globals.css` — SEUL endroit des couleurs, polices et effets visuels (direction artistique Keyclue, ADR 0010).
-- `src/components/effects.tsx`, `clue-network.tsx` — intro, slogan tapé, réseau d'indices, boutons Son / Effets.
-- `src/components/motion-effects.tsx` — halo du curseur, boutons magnétiques, code décodé ; `src/app/template.tsx` — transition de page.
+- `src/app/globals.css` — SEUL endroit des couleurs, polices, durées et effets visuels (ADR 0021 et 0022).
+- `src/components/ui/` — composants de base : bouton (principal, secondaire, discret, danger), fiche,
+  tampon, onglets, carte de joueur, champ, champ de code, bulle de Kei, bandeau.
+- `src/components/gadgets.tsx` — panneau Gadgets (thème, Son, Effets) et contexte des sons et effets.
+- `public/characters/`, `public/decors/` — images WebP des personnages (icônes 128 px, bustes 512 px) et décors.
 - `.claude/` — travail multi-agents : règles d'orchestration (`workflow/`), pont vers Codex
   (`scripts/delegate.ts`), sous-agents Claude (`agents/`) et skills.
 - `docs/adr/` — décisions d'architecture (ADR). Toute nouvelle décision structurante = nouvel ADR.
@@ -50,14 +52,16 @@ explicitement demandée par le checkpoint, on ne la code pas, même partiellemen
 
 - **Aucun texte en dur** dans les composants : tout passe par `src/i18n/messages/` (FR et EN).
   Les validations et actions renvoient des codes d'erreur (`ErrorCode`), jamais des phrases.
-- **Aucune couleur ni police en dur** : uniquement les jetons de `globals.css` (palette Keyclue) :
-  `neon` (boutons principaux), `cyan` (indices, progression), `alert` (erreurs), `ink` (texte),
-  `night` (fond), `card` (cartes), `steel` (lettre courante, avatars, route), `mist` (texte secondaire),
-  `line` (bordures) ; polices `font-logo`, `font-display`, `font-sans`, `font-mono`.
-- Texte sur fond `neon` : couleur `night`. Boutons : `primaryButtonClass` / `heroButtonClass` / `buttonClass`.
+- **Aucune couleur ni police en dur** : uniquement les jetons de `globals.css` (ADR 0021) :
+  `night` (fond), `card` (panneaux), `line` (décoratif), `ink` (texte), `mist` (texte secondaire,
+  bordures de champs), `cyan` (Agence, bouton principal, focus), `cercle` (bots du Cercle),
+  `alert` (erreurs, toujours avec icône et texte), `paper` / `paper-ink` (fiches), `stamp` (tampons) ;
+  polices `font-logo`, `font-display`, `font-sans`, `font-mono`.
+- Texte sur bouton `cyan` : couleur `night`. Boutons : `primaryButtonClass` / `heroButtonClass` / `buttonClass`
+  ou le composant `Button` de `src/components/ui/`.
 - Ne pas inventer de choix visuels : la direction artistique est celle de l'utilisateur ; ne rien ajouter sans sa demande.
 - Tout effet animé passe par le bouton « Effets » (classe `fx-off`) et respecte `prefers-reduced-motion`.
-- Animations (ADR 0011) : `motion` seulement pour les cartes de joueurs et le halo, le reste en CSS ;
+- Animations (ADR 0022) : `motion` seulement pour les ressorts des cartes et la carte de détective, le reste en CSS ;
   n'animer que `transform`/`opacity` ; vérifier le budget (≥ 50 images/s, processeur ×4) avant de fusionner.
 
 ## Documentation

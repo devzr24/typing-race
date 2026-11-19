@@ -2,7 +2,6 @@ import { roomsPath } from "@/lib/routes";
 import { ArrowUpRight, KeyRound, Plus } from "lucide-react";
 import Link from "next/link";
 import { auth } from "@/auth";
-import { TypedTagline } from "@/components/effects";
 import { getMessages } from "@/i18n/server";
 import { CreateRoomForm, JoinRoomForm, QuickRaceForm } from "./home-actions";
 
@@ -18,13 +17,13 @@ export default async function Home() {
             <span className="mt-1 block text-cyan">{m.home.headlineAccent}</span>
           </h1>
           <div className="text-sm sm:text-base">
-            <TypedTagline text={m.app.tagline} />
+            <p>{m.app.tagline}</p>
           </div>
           <div className="flex flex-wrap items-start gap-x-4 gap-y-1 sm:mt-2">
             <div className="min-w-0 grow sm:grow-0">
               <QuickRaceForm canCreate={canCreate} />
             </div>
-            <Link href={roomsPath()} className="inline-flex min-h-11 items-center gap-1 rounded px-1 text-sm font-bold text-cyan hover:underline sm:text-base">
+            <Link href={roomsPath()} className="inline-flex min-h-11 items-center gap-1 rounded px-1 text-sm font-semibold text-cyan hover:underline sm:text-base">
               {m.lobby.title}
               <ArrowUpRight aria-hidden="true" size={16} className="shrink-0" />
             </Link>

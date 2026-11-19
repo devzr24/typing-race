@@ -4,15 +4,15 @@ Identifiants : ceux de l'énoncé « Web V — Travail de session ».
 Statut : **complet**, **partiel** (une partie livrée, le reste à faire), **non fait**.
 Tests : `*.test.ts` = tests unitaires (Vitest) ; `e2e/…` = tests de bout en bout (Playwright).
 
-Mise à jour : 2026-11-13.
+Mise à jour : 2026-11-18.
 
 ## Bilan
 
 | Statut | Nombre |
 |---|---|
 | Complet | 84 |
-| Partiel | 5 |
-| Non fait | 1 |
+| Partiel | 6 |
+| Non fait | 0 |
 | **Total** | **90** |
 
 ## 3. Contraintes techniques
@@ -35,10 +35,10 @@ Mise à jour : 2026-11-13.
 | ID | Statut | Fichiers principaux | Tests associés | Notes et choix |
 |---|---|---|---|---|
 | DES-01 | partiel | `src/i18n/messages/`, `docs/DEMARCHE-CREATIVE.md` | — | Nom affiché et premières recherches documentées. Des usages du nom existent dans d’autres secteurs. Noms envisagés, justification du choix et conclusion sur l’originalité à compléter par l’étudiant. |
-| DES-02 | non fait | `docs/DEMARCHE-CREATIVE.md` | — | Croquis et logo final à fournir par l’étudiant. Le favicon actuel est celui de Next.js. |
-| DES-03 | partiel | `docs/DEMARCHE-CREATIVE.md`, `docs/adr/0010-direction-artistique-keyclue.md`, `src/app/globals.css` | — | Palette et typographies rassemblées. Moodboard de 3 à 5 références à compléter. |
+| DES-02 | partiel | `docs/DEMARCHE-CREATIVE.md`, `public/characters/`, `src/app/favicon.ico`, `src/components/site-header.tsx` | `e2e/header.spec.ts` | Logo et favicon : Kei, personnage original (ADR 0021) ; 36 images de personnages et 2 décors en WebP, PNG originaux hors dépôt. Croquis à fournir par l’étudiant. |
+| DES-03 | partiel | `docs/DEMARCHE-CREATIVE.md`, `docs/adr/0021-direction-artistique-bureau-de-l-agence.md`, `src/app/globals.css`, `src/components/ui/` | `src/components/ui/tab-navigation.test.ts` | Jetons sombre/clair, polices Barlow et composants de base de l’ADR 0021 (refonte, lot 4). Moodboard de 3 à 5 références à compléter. |
 | DES-04 | complet | `src/app/globals.css`, `src/app/rooms/[code]/race-track.tsx` | `e2e/race.spec.ts`, `e2e/perf.spec.ts` | Piste avec repères de progression et damier d’arrivée dans la palette Rue néon. Le canvas conserve son budget dans la mesure locale de 30 coureurs. |
-| DES-05 | complet | `src/components/preferences.tsx`, `src/app/layout.tsx`, `src/i18n/server.ts` | `e2e/room.spec.ts` (langue et thème) | Choix système / clair / sombre ; système par défaut. Le thème est lu dans un cookie et appliqué au rendu serveur : aucun flash au chargement (ADR 0009). |
+| DES-05 | complet | `src/components/preferences.tsx`, `src/components/gadgets.tsx`, `src/app/layout.tsx`, `src/i18n/server.ts` | `e2e/room.spec.ts` (langue et thème), `e2e/gadgets.spec.ts` | Choix système / clair / sombre ; système par défaut. Le thème est lu dans un cookie et appliqué au rendu serveur : aucun flash au chargement (ADR 0009). |
 | DES-06 | partiel | `src/app/globals.css`, `src/app/dossier/profile-forms.tsx`, `src/app/rooms/[code]/typing-zone.tsx` | `e2e/mobile.spec.ts` | Couverture Playwright à 360 px de l’accueil, de la connexion, de l’inscription, de l’explorateur, de la salle, de la course, du profil, de l’historique et des résultats enregistrés. Le champ de frappe est remplacé par le message clavier physique sur écran étroit tactile. Vérification sur téléphone physique à faire. |
 
 ## 5.2 Comptes et profil
@@ -164,7 +164,7 @@ Mise à jour : 2026-11-13.
 
 | ID | Statut | Fichiers principaux | Tests associés | Notes et choix |
 |---|---|---|---|---|
-| PERF-01 | partiel | `src/app/`, `src/components/deferred-effects.tsx`, `docs/adr/0020-piste-en-canvas.md` | Lighthouse 13.6.0 (mesures locales du 13 novembre 2026) | Build Next.js 16.4.6 sur boucle locale. Trois passages mobiles et un passage bureau à 100 dans les quatre catégories. Les mesures antérieures sur une autre machine donnaient une médiane mobile de 88 à 89. Vérifier le seuil de 90 sur l’URL finale. |
+| PERF-01 | partiel | `src/app/`, `docs/adr/0020-piste-en-canvas.md` | Lighthouse 13.6.0 (mesures locales du 13 novembre 2026) | Mesures antérieures à la refonte (lot 4 : anciens effets supprimés) ; à refaire au lot 10. Build Next.js 16.4.6 sur boucle locale. Trois passages mobiles et un passage bureau à 100 dans les quatre catégories. Les mesures antérieures sur une autre machine donnaient une médiane mobile de 88 à 89. Vérifier le seuil de 90 sur l’URL finale. |
 | PERF-02 | complet | `src/server/race-runtime.ts`, `src/server/room-socket.ts`, `src/app/rooms/[code]/typing-zone.tsx`, `src/lib/race/input-batcher.ts` | `src/server/race-runtime.test.ts`, `src/lib/race/input-batcher.test.ts` | Tampon client : au plus un paquet de 20 caractères toutes les 100 ms, ordre et séquence croissante ; serveur inchangé. Tests à fausses minuteries. |
 | PERF-03 | complet | `src/app/rooms/[code]/race-track.tsx`, `src/app/rooms/[code]/track-canvas.ts`, `src/app/rooms/[code]/room-view.tsx`, `src/app/rooms/[code]/typing-zone.tsx`, `src/lib/race/typing-state.ts`, `src/app/globals.css`, `docs/adr/0020-piste-en-canvas.md` | `e2e/perf.spec.ts` (local, hors CI), `e2e/race.spec.ts` (canvas dessiné) | Mesure locale, build de production, 30 coureurs (29 bots), CPU ×4, piste à l'écran, souris en mouvement, composition GPU activée comme dans un navigateur ordinaire : **51,7–54,7 img/s, 20 passages sur 20 ≥ 50** (avant : 41–48). Sans GPU (Chromium headless par défaut) : 49–50 (avant : 35–41). Les points des coureurs sont dessinés dans **un seul canvas** une fois par état reçu (ADR 0020) ; lignes et textes restent en DOM (liste textuelle pour les lecteurs d'écran). Écartés après mesure : interpolation (−13 à −18 img/s), `OffscreenCanvas` dans un Worker, un canvas par barre. Acquis précédents : magasin externe des états de course, textes %/MPM à 2 Hz, lignes isolées (`contain`), effets figés pendant la course. Le test `e2e/perf.spec.ts` n'est plus en `fixme`. | La vérification locale du 13 novembre 2026 avec les repères et le damier a également passé le seuil de 50 images/s.
 
@@ -175,7 +175,7 @@ Mise à jour : 2026-11-13.
 | A11Y-01 | complet | `src/app/globals.css`, `src/components/preferences.tsx` | `e2e/a11y.spec.ts` | Ajustements de mist clair/foncé, cyan clair et neon clair pour les contrastes AA calculés sur night/card. Nom des options FR/EN aligné sur le texte visible. Audit axe ajouté sur pages publiques, salle, frappe/dialogue, résultats enregistrés, profil et historique, cookies light/dark. 0 violation WCAG AA détectée par axe dans les deux thèmes (pages, salle, course, dialogue, résultats ; états survol et canvas du réseau d’indices non audités automatiquement) ; e2e exécuté sur une base de QA. |
 | A11Y-02 | complet | `src/components/site-header.tsx`, `src/app/layout.tsx`, pages de `src/app/`, `src/components/race-results.tsx` | `e2e/a11y.spec.ts` | Navigation nommée et footer global, un h1 par page, sous-titres des résultats adaptés au contexte. Classement et historique déjà en table avec caption et en-têtes. |
 | A11Y-03 | complet | `src/components/form-field.tsx`, `src/components/avatar.tsx`, `src/components/site-header.tsx`, `src/components/race-results.tsx`, `src/app/dossier/page.tsx` | `e2e/a11y.spec.ts` | Champs avec libellés, avatars décoratifs toujours accompagnés du nom, logo nommé une fois avec copies décoratives masquées. Graphiques SVG avec title/desc. |
-| A11Y-04 | complet | `src/app/globals.css`, `src/app/layout.tsx`, pages de `src/app/` | `e2e/a11y.spec.ts` | Focus visible global via ink, lien d'évitement FR/EN vers main#contenu focalisable. Tests clavier du lien, formulaire, frappe et dialogue natif (Tab : Annuler → Abandonner ; Shift+Tab : retour à Annuler, Échap, retour au champ). e2e exécuté sur une base de QA. |
+| A11Y-04 | complet | `src/app/globals.css`, `src/app/layout.tsx`, pages de `src/app/` | `e2e/a11y.spec.ts`, `e2e/header.spec.ts` | Focus visible global (anneau cyan, ADR 0021), lien d'évitement FR/EN vers main#contenu focalisable. Tests clavier du lien, formulaire, frappe et dialogue natif (Tab : Annuler → Abandonner ; Shift+Tab : retour à Annuler, Échap, retour au champ). e2e exécuté sur une base de QA. |
 
 ## 6.4 Sécurité
 

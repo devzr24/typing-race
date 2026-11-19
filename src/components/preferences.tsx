@@ -6,8 +6,6 @@ import { setLocaleAction, setThemeAction } from "@/i18n/actions";
 import { useI18n } from "@/i18n/client";
 import { LOCALES, type Theme } from "@/i18n/config";
 
-const LANGUAGE_NAMES = { fr: "FR", en: "EN" } as const;
-const LANGUAGE_FULL_NAMES = { fr: "Français", en: "English" } as const;
 const ICON_SIZE = 18;
 
 function submit(action: (formData: FormData) => Promise<void>, name: string, value: string) {
@@ -32,8 +30,8 @@ export function LanguageSelect() {
         }}
       >
         {LOCALES.map((l) => (
-          <option key={l} value={l} lang={l} aria-label={`${LANGUAGE_NAMES[l]} — ${LANGUAGE_FULL_NAMES[l]}`}>
-            {LANGUAGE_NAMES[l]}
+          <option key={l} value={l} lang={l} aria-label={m.header.languages[l]}>
+            {m.header.languageCodes[l]}
           </option>
         ))}
       </select>
@@ -51,7 +49,7 @@ export function ThemeSelect({ theme }: { theme: Theme | null }) {
   return (
     <label className="icon-frame" title={m.header.theme}>
       <Icon size={ICON_SIZE} aria-hidden="true" />
-      <span className="sr-only">{m.header.theme}</span>
+      <span>{m.header.theme}</span>
       <select
         value={value}
         onChange={(event) => {

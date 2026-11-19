@@ -5,29 +5,18 @@ import {
   use,
   useCallback,
   useEffect,
+  useId,
   useRef,
   useState,
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import { Volume2, VolumeX, Zap, ZapOff } from "lucide-react";
+import { Search, Volume2, VolumeX, Zap, ZapOff } from "lucide-react";
+import { ThemeSelect } from "@/components/preferences";
+import type { Theme } from "@/i18n/config";
 import { useI18n } from "@/i18n/client";
 import { EFFECTS_COOKIE, PREFERENCE_COOKIE_MAX_AGE, SOUND_COOKIE } from "@/i18n/config";
 import { sounds, type SoundName } from "@/lib/sound";
-
-/** Clés sessionStorage : intro et slogan ne sont joués qu'une fois par visite. */
-export const INTRO_SEEN_KEY = "keyclue-intro";
-export const TAGLINE_TYPED_KEY = "keyclue-tagline";
-
-/**
- * Script exécuté dans <head>, avant l'affichage : décide sans flash si l'intro et le slogan tapé
- * doivent être joués. S'il échoue, l'intro se termine quand même seule (animation CSS).
- */
-export const EFFECTS_BOOT_SCRIPT = `(function(){var d=document.documentElement;try{
-var calm=d.classList.contains("fx-off")||matchMedia("(prefers-reduced-motion: reduce)").matches;
-if(calm||sessionStorage.getItem("${INTRO_SEEN_KEY}")){d.classList.add("intro-skip")}else{sessionStorage.setItem("${INTRO_SEEN_KEY}","1")}
-if(!calm&&!sessionStorage.getItem("${TAGLINE_TYPED_KEY}")){d.classList.add("type-tagline")}
-}catch(e){d.classList.add("intro-skip")}})();`;
 
 function writeCookie(name: string, value: string | null) {
   document.cookie =
@@ -47,7 +36,7 @@ function useReducedMotion(): boolean {
   return useSyncExternalStore(
     subscribeReducedMotion,
     () => matchMedia("(prefers-reduced-motion: reduce)").matches,
-    () => false,
+    () => true, // Pas de mouvement avant de connaître la préférence du navigateur.
   );
 }
 
@@ -106,7 +95,7 @@ export function FeedbackProvider({
   useEffect(() => {
     let lastHovered: Element | null = null;
     const onOver = (event: PointerEvent) => {
-      const target = (event.target as Element | null)?.closest(".sfx-primary") ?? null;
+      const target = (event.target as Element | null)?.closest(".button-primary") ?? null;
       if (target && target !== lastHovered) play("hover");
       lastHovered = target;
     };
@@ -137,12 +126,12 @@ export function SoundToggle() {
     <button
       type="button"
       className="icon-frame"
-      aria-label={label}
       title={label}
       aria-pressed={sound}
       onClick={() => setSound(!sound)}
     >
       <Icon size={18} aria-hidden="true" />
+      {m.header.soundLabel}
     </button>
   );
 }
@@ -160,82 +149,63 @@ export function EffectsToggle() {
     <button
       type="button"
       className="icon-frame"
-      aria-label={label}
+      aria-label={reducedMotion ? label : undefined}
       title={label}
       aria-pressed={active}
       disabled={reducedMotion}
       onClick={() => setEffects(!effects)}
     >
       <Icon size={18} aria-hidden="true" />
+      {m.header.effectsLabel}
     </button>
   );
 }
 
-/** Écran d'intro (le rendu et l'animation sont en CSS) : un clic ou une touche le passe. */
-export function Intro({ name }: { name: string }) {
-  useEffect(() => {
-    const root = document.documentElement;
-    if (root.classList.contains("intro-skip")) return;
-    const skip = () => root.classList.add("intro-skip");
-    const timer = setTimeout(skip, 1200);
-    window.addEventListener("pointerdown", skip, { once: true });
-    window.addEventListener("keydown", skip, { once: true });
-    return () => {
-      clearTimeout(timer);
-      window.removeEventListener("pointerdown", skip);
-      window.removeEventListener("keydown", skip);
-    };
-  }, []);
-  return (
-    <div className="intro" aria-hidden="true">
-      <span className="intro-word">{name}</span>
-    </div>
-  );
+/** Effets autorisés pour les cartes de joueurs existantes. */
+export function useEffectsEnabled(): boolean {
+  const { effects, reducedMotion } = useFeedback();
+  return effects && !reducedMotion;
 }
 
-/** Slogan tapé lettre par lettre (une fois par visite), puis affiché en entier. */
-export function TypedTagline({ text }: { text: string }) {
-  // Rendu serveur : texte complet (masqué en CSS si html.type-tagline, le temps que la frappe démarre).
-  const visible = useRef<HTMLSpanElement>(null);
-  const { effects, reducedMotion } = useFeedback();
+export function Gadgets({ theme }: { theme: Theme | null }) {
+  const { m } = useI18n();
+  const [expanded, setExpanded] = useState(false);
+  const panelId = useId();
+  const root = useRef<HTMLDivElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const root = document.documentElement;
-    const field = visible.current;
-    if (!field) return;
-    field.textContent = text;
-    if (!effects || reducedMotion) {
-      root.classList.remove("type-tagline");
-      return;
-    }
-    if (!root.classList.contains("type-tagline")) return;
-    sessionStorage.setItem(TAGLINE_TYPED_KEY, "1");
-    let index = 0;
-    let timer: ReturnType<typeof setInterval>;
-    const delay = setTimeout(() => {
-      timer = setInterval(() => {
-        index += 1;
-        field.textContent = text.slice(0, index);
-        if (index === 1) root.classList.remove("type-tagline");
-        if (index >= text.length) clearInterval(timer);
-      }, 35);
-    }, 1200);
-    return () => {
-      clearTimeout(delay);
-      clearInterval(timer);
+    if (!expanded) return;
+    const outside = (event: PointerEvent) => {
+      if (event.target instanceof Node && !root.current?.contains(event.target)) setExpanded(false);
     };
-  }, [text, effects, reducedMotion]);
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopPropagation();
+      setExpanded(false);
+      toggle.current?.focus();
+    };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", escape, true);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("keydown", escape, true);
+    };
+  }, [expanded]);
 
-  return (
-    <p className="grid font-mono">
-      <span className="sr-only">{text}</span>
-      <span aria-hidden="true" className="invisible col-start-1 row-start-1">
-        {text}<span className="tagline-cursor" />
-      </span>
-      <span aria-hidden="true" className="tagline-visible col-start-1 row-start-1">
-        <span ref={visible}>{text}</span>
-        <span className="tagline-cursor" />
-      </span>
-    </p>
-  );
+  return <div ref={root} className="relative w-full xl:w-auto">
+    <button ref={toggle} type="button" className="icon-frame" aria-expanded={expanded}
+      aria-controls={panelId} onClick={() => setExpanded(!expanded)}>
+      <Search size={18} aria-hidden="true" />{m.header.gadgets}
+    </button>
+    <div id={panelId} hidden={!expanded}
+      className="z-30 mt-2 w-full rounded-xl border border-line bg-card p-4 xl:absolute xl:right-0 xl:top-full xl:w-64">
+      <div className="flex flex-col items-stretch gap-3">
+        <ThemeSelect theme={theme} />
+        <SoundToggle />
+        <EffectsToggle />
+      </div>
+    </div>
+  </div>;
 }

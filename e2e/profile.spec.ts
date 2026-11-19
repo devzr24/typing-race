@@ -18,9 +18,14 @@ test("profil modifié sans reconnexion puis historique d’une course", async ({
   await expect(page).toHaveURL("/");
 
   const header = page.getByRole("banner");
-  await header.getByRole("link", { name: "Historique", exact: true }).click();
+  await header.getByRole("link", { name: "Mon dossier", exact: true }).click();
+  await expect(header.getByRole("link", { name: "Mon dossier", exact: true })).toHaveAttribute("aria-current", "page");
+  const tabs = page.getByRole("navigation", { name: "Mon dossier", exact: true });
+  await tabs.getByRole("link", { name: "Archives", exact: true }).click();
+  await expect(tabs.getByRole("link", { name: "Archives", exact: true })).toHaveAttribute("aria-current", "page");
   await expect(page.getByText("Tu n’as pas encore participé à une course.")).toBeVisible();
-  await header.getByRole("link", { name: "Profil", exact: true }).click();
+  await tabs.getByRole("link", { name: "Profil", exact: true }).click();
+  await expect(tabs.getByRole("link", { name: "Profil", exact: true })).toHaveAttribute("aria-current", "page");
   const name = `joueur-${crypto.randomUUID().slice(0, 8)}`;
   await page.getByLabel("Pseudonyme d’affichage", { exact: true }).fill(name);
   await page.getByRole("button", { name: "Enregistrer le pseudonyme" }).click();
@@ -31,7 +36,8 @@ test("profil modifié sans reconnexion puis historique d’une course", async ({
     name: "photo.png", mimeType: "image/png", buffer: image,
   });
   await page.getByRole("button", { name: "Téléverser la photo" }).click();
-  const avatar = header.locator("img");
+  // L'en-tête contient aussi le logo de Kei : on cible l'avatar par son adresse.
+  const avatar = header.locator('img[src*="/api/avatars/"]');
   await expect(avatar).toHaveAttribute("src", /(?:\/|%2F)api(?:\/|%2F)avatars(?:\/|%2F)/);
   await expect.poll(() => avatar.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
   await page.reload();
@@ -61,7 +67,8 @@ test("profil modifié sans reconnexion puis historique d’une course", async ({
   const persisted = page.getByRole("link", { name: "Ouvrir les résultats enregistrés" });
   await expect(persisted).toBeVisible({ timeout: 30000 });
   const resultUrl = await persisted.getAttribute("href");
-  await header.getByRole("link", { name: "Historique", exact: true }).click();
+  await header.getByRole("link", { name: "Mon dossier", exact: true }).click();
+  await tabs.getByRole("link", { name: "Archives", exact: true }).click();
   const rows = page.getByRole("table", { name: "Historique", exact: true }).locator("tbody tr");
   await expect(rows).toHaveCount(1);
   await expect(rows.getByRole("link")).toHaveAttribute("href", resultUrl!);
