@@ -16,6 +16,7 @@ test("profil modifié sans reconnexion puis historique d’une course", async ({
   await page.getByLabel("Confirmer le mot de passe").fill("Password-e2e-123");
   await page.getByRole("button", { name: "Créer mon compte" }).click();
   await expect(page).toHaveURL("/");
+  await expect(page.getByText("Termine une première course pour ouvrir ton dossier de records.", { exact: true })).toBeVisible();
 
   const header = page.getByRole("banner");
   await header.getByRole("link", { name: "Mon dossier", exact: true }).click();
@@ -76,4 +77,10 @@ test("profil modifié sans reconnexion puis historique d’une course", async ({
   await expect(page).toHaveURL(resultUrl!);
   await expect(page.getByRole("table", { name: "Classement complet" })).toBeVisible();
   await expect(page.getByRole("table", { name: "Classement complet" }).getByText(name, { exact: true })).toBeVisible();
+  await page.goto("/dossier");
+  const bestWpm = await page.getByText("Meilleur MPM", { exact: true }).locator("..").locator("dd").innerText();
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(`Bon retour, ${name}.`);
+  await expect(page.getByText("Dernier record", { exact: true })).toBeVisible();
+  await expect(page.getByText(`${bestWpm} MPM`, { exact: true })).toBeVisible();
 });

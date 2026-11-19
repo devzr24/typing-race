@@ -29,11 +29,15 @@ for (const theme of ["light", "dark"]) {
       await context.addCookies([{ name: "theme", value: theme, url: baseURL ?? "http://localhost:3100" }]);
     });
 
-    for (const route of ["/", "/login", "/register", "/rooms"]) {
+    for (const route of ["/", "/login", "/register", "/rooms", "/page-inconnue-e2e"]) {
       test(`WCAG AA ${route}`, async ({ page }) => {
         await page.goto(route);
         await expect(page.locator("html")).toHaveClass(new RegExp(`\\b${theme}\\b`));
         await audit(page);
+        if (route === "/login") {
+          await page.getByRole("tab", { name: "Invité", exact: true }).click();
+          await audit(page);
+        }
       });
     }
 
