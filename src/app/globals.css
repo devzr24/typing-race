@@ -1,59 +1,47 @@
 @import "tailwindcss";
 
-/*
- * SEUL endroit où sont définies les couleurs, les polices et les effets (direction artistique Keyclue).
- * Chaque couleur : light-dark(valeur thème pâle, valeur thème foncé).
- * Les polices sont chargées par next/font dans src/app/layout.tsx, qui fournit les variables
- * --font-monoton, --font-righteous, --font-nunito et --font-jetbrains-mono utilisées ici.
- */
+/* Seul endroit des couleurs, polices et effets : ADR 0021 et 0022. */
 @theme {
-  --font-logo: var(--font-monoton), system-ui, sans-serif; /* nom « Keyclue », intro */
-  --font-display: var(--font-righteous), system-ui, sans-serif; /* titres */
-  --font-sans: var(--font-nunito), system-ui, sans-serif; /* texte */
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace; /* code de salle, texte tapé */
+  --font-logo: var(--font-barlow-condensed-italic), system-ui, sans-serif;
+  --font-display: var(--font-barlow-condensed), system-ui, sans-serif;
+  --font-sans: var(--font-barlow), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+  --text-xs: 0.875rem;
 
-  --color-neon: light-dark(#d51a5e, #fc2574); /* signature : boutons principaux */
-  --color-cyan: light-dark(#07798b, #0ee8f7); /* indice : bonus, progression, curseur */
-  --color-alert: light-dark(#c8102e, #fb0242); /* erreur */
-  --color-ink: light-dark(#0e1223, #e6eef7); /* texte */
-  --color-night: light-dark(#eef3f8, #0e1223); /* fond de page */
-  --color-card: light-dark(#ffffff, #113256); /* cartes */
-  --color-steel: light-dark(#c9dbea, #1b5482); /* lettre courante, avatars, route */
-  --color-mist: light-dark(#766b7c, #9f94a8); /* texte secondaire, contraste AA sur night et card */
-  /* Bordures : mist en thème pâle (contraste ≥ 3:1 sur le fond), steel en thème foncé. */
-  --color-line: light-dark(#7a6f80, #1b5482);
+  --color-night: light-dark(#F3EFE6, #0D1120);
+  --color-card: light-dark(#FFFFFF, #161C31);
+  --color-line: light-dark(#D8D1C2, #2B3352);
+  --color-ink: light-dark(#151A2B, #EEF1F8);
+  --color-mist: light-dark(#555D78, #9BA4C0);
+  --color-cyan: light-dark(#00788C, #2DD4E6);
+  --color-cercle: light-dark(#B0154F, #F0418F);
+  --color-alert: light-dark(#B83A07, #FF8A3D);
+  --color-paper: light-dark(#FFFCF5, #F1EADB);
+  --color-paper-ink: light-dark(#1C2030, #1C2030);
+  --color-stamp: light-dark(#B3123F, #B3123F);
 }
 
-/* Légère lueur néon du bouton principal. */
-@utility glow-neon {
-  box-shadow: 0 0 14px color-mix(in srgb, var(--color-neon) 55%, transparent);
-}
-
-/*
- * Thème : sans choix, on suit le système (color-scheme: light dark).
- * Un choix explicite pose la classe .light ou .dark sur <html>, rendue côté serveur
- * à partir du cookie : aucun flash au chargement.
- */
 :root {
   color-scheme: light dark;
+  --duration-instant: 120ms;
+  --duration-quick: 200ms;
+  --duration-scene: 320ms;
+  --duration-impact: 600ms;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
-:root.light {
-  color-scheme: light;
-}
-:root.dark {
-  color-scheme: dark;
-}
+:root.light { color-scheme: light; }
+:root.dark { color-scheme: dark; }
 
 body {
   background: var(--color-night);
   color: var(--color-ink);
   font-family: var(--font-sans);
 }
-
 :focus-visible {
-  outline: 3px solid var(--color-ink);
-  outline-offset: 3px;
+  outline: 2px solid var(--color-cyan);
+  outline-offset: 2px;
 }
+
 .skip-link {
   position: fixed;
   top: 0.75rem;
@@ -68,23 +56,7 @@ body {
   transform: translateY(0);
 }
 
-/* Lueur des cartes : ombre statique, seul le fondu est animé. */
-.participant-card {
-  position: relative;
-}
-.participant-card::before {
-  content: "";
-  position: absolute;
-  inset: -2px;
-  border-radius: inherit;
-  pointer-events: none;
-  box-shadow: 0 0 18px color-mix(in srgb, var(--color-neon) 60%, transparent);
-  animation: participant-glow 1.2s ease-out both;
-}
-@keyframes participant-glow {
-  from { opacity: 1; }
-  to { opacity: 0; }
-}
+.participant-card { position: relative; }
 
 /* Course : piste dessinée dans un canvas une fois par état reçu, sans interpolation. */
 .race-track,
@@ -103,7 +75,7 @@ body {
   border-radius: 0.25rem;
   background:
     repeating-linear-gradient(to right, transparent 0 calc(25% - 1px), var(--color-line) calc(25% - 1px) 25%),
-    var(--color-steel);
+    var(--color-night);
   background-origin: content-box;
 }
 .race-lane::after {
@@ -150,166 +122,25 @@ h2,
 h3 {
   font-family: var(--font-display);
 }
-
-/* ─── Écran d'intro : enseigne néon qui grésille, puis fondu (~1 s) ─────────────────────── */
-/* Animation 100 % CSS : même si le JavaScript tarde, l'écran disparaît seul et ne bloque rien. */
-.intro {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  display: grid;
-  place-items: center;
-  background: var(--color-night);
-  animation: intro-out 0.25s ease-in 0.8s forwards;
-}
-.intro-word {
-  font-family: var(--font-logo);
-  font-size: clamp(2.5rem, 13vw, 7rem);
-  text-transform: uppercase;
-  color: var(--color-neon);
-  text-shadow:
-    0 0 8px var(--color-neon),
-    0 0 24px var(--color-neon);
-  animation: neon-flicker 0.8s steps(1, end) both;
-}
-@keyframes neon-flicker {
-  0% { opacity: 0; }
-  12% { opacity: 1; }
-  20% { opacity: 0.15; }
-  30% { opacity: 1; }
-  40% { opacity: 0.3; }
-  52% { opacity: 1; }
-  100% { opacity: 1; }
-}
-@keyframes intro-out {
-  to { opacity: 0; visibility: hidden; }
+:is(h1, h2, h3):is(.text-sm, .text-lg) {
+  font-size: 1.25rem;
 }
 
-/* ─── Slogan qui se tape ───────────────────────────────────────────────────────────────── */
-.tagline-cursor {
-  display: inline-block;
-  width: 0.55em;
-  height: 1.1em;
-  margin-left: 0.1em;
-  vertical-align: text-bottom;
-  background: var(--color-cyan);
-  animation: cursor-blink 1s steps(1, end) infinite;
-}
-@keyframes cursor-blink {
-  50% { opacity: 0; }
-}
-/* Avant que le JavaScript prenne le relais, le slogan est masqué ; repli : affiché après 3 s. */
-html.type-tagline .tagline-visible {
-  visibility: hidden;
-  animation: reveal 0s linear 3s forwards;
-}
-@keyframes reveal {
-  to { visibility: visible; }
-}
-
-/* ─── Route néon en arrière-plan ───────────────────────────────────────────────────────── */
-/* Placée APRÈS le contenu (jamais sous le texte) ; en bas de l'écran quand la page est courte. */
-.road {
-  position: relative;
-  flex-shrink: 0;
-  height: 28svh;
-  min-height: 120px;
-  overflow: hidden;
-  perspective: 320px;
-  pointer-events: none;
-  opacity: 0.85;
-}
-.road::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 2px;
-  z-index: 1;
-  background: var(--color-neon);
-  box-shadow: 0 0 12px var(--color-neon);
-}
-/* Plan incliné en perspective (statique, masqué en fondu vers l'horizon). */
-.road-grid {
-  position: absolute;
-  inset: 0 -50% -100%;
-  overflow: hidden;
-  transform-origin: top center;
-  transform: rotateX(68deg);
-  mask-image: linear-gradient(to bottom, transparent, black 25%);
-}
-/* Lignes de la route : seul un transform est animé (pris en charge par la carte graphique). */
-.road-lines {
-  position: absolute;
-  inset: -64px 0 0;
-  background-image:
-    linear-gradient(var(--color-steel) 2px, transparent 2px),
-    linear-gradient(90deg, var(--color-steel) 2px, transparent 2px);
-  background-size: 64px 64px;
-  will-change: transform;
-  animation: road-move 3s linear infinite;
-}
-@keyframes road-move {
-  from { transform: translateY(0); }
-  to { transform: translateY(64px); }
-}
-/* Pendant une course, la route se fige (comme le réseau d'indices) : la piste et la frappe passent d'abord (PERF-03). */
-html.race-active .road-lines {
-  animation-play-state: paused;
-}
-/* Plus légère en thème pâle. */
-:root.light .road {
-  opacity: 0.45;
-}
-@media (prefers-color-scheme: light) {
-  :root:not(.dark) .road {
-    opacity: 0.45;
-  }
-}
-
-/* ─── Réseau d'indices (canvas) : au-dessus de la route, derrière le contenu ─────────────── */
-.clue-network {
-  position: fixed;
-  inset: 0;
-  z-index: 1;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  opacity: 0.55;
-  /* La colonne centrale est presque effacée dans le canvas lui-même (clue-network.tsx). */
-}
-/* Plus discret en thème pâle. */
-:root.light .clue-network {
-  opacity: 0.35;
-}
-@media (prefers-color-scheme: light) {
-  :root:not(.dark) .clue-network {
-    opacity: 0.35;
-  }
-}
-/* Le contenu passe au-dessus du réseau d'indices. */
-.above-effects {
-  position: relative;
-  z-index: 2;
-}
-
-/* ─── Icônes de l'en-tête : cadre arrondi, légère lueur cyan au survol ─────────────────── */
 .icon-frame {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.25rem;
-  min-width: 2.25rem;
-  height: 2.25rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
   padding: 0 0.5rem;
   border: 1px solid var(--color-line);
   border-radius: 0.75rem;
   color: var(--color-ink);
   background: transparent;
-  transition: box-shadow 0.15s ease;
 }
-.icon-frame:hover,
-.icon-frame:focus-within {
-  box-shadow: 0 0 10px color-mix(in srgb, var(--color-cyan) 55%, transparent);
+.icon-frame:hover {
+  border-color: var(--color-cyan);
 }
 .icon-frame:disabled {
   opacity: 0.5;
@@ -325,219 +156,76 @@ html.race-active .road-lines {
   color: var(--color-ink);
 }
 
-/* ─── Titre KEYCLUE : enseigne qui vacille de temps en temps, glitch au survol ───────────── */
-.logo-neon {
-  position: relative;
-  display: inline-block;
-  text-shadow:
-    0 0 6px color-mix(in srgb, var(--color-neon) 70%, transparent),
-    0 0 18px color-mix(in srgb, var(--color-neon) 40%, transparent);
-  animation: logo-flicker 7s steps(1, end) infinite;
-}
-@keyframes logo-flicker {
-  0%, 100% { opacity: 1; }
-  61% { opacity: 0.55; }
-  62% { opacity: 1; }
-  63.5% { opacity: 0.7; }
-  64.5% { opacity: 1; }
-  92% { opacity: 0.6; }
-  92.8% { opacity: 1; }
-}
-.logo-neon::before,
-.logo-neon::after {
-  content: attr(data-text);
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  text-shadow: none;
-  pointer-events: none;
-}
-.logo-neon:hover::before {
-  opacity: 0.85;
-  color: var(--color-cyan);
-  animation: glitch-a 0.35s steps(2, end) infinite;
-}
-.logo-neon:hover::after {
-  opacity: 0.85;
-  color: var(--color-neon);
-  animation: glitch-b 0.3s steps(2, end) infinite;
-}
-@keyframes glitch-a {
-  0% { clip-path: inset(10% 0 60% 0); transform: translate(-2px, 1px); }
-  50% { clip-path: inset(55% 0 15% 0); transform: translate(2px, -1px); }
-  100% { clip-path: inset(30% 0 40% 0); transform: translate(-1px, 0); }
-}
-@keyframes glitch-b {
-  0% { clip-path: inset(65% 0 5% 0); transform: translate(2px, 0); }
-  50% { clip-path: inset(5% 0 70% 0); transform: translate(-2px, 1px); }
-  100% { clip-path: inset(40% 0 35% 0); transform: translate(1px, -1px); }
-}
 
-/* ─── Boutons : bordure néon animée (neon → cyan), effet magnétique, enfoncement ─────────── */
-/* Le dégradé tourne via un transform (composité par la carte graphique, pas de repeinte). */
-.fx-ring {
+/* Seul le fond est découpé : le focus extérieur reste visible. */
+.button-primary,
+.button-secondary {
   position: relative;
   isolation: isolate;
-  overflow: hidden;
 }
-.fx-ring::before {
+.button-primary::before,
+.button-secondary::before {
   content: "";
   position: absolute;
-  top: 50%;
-  left: 50%;
-  z-index: -2;
-  /* Carré plus large que la diagonale du bouton : aucun trou pendant la rotation. */
-  width: 150%;
-  aspect-ratio: 1;
-  translate: -50% -50%;
-  background: conic-gradient(var(--color-neon), var(--color-cyan), var(--color-neon));
-  animation: fx-spin 4s linear infinite;
-}
-.fx-ring::after {
-  content: "";
-  position: absolute;
-  inset: 2px;
-  z-index: -1;
-  border-radius: 2px;
-  background: var(--fx-fill, var(--color-neon));
-}
-@keyframes fx-spin {
-  to { transform: rotate(1turn); }
-}
-/* Boutons secondaires : bordure animée au survol seulement. */
-.fx-ring-hover {
-  --fx-fill: var(--color-card);
-}
-.fx-ring-hover::before,
-.fx-ring-hover::after {
-  opacity: 0;
-  transition: opacity 0.2s ease;
-}
-.fx-ring-hover::before {
-  animation-play-state: paused; /* aucun calcul tant qu'il n'est pas visible */
-}
-.fx-ring-hover:hover::before,
-.fx-ring-hover:hover::after {
-  opacity: 1;
-  animation-play-state: running;
-}
-/* --mx / --my : décalage vers la souris, calculé par MagneticButtons (motion-effects.tsx). */
-.fx-magnetic {
-  transform: translate(var(--mx, 0px), var(--my, 0px));
-  transition: transform 0.2s ease-out;
-}
-.fx-magnetic:active:not(:disabled) {
-  transform: translate(var(--mx, 0px), var(--my, 0px)) scale(0.97);
-}
-
-/* ─── Halo cyan qui suit le curseur, scanlines rétro (derrière le contenu) ──────────────── */
-.cursor-halo {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 1;
-  width: 440px;
-  height: 440px;
-  margin: -220px 0 0 -220px;
-  border-radius: 50%;
-  pointer-events: none;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--color-cyan) 14%, transparent), transparent);
-}
-:root.light .cursor-halo {
-  opacity: 0.6;
-}
-@media (prefers-color-scheme: light) {
-  :root:not(.dark) .cursor-halo {
-    opacity: 0.6;
-  }
-}
-.scanlines {
-  position: fixed;
   inset: 0;
-  z-index: 1;
+  z-index: -1;
   pointer-events: none;
-  background: repeating-linear-gradient(
-    to bottom,
-    color-mix(in srgb, var(--color-ink) 4%, transparent) 0 1px,
-    transparent 1px 4px
-  );
 }
+.button-primary::before {
+  background: var(--color-cyan);
+  clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+}
+.button-secondary::before {
+  inset-inline: 5px;
+  border: 2px solid var(--color-cyan);
+  transform: skewX(-12deg);
+}
+.button-secondary:hover::before { background: var(--color-card); }
 
-/* ─── Transition entre les pages : fondu + léger glissement (CSS, sans attendre le JS) ──── */
-.page-enter {
-  animation: page-in 0.35s ease-out both;
+.paper-card {
+  border-radius: 0;
+  background: var(--color-paper);
+  color: var(--color-paper-ink);
+  box-shadow: 2px 2px 0 var(--color-paper-ink);
 }
-@keyframes page-in {
-  from { opacity: 0; transform: translateY(10px); }
-}
+.paper-card[data-tilt="-1"] { transform: rotate(-1deg); }
+.paper-card[data-tilt="1"] { transform: rotate(1deg); }
 
-/* Petits écrans : ni halo ni réseau d'indices (fluidité). */
-@media (max-width: 767px) {
-  .cursor-halo,
-  .clue-network {
-    display: none;
-  }
-}
+.player-card { border-inline-start: 4px solid var(--camp-color); }
+.player-card[data-camp="agence"] { --camp-color: var(--color-cyan); }
+.player-card[data-camp="cercle"] { --camp-color: var(--color-cercle); }
+.player-icon { border: 1px solid var(--camp-color); }
+.player-camp { color: var(--camp-color); }
 
-/* ─── Effets désactivés (bouton « Effets » ou préférence système) ──────────────────────── */
-html.fx-off .intro,
-html.intro-skip .intro,
-html.fx-off .road,
-html.fx-off .tagline-cursor,
-html.fx-off .clue-network,
-html.fx-off .cursor-halo,
-html.fx-off .scanlines,
-html.fx-off .fx-ring::before,
-html.fx-off .fx-ring::after,
-html.fx-off .logo-neon::before,
-html.fx-off .logo-neon::after {
-  display: none;
+.dossier-tab {
+  position: relative;
+  isolation: isolate;
+  min-height: 44px;
+  padding: 8px 28px 8px 16px;
+  color: var(--color-mist);
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 800;
+  text-transform: uppercase;
 }
-html.fx-off .participant-card::before {
-  display: none;
+.dossier-tab::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--color-card);
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 100%, 0 100%);
 }
-html.fx-off .glow-neon,
-html.fx-off .icon-frame:hover,
-html.fx-off .icon-frame:focus-within {
-  box-shadow: none;
+.dossier-tab:is([aria-current="page"], [aria-selected="true"]) {
+  color: var(--color-paper-ink);
 }
-html.fx-off .logo-neon,
-html.fx-off .page-enter {
-  animation: none;
-}
-html.fx-off .fx-magnetic,
-html.fx-off .fx-magnetic:active {
-  transform: none;
-  transition: none;
-}
+.dossier-tab:is([aria-current="page"], [aria-selected="true"])::before { background: var(--color-paper); }
+
+html.fx-off *,
+html.fx-off *::before,
+html.fx-off *::after { animation: none !important; transition: none !important; }
+html.fx-off .participant-card { transform: none !important; opacity: 1 !important; }
 @media (prefers-reduced-motion: reduce) {
-  .intro,
-  .road,
-  .tagline-cursor,
-  .clue-network,
-  .cursor-halo,
-  .scanlines,
-  .fx-ring::before,
-  .fx-ring::after,
-  .logo-neon::before,
-  .logo-neon::after {
-    display: none;
-  }
-  .participant-card::before {
-    display: none;
-  }
-  .glow-neon,
-  .icon-frame:hover,
-  .icon-frame:focus-within {
-    box-shadow: none;
-  }
-  .logo-neon,
-  .page-enter {
-    animation: none;
-  }
-  .fx-magnetic,
-  .fx-magnetic:active {
-    transform: none;
-    transition: none;
-  }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .participant-card { transform: none !important; opacity: 1 !important; }
 }
