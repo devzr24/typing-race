@@ -42,7 +42,7 @@ export async function SiteHeader({ theme }: { theme: Theme | null }) {
                 </button>
               </form>
             </div>
-          ) : <Link href={loginPath()} className={`${buttonClass} hidden xl:inline-flex`}>{m.header.login}</Link>}
+          ) : <Link href={loginPath()} className={`${buttonClass} max-xl:hidden`}>{m.header.login}</Link>}
         </div>
       </HeaderNavigation>
     </header>

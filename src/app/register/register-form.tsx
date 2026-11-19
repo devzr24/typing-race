@@ -26,6 +26,8 @@ export function RegisterForm({ next }: { next: string }) {
         id="username"
         label={m.register.username}
         autoComplete="username"
+        spellCheck={false}
+        autoCapitalize="none"
         required
         maxLength={USERNAME_MAX_LENGTH}
         hint={format(m.register.usernameHint)}

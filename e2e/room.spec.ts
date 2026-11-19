@@ -222,7 +222,7 @@ test("explorateur en direct : une salle publique créée est rejointe par la par
     const host = await hostContext.newPage();
     const player = await playerContext.newPage();
     await continueAsGuest(player, "explorateur-e2e");
-    await player.getByRole("main").getByRole("link", { name: "Jouer", exact: true }).click();
+    await player.goto("/rooms");
     await registerHost(host);
     const code = await createRoom(host);
     await expect(host.getByText("En direct", { exact: true })).toBeVisible();

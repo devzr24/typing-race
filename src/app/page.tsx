@@ -1,10 +1,11 @@
-import { profilePath, roomsPath } from "@/lib/routes";
-import { ArrowUpRight, KeyRound, Plus } from "lucide-react";
+import { profilePath } from "@/lib/routes";
+import { KeyRound, Plus } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { auth } from "@/auth";
 import { KeiBubble } from "@/components/ui/kei-bubble";
 import { PaperCard } from "@/components/ui/paper-card";
+import { Panel } from "@/components/ui/panel";
 import { Stamp } from "@/components/ui/stamp";
 import { format } from "@/i18n/format";
 import { getLocale, getMessages } from "@/i18n/server";
@@ -40,10 +41,6 @@ export default async function Home() {
             <div className="min-w-0 grow sm:grow-0">
               <QuickRaceForm canCreate={canCreate} />
             </div>
-            <Link href={roomsPath()} className="inline-flex min-h-11 items-center gap-1 rounded px-1 text-sm font-semibold text-cyan hover:underline sm:text-base">
-              {m.header.play}
-              <ArrowUpRight aria-hidden="true" size={16} className="shrink-0" />
-            </Link>
           </div>
         </div>
         <div className="flex min-w-0 flex-col justify-end gap-4 p-4 sm:p-6">
@@ -56,20 +53,20 @@ export default async function Home() {
         </div>
       </div>
       <div className="grid gap-4 sm:gap-6 md:grid-cols-2">
-        <PaperCard tilt={0} role="region" aria-labelledby="join-room-heading" className="flex flex-col gap-4 sm:p-6">
+        <Panel role="region" aria-labelledby="join-room-heading" className="flex flex-col gap-4">
           <h2 id="join-room-heading" className="flex items-center gap-2 text-2xl">
             <KeyRound aria-hidden="true" size={20} className="shrink-0" />
             {m.home.joinTitle}
           </h2>
-          <div className="rounded-xl bg-card p-4 text-ink"><JoinRoomForm /></div>
-        </PaperCard>
-        <PaperCard tilt={0} role="region" aria-labelledby="create-room-heading" className="flex flex-col gap-4 sm:p-6">
+          <JoinRoomForm />
+        </Panel>
+        <Panel role="region" aria-labelledby="create-room-heading" className="flex flex-col gap-4 self-start">
           <h2 id="create-room-heading" className="flex items-center gap-2 text-2xl">
             <Plus aria-hidden="true" size={20} className="shrink-0" />
             {m.home.createTitle}
           </h2>
-          <div className="rounded-xl bg-card p-4 text-ink"><CreateRoomForm canCreate={canCreate} /></div>
-        </PaperCard>
+          <CreateRoomForm canCreate={canCreate} />
+        </Panel>
       </div>
     </main>
   );
