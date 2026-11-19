@@ -2,7 +2,9 @@
 
 import { useSearchParams } from "next/navigation";
 import { useActionState } from "react";
-import { FormError, FormField, primaryButtonClass } from "@/components/form-field";
+import { Banner } from "@/components/ui/banner";
+import { Button } from "@/components/ui/button";
+import { Field } from "@/components/ui/field";
 import { useI18n } from "@/i18n/client";
 import { errorText, format } from "@/i18n/format";
 import type { ErrorCode } from "@/i18n/messages";
@@ -17,8 +19,8 @@ export function PasswordLoginForm({ next }: { next: string }) {
   return (
     <form action={action} className="flex flex-col gap-3" noValidate>
       <input type="hidden" name="next" value={next} />
-      <FormError message={state.error && errorText(m, state.error)} />
-      <FormField
+      {state.error ? <Banner variant="error">{errorText(m, state.error)}</Banner> : null}
+      <Field
         id="username"
         label={m.login.username}
         autoComplete="username"
@@ -26,7 +28,7 @@ export function PasswordLoginForm({ next }: { next: string }) {
         defaultValue={state.values?.username}
         error={state.fieldErrors?.username && errorText(m, state.fieldErrors.username)}
       />
-      <FormField
+      <Field
         id="password"
         label={m.login.password}
         type="password"
@@ -34,9 +36,9 @@ export function PasswordLoginForm({ next }: { next: string }) {
         required
         error={state.fieldErrors?.password && errorText(m, state.fieldErrors.password)}
       />
-      <button type="submit" className={primaryButtonClass} disabled={pending}>
+      <Button type="submit" variant="primary" disabled={pending}>
         {pending ? m.login.submitting : m.login.submit}
-      </button>
+      </Button>
     </form>
   );
 }
@@ -47,8 +49,8 @@ export function GuestForm({ next }: { next: string }) {
   return (
     <form action={action} className="flex flex-col gap-3" noValidate>
       <input type="hidden" name="next" value={next} />
-      <FormError message={state.error && errorText(m, state.error)} />
-      <FormField
+      {state.error ? <Banner variant="error">{errorText(m, state.error)}</Banner> : null}
+      <Field
         id="pseudo"
         label={m.login.pseudo}
         autoComplete="off"
@@ -59,9 +61,9 @@ export function GuestForm({ next }: { next: string }) {
         defaultValue={state.values?.pseudo}
         error={state.fieldErrors?.pseudo && errorText(m, state.fieldErrors.pseudo)}
       />
-      <button type="submit" className={primaryButtonClass} disabled={pending}>
+      <Button type="submit" variant="primary" disabled={pending}>
         {pending ? m.login.guestSubmitting : m.login.guestSubmit}
-      </button>
+      </Button>
     </form>
   );
 }
@@ -79,5 +81,5 @@ export function OAuthErrorMessage() {
   if (!code || code === "CredentialsSignin") return null;
   // Object.hasOwn : « ?error=constructor » ne doit pas lire une propriété héritée d'Object.
   const errorCode = Object.hasOwn(OAUTH_ERRORS, code) ? OAUTH_ERRORS[code] : "oauthFailed";
-  return <FormError message={errorText(m, errorCode)} />;
+  return <Banner variant="error">{errorText(m, errorCode)}</Banner>;
 }

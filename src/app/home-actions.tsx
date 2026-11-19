@@ -3,7 +3,9 @@
 import { invitePath, loginPath, roomPath, roomsPath } from "@/lib/routes";
 import Link from "next/link";
 import { useActionState } from "react";
-import { buttonClass, FormError, FormField, inputClass, primaryButtonClass } from "@/components/form-field";
+import { Banner } from "@/components/ui/banner";
+import { Button } from "@/components/ui/button";
+import { CodeField } from "@/components/ui/code-field";
 import { useI18n } from "@/i18n/client";
 import { errorText, format } from "@/i18n/format";
 import { createRoomAction, joinInviteAction, joinRoomAction, quickJoinAction, type RoomFormState } from "@/lib/rooms/actions";
@@ -13,9 +15,9 @@ const initialState: RoomFormState = {};
 
 function LeaveAndJoin({ state, pending }: { state: RoomFormState; pending: boolean }) {
   const { m } = useI18n();
-  return state.currentCode ? <button type="submit" name="leaveCurrent" value="true" className={buttonClass} disabled={pending}>
+  return state.currentCode ? <Button type="submit" name="leaveCurrent" value="true" disabled={pending}>
     {format(m.home.leaveAndJoin, { code: state.currentCode })}
-  </button> : null;
+  </Button> : null;
 }
 
 function LoginHint({ state, next = roomsPath() }: { state: RoomFormState; next?: string }) {
@@ -40,7 +42,7 @@ export function CreateRoomForm({ canCreate }: { canCreate: boolean }) {
   }
   return (
     <form action={action} className="flex flex-col gap-3">
-      <FormError message={state.error && errorText(m, state.error)} />
+      {state.error ? <Banner variant="error">{errorText(m, state.error)}</Banner> : null}
       <LoginHint state={state} />
       <LeaveAndJoin state={state} pending={pending} />
       <fieldset className="flex flex-wrap gap-x-5 gap-y-1" disabled={pending}>
@@ -54,9 +56,9 @@ export function CreateRoomForm({ canCreate }: { canCreate: boolean }) {
           {m.home.spectatorOnly}
         </label>
       </fieldset>
-      <button type="submit" className={`${buttonClass} min-h-11`} disabled={pending}>
+      <Button type="submit" disabled={pending}>
         {pending ? m.home.creating : m.home.createRoom}
-      </button>
+      </Button>
     </form>
   );
 }
@@ -66,10 +68,10 @@ export function JoinRoomForm({ code, initialState: state = initialState }: { cod
   const [result, action, pending] = useActionState(joinRoomAction, state);
   return (
     <form action={action} className="flex flex-col gap-3" noValidate>
-      <FormError message={result.error && errorText(m, result.error)} />
+      {result.error ? <Banner variant="error">{errorText(m, result.error)}</Banner> : null}
       <LoginHint state={result} next={roomPath(result.values?.code ?? code ?? "")} />
       <LeaveAndJoin state={result} pending={pending} />
-      <FormField
+      <CodeField
         id="code"
         label={m.home.joinLabel}
         autoComplete="off"
@@ -77,13 +79,12 @@ export function JoinRoomForm({ code, initialState: state = initialState }: { cod
         spellCheck={false}
         maxLength={ROOM_CODE_LENGTH + 2}
         placeholder={m.home.joinPlaceholder}
-        className={`${inputClass} font-mono uppercase tracking-widest`}
         defaultValue={result.values?.code ?? code}
       />
       <label className="flex min-h-8 items-center gap-2 text-sm"><input type="checkbox" name="spectator" value="true" />{m.room.joinSpectator}</label>
-      <button type="submit" className={`${primaryButtonClass} min-h-11`} disabled={pending}>
+      <Button type="submit" disabled={pending}>
         {pending ? m.home.joining : m.home.join}
-      </button>
+      </Button>
     </form>
   );
 }
@@ -94,16 +95,16 @@ export function QuickRaceForm({ canCreate }: { canCreate: boolean }) {
   const [createState, createAction, creating] = useActionState(createRoomAction, initialState);
   return <section className="flex flex-col gap-3">
     <form action={action} className="flex flex-col gap-3">
-      <FormError message={state.error && errorText(m, state.error)} />
+      {state.error ? <Banner variant="error">{errorText(m, state.error)}</Banner> : null}
       <LoginHint state={state} />
       <LeaveAndJoin state={state} pending={pending} />
-      <button className={`${primaryButtonClass} min-h-11`} disabled={pending}>{m.lobby.quickRace}</button>
+      <Button type="submit" variant="primary" disabled={pending}>{m.lobby.quickRace}</Button>
     </form>
     {state.error === "noPublicRoom" && canCreate ? <form action={createAction} className="flex flex-col gap-3">
       <input type="hidden" name="role" value="participant" />
-      <FormError message={createState.error && errorText(m, createState.error)} />
+      {createState.error ? <Banner variant="error">{errorText(m, createState.error)}</Banner> : null}
       <LeaveAndJoin state={createState} pending={creating} />
-      <button className={buttonClass} disabled={creating}>{m.lobby.createPublic}</button>
+      <Button type="submit" disabled={creating}>{m.lobby.createPublic}</Button>
     </form> : null}
   </section>;
 }
@@ -113,10 +114,10 @@ export function InviteJoinForm({ token, initialState: state }: { token: string; 
   const [result, action, pending] = useActionState(joinInviteAction, state);
   return <form action={action} className="flex flex-col gap-3">
     <input type="hidden" name="token" value={token} />
-    <FormError message={result.error && errorText(m, result.error)} />
+    {result.error ? <Banner variant="error">{errorText(m, result.error)}</Banner> : null}
     <LoginHint state={result} next={invitePath(token)} />
     <LeaveAndJoin state={result} pending={pending} />
     <label className="flex items-center gap-2"><input type="checkbox" name="spectator" value="true" />{m.room.joinSpectator}</label>
-    <button className={primaryButtonClass} disabled={pending}>{m.home.join}</button>
+    <Button type="submit" variant="primary" disabled={pending}>{m.home.join}</Button>
   </form>;
 }

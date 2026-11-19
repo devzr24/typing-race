@@ -1,7 +1,9 @@
 "use client";
 
 import { useActionState } from "react";
-import { FormError, FormField, primaryButtonClass } from "@/components/form-field";
+import { Banner } from "@/components/ui/banner";
+import { Button } from "@/components/ui/button";
+import { Field } from "@/components/ui/field";
 import { useI18n } from "@/i18n/client";
 import { errorText, format } from "@/i18n/format";
 import { register, type FormState } from "@/lib/auth/actions";
@@ -19,8 +21,8 @@ export function RegisterForm({ next }: { next: string }) {
   return (
     <form action={action} className="flex flex-col gap-3" noValidate>
       <input type="hidden" name="next" value={next} />
-      <FormError message={state.error && errorText(m, state.error)} />
-      <FormField
+      {state.error ? <Banner variant="error">{errorText(m, state.error)}</Banner> : null}
+      <Field
         id="username"
         label={m.register.username}
         autoComplete="username"
@@ -30,7 +32,7 @@ export function RegisterForm({ next }: { next: string }) {
         defaultValue={state.values?.username}
         error={fieldError("username")}
       />
-      <FormField
+      <Field
         id="password"
         label={m.register.password}
         type="password"
@@ -40,7 +42,7 @@ export function RegisterForm({ next }: { next: string }) {
         hint={format(m.register.passwordHint)}
         error={fieldError("password")}
       />
-      <FormField
+      <Field
         id="confirm"
         label={m.register.confirm}
         type="password"
@@ -48,9 +50,9 @@ export function RegisterForm({ next }: { next: string }) {
         required
         error={fieldError("confirm")}
       />
-      <button type="submit" className={primaryButtonClass} disabled={pending}>
+      <Button type="submit" variant="primary" disabled={pending}>
         {pending ? m.register.submitting : m.register.submit}
-      </button>
+      </Button>
     </form>
   );
 }

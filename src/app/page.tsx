@@ -1,19 +1,33 @@
-import { roomsPath } from "@/lib/routes";
+import { profilePath, roomsPath } from "@/lib/routes";
 import { ArrowUpRight, KeyRound, Plus } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
 import { auth } from "@/auth";
-import { getMessages } from "@/i18n/server";
+import { KeiBubble } from "@/components/ui/kei-bubble";
+import { PaperCard } from "@/components/ui/paper-card";
+import { Stamp } from "@/components/ui/stamp";
+import { format } from "@/i18n/format";
+import { getLocale, getMessages } from "@/i18n/server";
+import { prisma } from "@/lib/prisma";
+import { profileStats } from "@/lib/profile/stats";
 import { CreateRoomForm, JoinRoomForm, QuickRaceForm } from "./home-actions";
 
 export default async function Home() {
-  const [m, session] = await Promise.all([getMessages(), auth()]);
+  const [m, session, locale] = await Promise.all([getMessages(), auth(), getLocale()]);
   const canCreate = session?.user?.isGuest === false;
+  // Le record est un bonus : base indisponible → accueil affiché sans record plutôt qu'en erreur.
+  const records = canCreate && session.user.id ? await prisma.raceResult.findMany({
+    where: { userId: session.user.id, outcome: "TERMINE" },
+    orderBy: [{ wpm: "desc" }, { createdAt: "desc" }], take: 1,
+    select: { wpm: true, accuracy: true, rank: true, outcome: true },
+  }).catch(() => []) : [];
   return (
     <main id="contenu" tabIndex={-1} className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-4 sm:gap-6 sm:px-6 sm:py-8 lg:py-12">
-      <div className="grid overflow-hidden rounded-2xl border border-line bg-card">
+      <div className="grid overflow-hidden rounded-xl border border-line bg-card md:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]">
         <div className="relative z-10 flex min-w-0 flex-col justify-center gap-3 p-4 sm:gap-4 sm:p-6 lg:p-10">
-          <h1 className="text-[clamp(1.65rem,5vw,3.75rem)] leading-none tracking-tight">
-            <span className="block">{m.home.headline}</span>
+          <p className="text-sm font-semibold uppercase tracking-widest text-cyan">{m.home.agency}</p>
+          <h1 className="break-words text-4xl leading-none tracking-tight sm:text-6xl">
+            <span className="block">{canCreate ? format(m.home.welcome, { name: session.user.name ?? m.home.detective }) : m.home.headline}</span>
             <span className="mt-1 block text-cyan">{m.home.headlineAccent}</span>
           </h1>
           <div className="text-sm sm:text-base">
@@ -24,27 +38,35 @@ export default async function Home() {
               <QuickRaceForm canCreate={canCreate} />
             </div>
             <Link href={roomsPath()} className="inline-flex min-h-11 items-center gap-1 rounded px-1 text-sm font-semibold text-cyan hover:underline sm:text-base">
-              {m.lobby.title}
+              {m.header.play}
               <ArrowUpRight aria-hidden="true" size={16} className="shrink-0" />
             </Link>
           </div>
         </div>
+        <div className="flex min-w-0 flex-col justify-end gap-4 p-4 sm:p-6">
+          {canCreate ? <PaperCard tilt={0} className="flex flex-col gap-3">
+            <Stamp>{m.home.recordTitle}</Stamp>
+            {records.length ? <p className="font-display text-4xl font-extrabold">{format(m.home.record, { mpm: new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(profileStats(records).bestWpm) })}</p> : <p>{m.home.noRecord}</p>}
+            <Link href={profilePath()} className="min-h-11 py-2 underline">{m.header.file}</Link>
+          </PaperCard> : <Image src="/characters/kei-neutre.webp" alt="" width={256} height={256} className="mx-auto h-auto w-40 max-w-full md:w-64" priority />}
+          <KeiBubble label={m.home.kei}>{canCreate ? m.home.memberHint : m.home.visitorHint}</KeiBubble>
+        </div>
       </div>
       <div className="grid gap-4 sm:gap-6 md:grid-cols-2">
-        <section aria-labelledby="join-room-heading" className="flex min-w-0 flex-col gap-3 rounded-xl border border-line bg-card p-4 sm:p-6">
-          <h2 id="join-room-heading" className="flex items-center gap-2 text-lg">
-            <KeyRound aria-hidden="true" size={19} className="shrink-0 text-cyan" />
+        <PaperCard tilt={0} role="region" aria-labelledby="join-room-heading" className="flex flex-col gap-4 sm:p-6">
+          <h2 id="join-room-heading" className="flex items-center gap-2 text-2xl">
+            <KeyRound aria-hidden="true" size={20} className="shrink-0" />
             {m.home.joinTitle}
           </h2>
-          <JoinRoomForm />
-        </section>
-        <section aria-labelledby="create-room-heading" className="flex min-w-0 flex-col gap-3 rounded-xl border border-line bg-card p-4 sm:p-6">
-          <h2 id="create-room-heading" className="flex items-center gap-2 text-lg">
-            <Plus aria-hidden="true" size={19} className="shrink-0 text-cyan" />
+          <div className="rounded-xl bg-card p-4 text-ink"><JoinRoomForm /></div>
+        </PaperCard>
+        <PaperCard tilt={0} role="region" aria-labelledby="create-room-heading" className="flex flex-col gap-4 sm:p-6">
+          <h2 id="create-room-heading" className="flex items-center gap-2 text-2xl">
+            <Plus aria-hidden="true" size={20} className="shrink-0" />
             {m.home.createTitle}
           </h2>
-          <CreateRoomForm canCreate={canCreate} />
-        </section>
+          <div className="rounded-xl bg-card p-4 text-ink"><CreateRoomForm canCreate={canCreate} /></div>
+        </PaperCard>
       </div>
     </main>
   );

@@ -9,6 +9,12 @@ export const profilePath = () => "/dossier";
 export const loginPath = (next?: string) => next ? `/login?next=${encodeURIComponent(next)}` : "/login";
 export const registerPath = (next?: string) => next ? `/register?next=${encodeURIComponent(next)}` : "/register";
 
+/** Une salle ou une invitation attend après la connexion (chemin déjà validé). */
+export function hasPendingInvitation(next: string): boolean {
+  const pathname = next.split(/[?#]/, 1)[0];
+  return [invitePath(""), roomPath("")].some((prefix) => pathname.startsWith(prefix) && pathname.length > prefix.length);
+}
+
 /** Retour local uniquement, vérifié aussi après décodage des caractères encodés. */
 export function safeNextPath(value: unknown): string {
   if (typeof value !== "string") return homePath();
