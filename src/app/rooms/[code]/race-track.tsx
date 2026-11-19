@@ -45,7 +45,8 @@ type RaceStore = ReturnType<typeof createRaceStore>;
 
 export const RaceTrack = memo(function RaceTrack({ store, racers: results, selfId, bonuses, bots, isSpectator = false }: { store: RaceStore; racers?: Racer[]; selfId: string; bonuses: TrackBonus[]; bots?: RoomBot[]; isSpectator?: boolean }) {
   const { locale, m } = useI18n();
-  const characters = useMemo(() => botCharacters(bots ?? []), [bots]);
+  const botKey = JSON.stringify((bots ?? []).map(({ id, level }) => ({ id, level, name: id })));
+  const characters = useMemo(() => botCharacters(JSON.parse(botKey) as RoomBot[]), [botKey]);
   const levels = useMemo(() => new Map(bots?.map((bot) => [bot.id, bot.level])), [bots]);
   const snapshot = useSyncExternalStore(store.subscribe, store.getViewSnapshot, store.getViewSnapshot);
   const racers = results ?? snapshot?.racers ?? [];

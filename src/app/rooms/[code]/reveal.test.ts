@@ -1,9 +1,10 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { botCharacters } from "@/lib/bots/characters";
 import type { ResultRow } from "@/lib/race/results-visuals";
 import type { RoomBot } from "@/lib/rooms/types";
-import { revealOutcome } from "./reveal";
+import { rememberBots, revealOutcome } from "./reveal";
 
 const human: ResultRow = {
   id: "human", name: "Detective", image: null, isBot: false, rank: 1,
@@ -14,6 +15,28 @@ const bot = (id: string, level: RoomBot["level"]): RoomBot => ({ id, level, name
 const botResult = (id: string, rank = 1): ResultRow => ({ ...human, id, name: id, isBot: true, rank });
 
 describe("révélation de l'affaire", () => {
+  it("garde le vainqueur du Cercle et son personnage après son retrait", () => {
+    const winner = bot("winner", "EXPERT");
+    const bots = rememberBots(rememberBots([], [winner]), []);
+    expect(revealOutcome([botResult(winner.id), { ...human, rank: 2 }], bots, human.id)).toMatchObject({
+      title: "escaped", winner: botResult(winner.id), impactImage: "/characters/onyx-victoire.webp",
+    });
+  });
+
+  it("garde le nom des sbires et ajoute les nouveaux bots après les bots mémorisés", () => {
+    const first = bot("first", "NOOB");
+    const second = bot("second", "NOOB");
+    const third = bot("third", "NOOB");
+    const previous = rememberBots([], [first, second, third]);
+    const newcomer = bot("new", "NOOB");
+    const bots = rememberBots(previous, [third, second, newcomer]);
+    expect(bots).toEqual([first, second, third, newcomer]);
+    expect(previous).toEqual([first, second, third]);
+    expect(botCharacters(bots).get(second.id)).toEqual(botCharacters(previous).get(second.id));
+    expect(botCharacters(bots).get(third.id)).toEqual(botCharacters(previous).get(third.id));
+    expect(revealOutcome([botResult(second.id)], bots, human.id).impactImage).toBe("/characters/complice-victoire.webp");
+  });
+
   it("célèbre un humain avec Kei et félicite seulement le joueur local gagnant", () => {
     expect(revealOutcome([human], [], human.id)).toMatchObject({
       title: "solved", winner: human, localWon: true,

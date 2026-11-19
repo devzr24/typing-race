@@ -38,7 +38,7 @@ export function RoomView({ initialRoom, selfId }: { initialRoom: PublicRoom; sel
     commandsDisabled: pending || connection !== "live",
   };
   return <>
-    {connection !== "live" ? <Banner>{m.room.reconnecting}</Banner> : null}
+    {connection !== "live" ? <Banner>{m.room[connection]}</Banner> : null}
     {connection === "live" && (room.status === "EN_ATTENTE" || room.status === "RESULTATS") ? <p role="status" className="text-sm text-mist">{m.room.live}</p> : null}
     {actionError ? <Banner variant="error">{errorText(m, actionError)}</Banner> : null}
     {room.status === "EN_ATTENTE" ? <BriefingScene {...props} invites={invites} createdInvites={createdInvites} /> : null}

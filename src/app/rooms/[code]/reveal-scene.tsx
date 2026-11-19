@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useState } from "react";
 import { Avatar } from "@/components/avatar";
 import { RaceResults } from "@/components/race-results";
 import { Banner } from "@/components/ui/banner";
@@ -17,22 +18,26 @@ import { botDisplayName, RoomTeam, RoomExit, type RoomSceneProps } from "./room-
 import { RoomInvitations } from "./room-invitations";
 import { OpponentPicker } from "./opponent-picker";
 import { mangaFont } from "./manga-font";
-import { revealOutcome } from "./reveal";
+import { rememberBots, revealOutcome } from "./reveal";
 import type { CreatedInvite, PublicInvite } from "@/lib/rooms/types";
 
 export function RevealScene(props: RoomSceneProps & { invites: PublicInvite[]; createdInvites: CreatedInvite[] }) {
   const { room, selfId, isHost, commandsDisabled, command, markLeaving } = props;
   const { locale, m } = useI18n();
-  const characters = botCharacters(room.bots);
-  const outcome = revealOutcome(room.results ?? [], room.bots, selfId);
+  const [rememberedBots, setRememberedBots] = useState(room.bots);
+  const bots = rememberBots(rememberedBots, room.bots);
+  if (bots !== rememberedBots) setRememberedBots(bots);
+  const characters = botCharacters(bots);
+  const outcome = revealOutcome(room.results ?? [], bots, selfId);
   const displayName = (racer: ResultRow) => {
     const bot = racer.isBot ? characters.get(racer.id) : undefined;
     return bot ? botDisplayName(m, bot, locale) : racer.name;
   };
   return <div className={mangaFont.variable + " flex flex-col gap-4"}>
-    {room.results && !room.results.some((racer) => racer.id === selfId) ? <Banner>{m.room.arrivedAfterCase}</Banner> : null}
+    <h1 id="reveal-title" className="text-xl font-semibold">{m.room.reveal.title}</h1>
+    {room.participants.some((participant) => participant.id === selfId && !participant.isSpectator)
+      && room.results && !room.results.some((racer) => racer.id === selfId) ? <Banner>{m.room.arrivedAfterCase}</Banner> : null}
     {room.results ? <section aria-labelledby="reveal-title" className="min-w-0">
-      <h2 id="reveal-title" className="mb-3 text-xl font-semibold">{m.room.reveal.title}</h2>
       <div className="reveal-board">
         <section className="reveal-panel reveal-impact" aria-labelledby="reveal-winner">
           <h3 id="reveal-winner" className="text-xl font-semibold">{m.room.reveal.winner}</h3>
@@ -79,7 +84,7 @@ export function RevealScene(props: RoomSceneProps & { invites: PublicInvite[]; c
           </form>
         </>} /> : null}
     {!isHost ? <Banner>{m.room.waitingForChief}</Banner> : null}
-    <RoomDossier room={room} />
+    <RoomDossier room={room} headingLevel={2} />
     {isHost ? <RoomInvitations {...props} /> : null}
     <div className="grid items-start gap-4 md:grid-cols-2">
       <RoomTeam {...props} />

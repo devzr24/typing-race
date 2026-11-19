@@ -13,11 +13,12 @@ import { CopyButton, RoomInvitations } from "./room-invitations";
 import { OpponentPicker } from "./opponent-picker";
 import { RoomExit, RoomTeam, type RoomSceneProps } from "./room-scene-parts";
 
-export function RoomDossier({ room }: { room: PublicRoom }) {
+export function RoomDossier({ room, headingLevel = 1 }: { room: PublicRoom; headingLevel?: 1 | 2 }) {
   const { m } = useI18n();
+  const Heading = headingLevel === 1 ? "h1" : "h2";
   return <PaperCard tilt={0} className="case-dossier flex flex-col gap-2 sm:p-6">
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <h1 className="text-2xl font-semibold">{room.status === "EN_ATTENTE" ? m.room.briefing : m.room.codeLabel}</h1>
+      <Heading className="text-2xl font-semibold">{room.status === "EN_ATTENTE" ? m.room.briefing : m.room.codeLabel}</Heading>
       <Stamp>{m.lobby.states[room.status]}</Stamp>
     </div>
     <p className="text-sm">{m.room.codeLabel}</p>
