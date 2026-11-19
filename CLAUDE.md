@@ -67,6 +67,8 @@ explicitement demandée par le checkpoint, on ne la code pas, même partiellemen
   Ne jamais déclarer « complet » ce qui ne l'est pas entièrement.
 - `docs/architecture/` : modèle de données (Mermaid `erDiagram`) et machine à états de la salle
   (`stateDiagram`) ; les mettre à jour avec toute migration ou nouvelle transition.
+- `docs/architecture/refonte-lots.md` : plan de la refonte Keyclue lot par lot (objectif,
+  fichiers, ADR, statut) ; seule source à lire pour une session « Lot N ».
 
 ## ADR
 

@@ -77,6 +77,10 @@ En cas de doute sur l'indépendance, enchaîner les tâches plutôt que de les p
 ## Sol ↔ Sonnet
 L'utilisateur veut épuiser le quota de Sol en premier : Sol développe tout ce qui est délégué, même les tâches délicates ou réparties sur plusieurs fichiers (monter son effort à `high` plutôt que changer d'agent). Sonnet ne prend le relais que si le quota Codex passe **sous 10 %** sur l'une de ses fenêtres (5 h ou 7 j ; `delegate.ts quota`, à consulter avant une feature MEDIUM ou LARGE) ou si Sol échoue deux fois sur la même tâche malgré un brief corrigé. Sous 10 %, `delegate.ts` refuse tout appel à Codex (code 3) : développement par `sonnet-dev`, et le code de Sonnet est alors relu par toi avec le skill `revue`, puisque Sol n'est plus disponible. Jamais la même tâche aux deux en développement ; la relecture croisée n'est pas un doublon.
 
+## Features découpées en lots
+Une feature LARGE découpée en lots a son plan écrit dans `docs/architecture/` **avant le lot 1** : pour chaque lot, objectif, branche, fichiers, ADR, dépendances et statut (exemple : `docs/architecture/refonte-lots.md`). Le statut est mis à jour à chaque fusion.
+Une session « Lot N » reçoit seulement le chemin de ce fichier et le numéro du lot. On ne fouille jamais les transcriptions des sessions passées : ce qui n'est pas dans le plan, les ADR ou le code n'existe pas.
+
 ## Règles fixes
 - Codex sous Windows ne peut pas lancer bash : lance toi-même les vérifications qu'il liste dans RESTE.
 - Pas de double travail : une implémentation qui passe la vérification n'est pas refaite.
