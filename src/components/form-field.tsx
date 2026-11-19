@@ -8,7 +8,7 @@ type FormFieldProps = {
 } & React.InputHTMLAttributes<HTMLInputElement>;
 
 export const inputClass =
-  "rounded-md border border-mist bg-transparent px-3 py-2 aria-invalid:border-alert";
+  "rounded-md border border-mist bg-transparent px-3 py-2 placeholder:text-mist placeholder:normal-case aria-invalid:border-alert";
 
 export function FormField({ id, label, error, hint, className, ...inputProps }: FormFieldProps) {
   const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;

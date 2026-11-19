@@ -7,6 +7,7 @@ import { auth } from "@/auth";
 import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
 import { KeiBubble } from "@/components/ui/kei-bubble";
+import { Panel } from "@/components/ui/panel";
 import { Stamp } from "@/components/ui/stamp";
 import { Tabs } from "@/components/ui/tabs";
 import { getMessages } from "@/i18n/server";
@@ -43,7 +44,7 @@ export default async function LoginPage({
       </Suspense>
 
       <Tabs label={m.login.methods} items={[
-        { value: "account", label: m.login.accountTab, content: <div className="flex flex-col gap-5 rounded-xl bg-card p-4 text-ink">
+        { value: "account", label: m.login.accountTab, content: <Panel className="flex flex-col gap-5">
           <PasswordLoginForm next={next} />
           <div className="flex flex-col gap-3">
             {providers.map((provider) => (
@@ -56,11 +57,11 @@ export default async function LoginPage({
               </form>
             ))}
           </div>
-        </div> },
-        { value: "guest", label: m.login.guestTab, content: <div className="flex flex-col gap-4 rounded-xl bg-card p-4 text-ink">
+        </Panel> },
+        { value: "guest", label: m.login.guestTab, content: <Panel className="flex flex-col gap-4">
           <p className="text-sm text-mist">{m.login.guestHint}</p>
           <GuestForm next={next} />
-        </div> },
+        </Panel> },
       ]} />
       <p className="text-sm">
         {m.login.noAccount}{" "}

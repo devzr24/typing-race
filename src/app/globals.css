@@ -32,6 +32,7 @@
 :root.light { color-scheme: light; }
 :root.dark { color-scheme: dark; }
 
+@layer base {
 body {
   background: var(--color-night);
   color: var(--color-ink);
@@ -41,7 +42,14 @@ body {
   outline: 2px solid var(--color-cyan);
   outline-offset: 2px;
 }
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+}
+}
 
+@layer components {
 .skip-link {
   position: fixed;
   top: 0.75rem;
@@ -102,6 +110,9 @@ body {
 .race-fog {
   filter: blur(3px);
 }
+}
+
+/* Hors couche : bascule clavier/tactile qui doit battre les utilitaires d'affichage. */
 .typing-mobile {
   display: none;
 }
@@ -109,6 +120,7 @@ body {
   .typing-mobile { display: block; }
   .typing-desktop { display: none; }
 }
+
 html.fx-off .race-fog {
   filter: none;
   opacity: 0.55;
@@ -117,14 +129,12 @@ html.fx-off .race-fog {
   .race-fog { filter: none; opacity: 0.55; }
 }
 
-h1,
-h2,
-h3 {
-  font-family: var(--font-display);
-}
+/* Hors couche : doit battre les utilitaires text-sm/text-lg (titres jamais sous 20 px, ADR 0021). */
 :is(h1, h2, h3):is(.text-sm, .text-lg) {
   font-size: 1.25rem;
 }
+
+@layer components {
 
 .icon-frame {
   display: inline-flex;
@@ -171,6 +181,16 @@ h3 {
   z-index: -1;
   pointer-events: none;
 }
+.button-primary::before,
+.button-secondary::before {
+  transition: background-color var(--duration-instant) var(--ease);
+}
+.button-primary,
+.button-secondary {
+  transition: transform var(--duration-instant) var(--ease);
+}
+.button-primary:active:not(:disabled),
+.button-secondary:active:not(:disabled) { transform: translateY(1px); }
 .button-primary::before {
   background: var(--color-cyan);
   clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
@@ -180,8 +200,14 @@ h3 {
   border: 2px solid var(--color-cyan);
   transform: skewX(-12deg);
 }
-.button-secondary:hover::before { background: var(--color-card); }
+.button-primary:hover:not(:disabled)::before { background: color-mix(in oklab, var(--color-cyan), var(--color-ink) 15%); }
+.button-secondary:hover:not(:disabled)::before { background: color-mix(in oklab, var(--color-cyan) 12%, transparent); }
 
+.paper-card:focus-visible,
+.paper-card :focus-visible,
+.dossier-tab:is([aria-current="page"], [aria-selected="true"], [aria-pressed="true"]):focus-visible {
+  outline-color: var(--color-paper-ink);
+}
 .paper-card {
   border-radius: 0;
   background: var(--color-paper);
@@ -208,6 +234,8 @@ h3 {
   font-weight: 800;
   text-transform: uppercase;
 }
+.dossier-tab { transition: color var(--duration-instant) var(--ease); }
+.dossier-tab:hover { color: var(--color-ink); }
 .dossier-tab::before {
   content: "";
   position: absolute;
@@ -216,10 +244,12 @@ h3 {
   background: var(--color-card);
   clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 100%, 0 100%);
 }
-.dossier-tab:is([aria-current="page"], [aria-selected="true"], [aria-pressed="true"]) {
+.dossier-tab:is([aria-current="page"], [aria-selected="true"], [aria-pressed="true"]),
+.dossier-tab:is([aria-current="page"], [aria-selected="true"], [aria-pressed="true"]):hover {
   color: var(--color-paper-ink);
 }
 .dossier-tab:is([aria-current="page"], [aria-selected="true"], [aria-pressed="true"])::before { background: var(--color-paper); }
+}
 
 html.fx-off *,
 html.fx-off *::before,

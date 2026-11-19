@@ -24,6 +24,8 @@ export function PasswordLoginForm({ next }: { next: string }) {
         id="username"
         label={m.login.username}
         autoComplete="username"
+        spellCheck={false}
+        autoCapitalize="none"
         required
         defaultValue={state.values?.username}
         error={state.fieldErrors?.username && errorText(m, state.fieldErrors.username)}
@@ -54,6 +56,8 @@ export function GuestForm({ next }: { next: string }) {
         id="pseudo"
         label={m.login.pseudo}
         autoComplete="off"
+        spellCheck={false}
+        autoCapitalize="none"
         required
         minLength={GUEST_PSEUDO_MIN_LENGTH}
         maxLength={GUEST_PSEUDO_MAX_LENGTH}

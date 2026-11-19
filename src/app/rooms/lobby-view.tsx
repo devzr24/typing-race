@@ -67,7 +67,7 @@ function LobbyJoin({ room }: { room: LobbyRoom }) {
     {state.currentCode ? <Button type="submit" variant="secondary" name="leaveCurrent" value="true" disabled={pending}>
       {format(m.home.leaveAndJoin, { code: state.currentCode })}
     </Button> : null}
-    <label><input name="spectator" value="true" type="checkbox" defaultChecked={room.count >= room.capacity} />{m.room.joinSpectator}</label>
+    <label className="flex min-h-11 items-center gap-2"><input className="accent-cyan" name="spectator" value="true" type="checkbox" defaultChecked={room.count >= room.capacity} />{m.room.joinSpectator}</label>
     <Button type="submit" variant="secondary" disabled={pending}>{m.home.join}</Button>
   </form>;
 }

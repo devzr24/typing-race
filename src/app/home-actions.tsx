@@ -3,6 +3,7 @@
 import { invitePath, loginPath, roomPath, roomsPath } from "@/lib/routes";
 import Link from "next/link";
 import { useActionState } from "react";
+import { buttonClass } from "@/components/form-field";
 import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
 import { CodeField } from "@/components/ui/code-field";
@@ -35,9 +36,10 @@ export function CreateRoomForm({ canCreate }: { canCreate: boolean }) {
   const [state, action, pending] = useActionState(createRoomAction, initialState);
   if (!canCreate) {
     return (
-      <p className="text-sm text-mist">
-        {m.home.accountRequired} <Link href={loginPath(roomsPath())} className="underline">{m.home.goToLogin}</Link>
-      </p>
+      <div className="flex flex-col items-start gap-3">
+        <p className="text-sm text-mist">{m.home.accountRequired}</p>
+        <Link href={loginPath(roomsPath())} className={buttonClass}>{m.home.goToLogin}</Link>
+      </div>
     );
   }
   return (
@@ -47,12 +49,12 @@ export function CreateRoomForm({ canCreate }: { canCreate: boolean }) {
       <LeaveAndJoin state={state} pending={pending} />
       <fieldset className="flex flex-wrap gap-x-5 gap-y-1" disabled={pending}>
         <legend className="mb-2 text-sm font-medium">{m.home.hostRole}</legend>
-        <label className="flex min-h-8 items-center gap-2">
-          <input type="radio" name="role" value="participant" defaultChecked />
+        <label className="flex min-h-11 items-center gap-2">
+          <input className="accent-cyan" type="radio" name="role" value="participant" defaultChecked />
           {m.home.participant}
         </label>
-        <label className="flex min-h-8 items-center gap-2">
-          <input type="radio" name="role" value="spectator" />
+        <label className="flex min-h-11 items-center gap-2">
+          <input className="accent-cyan" type="radio" name="role" value="spectator" />
           {m.home.spectatorOnly}
         </label>
       </fieldset>
@@ -81,7 +83,7 @@ export function JoinRoomForm({ code, initialState: state = initialState }: { cod
         placeholder={m.home.joinPlaceholder}
         defaultValue={result.values?.code ?? code}
       />
-      <label className="flex min-h-8 items-center gap-2 text-sm"><input type="checkbox" name="spectator" value="true" />{m.room.joinSpectator}</label>
+      <label className="flex min-h-11 items-center gap-2 text-sm"><input className="accent-cyan" type="checkbox" name="spectator" value="true" />{m.room.joinSpectator}</label>
       <Button type="submit" disabled={pending}>
         {pending ? m.home.joining : m.home.join}
       </Button>
@@ -98,7 +100,7 @@ export function QuickRaceForm({ canCreate }: { canCreate: boolean }) {
       {state.error ? <Banner variant="error">{errorText(m, state.error)}</Banner> : null}
       <LoginHint state={state} />
       <LeaveAndJoin state={state} pending={pending} />
-      <Button type="submit" variant="primary" disabled={pending}>{m.lobby.quickRace}</Button>
+      <Button type="submit" variant="hero" disabled={pending}>{m.lobby.quickRace}</Button>
     </form>
     {state.error === "noPublicRoom" && canCreate ? <form action={createAction} className="flex flex-col gap-3">
       <input type="hidden" name="role" value="participant" />
@@ -117,7 +119,7 @@ export function InviteJoinForm({ token, initialState: state }: { token: string; 
     {result.error ? <Banner variant="error">{errorText(m, result.error)}</Banner> : null}
     <LoginHint state={result} next={invitePath(token)} />
     <LeaveAndJoin state={result} pending={pending} />
-    <label className="flex items-center gap-2"><input type="checkbox" name="spectator" value="true" />{m.room.joinSpectator}</label>
+    <label className="flex min-h-11 items-center gap-2"><input className="accent-cyan" type="checkbox" name="spectator" value="true" />{m.room.joinSpectator}</label>
     <Button type="submit" variant="primary" disabled={pending}>{m.home.join}</Button>
   </form>;
 }
