@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { historyPath, homePath, invitePath, loginPath, profilePath, racePath, registerPath, roomPath, roomsPath, safeNextPath } from "./routes";
+import { hasPendingInvitation, historyPath, homePath, invitePath, loginPath, profilePath, racePath, registerPath, roomPath, roomsPath, safeNextPath } from "./routes";
 
 describe("routes", () => {
   it("renvoie les adresses fixes", () => {
@@ -34,6 +34,16 @@ describe("routes", () => {
     const next = "/dossier/archives?page=3&sort=date";
     expect(loginPath(next)).toBe(`/login?next=${encodeURIComponent(next)}`);
     expect(registerPath(next)).toBe(`/register?next=${encodeURIComponent(next)}`);
+  });
+});
+
+describe("hasPendingInvitation", () => {
+  it.each([invitePath("token"), roomPath("ABC234"), `${roomPath("ABC234")}?spectator=true`, `${invitePath("token")}#join`])("annonce la convocation pour %s", (next) => {
+    expect(hasPendingInvitation(safeNextPath(next))).toBe(true);
+  });
+
+  it.each([homePath(), roomsPath(), profilePath(), invitePath(""), roomPath(""), "/rooms-other/ABC234", "https://evil.test/invite/token", "//evil.test/rooms/ABC234"])("n'annonce pas de convocation pour %s", (next) => {
+    expect(hasPendingInvitation(safeNextPath(next))).toBe(false);
   });
 });
 

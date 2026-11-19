@@ -5,6 +5,7 @@ import { openRoomRules } from "./helpers/race";
 async function continueAsGuest(page: Page, pseudo = "invite-e2e") {
   await page.goto("/");
   await page.getByRole("banner").getByRole("link", { name: "Connexion" }).click();
+  await page.getByRole("tab", { name: "Invité", exact: true }).click();
   await page.getByLabel("Pseudo temporaire").fill(pseudo);
   await page.getByRole("button", { name: "Continuer en invité" }).click();
   await expect(page).toHaveURL("/");
@@ -56,6 +57,7 @@ test("une invitation ouverte déconnecté mène à la salle après connexion en 
     await player.goto(invitation);
     await expect(player).toHaveURL(`/login?next=${encodeURIComponent(new URL(invitation).pathname)}`);
     await expect(player.getByText("Une convocation vous attend : connectez-vous pour la rejoindre.")).toBeVisible();
+    await player.getByRole("tab", { name: "Invité", exact: true }).click();
     await player.getByLabel("Pseudo temporaire").fill("convocation-e2e");
     await player.getByRole("button", { name: "Continuer en invité", exact: true }).click();
     await expect(player).toHaveURL(`/rooms/${code}`);
@@ -220,7 +222,7 @@ test("explorateur en direct : une salle publique créée est rejointe par la par
     const host = await hostContext.newPage();
     const player = await playerContext.newPage();
     await continueAsGuest(player, "explorateur-e2e");
-    await player.getByRole("main").getByRole("link", { name: "Salles publiques" }).click();
+    await player.getByRole("main").getByRole("link", { name: "Jouer", exact: true }).click();
     await registerHost(host);
     const code = await createRoom(host);
     await expect(host.getByText("En direct", { exact: true })).toBeVisible();

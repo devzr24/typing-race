@@ -30,6 +30,7 @@ test.describe("DES-06 — mobile tactile", () => {
     await login.click();
     await expect(page.getByRole("heading", { name: "Connexion", exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Se connecter", exact: true })).toBeVisible();
+    await page.getByRole("tab", { name: "Invité", exact: true }).click();
     await expect(page.getByRole("button", { name: "Continuer en invité", exact: true })).toBeVisible();
     await expectNoHorizontalScroll(page);
     await page.goto("/register");
@@ -55,14 +56,16 @@ test.describe("DES-06 — mobile tactile", () => {
     await expectNoHorizontalScroll(page);
   });
 
-  test("les actions pour rejoindre et lancer sont visibles sans défiler", async ({ page }) => {
+  test("partie rapide visible, code accessible et lancement sans défiler", async ({ page }) => {
     await page.goto("/register");
     await page.getByLabel("Nom d'utilisateur", { exact: true }).fill(`mobile-${crypto.randomUUID().slice(0, 18)}`);
     await page.getByLabel("Mot de passe", { exact: true }).fill("Password-e2e-123");
     await page.getByLabel("Confirmer le mot de passe").fill("Password-e2e-123");
     await page.getByRole("button", { name: "Créer mon compte", exact: true }).click();
     await expect(page).toHaveURL("/");
+    await expect(page.getByRole("button", { name: "Faire une course", exact: true })).toBeInViewport({ ratio: 1 });
     const join = page.getByRole("button", { name: "Rejoindre", exact: true });
+    await join.scrollIntoViewIfNeeded();
     await expect(join).toBeInViewport({ ratio: 1 });
     const menu = page.getByRole("button", { name: "Menu", exact: true });
     await menu.focus();
