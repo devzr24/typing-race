@@ -9,6 +9,7 @@ import { hashPassword, ScryptQueueFullError } from "@/lib/auth/password";
 import { authRateLimiter, clientIp } from "@/lib/auth/rate-limit";
 import { normalizeUsername } from "@/lib/auth/username";
 import { authFieldErrors, credentialsSchema, guestSchema, providerSchema, registerSchema } from "@/lib/auth/schemas";
+import { safeNextPath } from "@/lib/routes";
 import { prisma } from "@/lib/prisma";
 
 /** Les erreurs sont des codes, traduits par l'interface dans la langue choisie. */
@@ -26,7 +27,7 @@ function field(formData: FormData, name: string): string {
 export async function signInWithProvider(formData: FormData): Promise<void> {
   const provider = providerSchema.safeParse(field(formData, "provider"));
   if (!provider.success) return;
-  await signIn(provider.data, { redirectTo: "/" });
+  await signIn(provider.data, { redirectTo: safeNextPath(formData.get("next")) });
 }
 
 export async function loginWithPassword(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -43,7 +44,7 @@ export async function loginWithPassword(_prev: FormState, formData: FormData): P
   }
 
   try {
-    await signIn("credentials", { username, password, redirectTo: "/" });
+    await signIn("credentials", { username, password, redirectTo: safeNextPath(formData.get("next")) });
   } catch (error) {
     // signIn lance une redirection en cas de succès : seule une AuthError est un échec.
     if (error instanceof CredentialsSignin && error.code === "rate_limited") {
@@ -92,7 +93,7 @@ export async function continueAsGuest(_prev: FormState, formData: FormData): Pro
   if (!parsed.success) return { fieldErrors: authFieldErrors(parsed.error), values };
 
   try {
-    await signIn("guest", { pseudo, redirectTo: "/" });
+    await signIn("guest", { pseudo, redirectTo: safeNextPath(formData.get("next")) });
   } catch (error) {
     if (error instanceof AuthError) return { error: "guestFailed", values };
     throw error;

@@ -9,7 +9,7 @@ import { PASSWORD_MAX_LENGTH, USERNAME_MAX_LENGTH } from "@/lib/auth/limits";
 
 const initialState: FormState = {};
 
-export function RegisterForm() {
+export function RegisterForm({ next }: { next: string }) {
   const { m } = useI18n();
   const [state, action, pending] = useActionState(register, initialState);
   const fieldError = (name: keyof NonNullable<FormState["fieldErrors"]>) => {
@@ -18,6 +18,7 @@ export function RegisterForm() {
   };
   return (
     <form action={action} className="flex flex-col gap-3" noValidate>
+      <input type="hidden" name="next" value={next} />
       <FormError message={state.error && errorText(m, state.error)} />
       <FormField
         id="username"

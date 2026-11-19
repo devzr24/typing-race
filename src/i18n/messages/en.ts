@@ -59,6 +59,7 @@ export const en: Messages = {
     goToLogin: "Go to the login page",
   },
   login: {
+    nextHint: "An invitation is waiting for you: log in to join it.",
     title: "Log in",
     github: "Continue with GitHub",
     discord: "Continue with Discord",
@@ -147,7 +148,6 @@ export const en: Messages = {
     leave: "Leave the room",
     backHome: "Back to home",
     notFoundTitle: "Room not found",
-    loginRequiredTitle: "Login required",
     notJoinedTitle: "Room not joined",
   },
   results: {
@@ -239,7 +239,6 @@ export const en: Messages = {
     roomClosed: "This room has been closed.",
     notInRoom: "You are not in this room. Join it with its code from the home page.",
     noLongerInRoom: "You are no longer in this room.",
-    loginRequiredForRoom: "Log in or continue as guest, then join the room with its code.",
     serverError: "Server error. Please reload the page.",
   },
 };

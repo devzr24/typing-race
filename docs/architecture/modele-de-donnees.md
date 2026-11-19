@@ -178,7 +178,7 @@ Une erreur de persistance est journalisée sans empêcher l'affichage des résul
   renvoie 404 si le visiteur n'est pas un inscrit ayant couru cette course. Les identifiants
   utilisateur ne sont pas transmis aux clients. Supprimer un utilisateur conserve le classement
   (`SetNull`), supprimer une course supprime ses lignes (`Cascade`).
-- **Historique (HIST-01)** : `/history` liste les résultats de l'inscrit, du plus récent au plus ancien, par pages de dix ; chaque ligne mène à `/races/[id]`. `/profile` calcule ses statistiques et sa progression à partir des mêmes résultats.
+- **Historique (HIST-01)** : `/dossier/archives` liste les résultats de l'inscrit, du plus récent au plus ancien, par pages de dix ; chaque ligne mène à `/races/[id]`. `/dossier` calcule ses statistiques et sa progression à partir des mêmes résultats.
 
 ## Profil et photo (AUTH-04 à AUTH-06, SEC-02)
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { loginPath } from "@/lib/routes";
+import { invitePath, loginPath, roomPath, roomsPath } from "@/lib/routes";
 import Link from "next/link";
 import { useActionState } from "react";
 import { buttonClass, FormError, FormField, inputClass, primaryButtonClass } from "@/components/form-field";
@@ -18,11 +18,11 @@ function LeaveAndJoin({ state, pending }: { state: RoomFormState; pending: boole
   </button> : null;
 }
 
-function LoginHint({ state }: { state: RoomFormState }) {
+function LoginHint({ state, next = roomsPath() }: { state: RoomFormState; next?: string }) {
   const { m } = useI18n();
   if (state.error !== "loginRequired" && state.error !== "guestCannotCreateRoom") return null;
   return (
-    <Link href={loginPath()} className="text-sm underline">
+    <Link href={loginPath(next)} className="text-sm underline">
       {m.home.goToLogin}
     </Link>
   );
@@ -34,7 +34,7 @@ export function CreateRoomForm({ canCreate }: { canCreate: boolean }) {
   if (!canCreate) {
     return (
       <p className="text-sm text-mist">
-        {m.home.accountRequired} <Link href={loginPath()} className="underline">{m.home.goToLogin}</Link>
+        {m.home.accountRequired} <Link href={loginPath(roomsPath())} className="underline">{m.home.goToLogin}</Link>
       </p>
     );
   }
@@ -67,7 +67,7 @@ export function JoinRoomForm({ code, initialState: state = initialState }: { cod
   return (
     <form action={action} className="flex flex-col gap-3" noValidate>
       <FormError message={result.error && errorText(m, result.error)} />
-      <LoginHint state={result} />
+      <LoginHint state={result} next={roomPath(result.values?.code ?? code ?? "")} />
       <LeaveAndJoin state={result} pending={pending} />
       <FormField
         id="code"
@@ -114,7 +114,7 @@ export function InviteJoinForm({ token, initialState: state }: { token: string; 
   return <form action={action} className="flex flex-col gap-3">
     <input type="hidden" name="token" value={token} />
     <FormError message={result.error && errorText(m, result.error)} />
-    <LoginHint state={result} />
+    <LoginHint state={result} next={invitePath(token)} />
     <LeaveAndJoin state={result} pending={pending} />
     <label className="flex items-center gap-2"><input type="checkbox" name="spectator" value="true" />{m.room.joinSpectator}</label>
     <button className={primaryButtonClass} disabled={pending}>{m.home.join}</button>

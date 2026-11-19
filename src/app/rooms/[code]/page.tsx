@@ -1,6 +1,7 @@
-import { homePath } from "@/lib/routes";
+import { loginPath, roomPath, roomsPath } from "@/lib/routes";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { auth } from "@/auth";
 import { errorText } from "@/i18n/format";
@@ -17,7 +18,7 @@ import { publishRoom } from "@/server/realtime";
 import { RoomView } from "./room-view";
 import { JoinRoomForm } from "@/app/home-actions";
 
-export async function generateMetadata({ params }: PageProps<"/room/[code]">): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps<"/rooms/[code]">): Promise<Metadata> {
   const [m, { code }] = await Promise.all([getMessages(), params]);
   return { title: `${m.room.title.replace("{code}", normalizeRoomCode(code))} — ${m.app.name}` };
 }
@@ -27,18 +28,19 @@ function Notice({ m, title, error }: { m: Messages; title: string; error: ErrorC
     <>
       <h1 className="text-2xl font-semibold">{title}</h1>
       <p role="alert">{errorText(m, error)}</p>
-      <Link href={homePath()} className="underline">
+      <Link href={roomsPath()} className="underline">
         {m.room.backHome}
       </Link>
     </>
   );
 }
 
-export default async function RoomPage({ params }: PageProps<"/room/[code]">) {
+export default async function RoomPage({ params }: PageProps<"/rooms/[code]">) {
   const [m, { code: rawCode }] = await Promise.all([getMessages(), params]);
   const session = await auth();
+  if (!session?.user) redirect(loginPath(roomPath(rawCode)));
   const parsed = roomPathCodeSchema.safeParse(rawCode);
-  const membership = session?.user ? await roomStore.findMembership(session.user.id) : null;
+  const membership = await roomStore.findMembership(session.user.id);
   // Un membre peut recharger sa salle sans consommer de tentative par code.
   const allowed = (parsed.success && membership === parsed.data) || consumeCodeAttempt(clientIp(await headers()));
 
@@ -48,8 +50,6 @@ export default async function RoomPage({ params }: PageProps<"/room/[code]">) {
     content = <Notice m={m} title={m.room.notJoinedTitle} error="tooManyAttempts" />;
   } else if (!parsed.success) {
     content = <Notice m={m} title={m.room.notFoundTitle} error="roomCodeInvalid" />;
-  } else if (!session?.user) {
-    content = <Notice m={m} title={m.room.loginRequiredTitle} error="loginRequiredForRoom" />;
   } else {
     const result = membership === parsed.data ? { ok: true as const, code: parsed.data }
       : await joinRoom(roomStore, parsed.data, identityFromSession(session)!);

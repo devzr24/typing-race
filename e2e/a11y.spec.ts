@@ -31,7 +31,7 @@ for (const theme of ["light", "dark"]) {
       await context.addCookies([{ name: "theme", value: theme, url: baseURL ?? "http://localhost:3100" }]);
     });
 
-    for (const route of ["/", "/login", "/register", "/salles"]) {
+    for (const route of ["/", "/login", "/register", "/rooms"]) {
       test(`WCAG AA ${route}`, async ({ page }) => {
         await page.goto(route);
         await expect(page.locator("html")).toHaveClass(new RegExp(`\\b${theme}\\b`));
@@ -71,7 +71,7 @@ for (const theme of ["light", "dark"]) {
       await expect(page).toHaveURL(/\/races\/[^/]+$/);
       await expect(page.getByRole("table", { name: "Classement complet" })).toBeVisible();
       await audit(page);
-      for (const route of ["/profile", "/history"]) {
+      for (const route of ["/dossier", "/dossier/archives"]) {
         await page.goto(route);
         await expect(page).toHaveURL(route);
         await audit(page);

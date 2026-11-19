@@ -40,6 +40,25 @@ beforeEach(() => {
 });
 
 describe("erreurs des actions d'authentification", () => {
+  it.each(["github", "discord", "credentials", "register", "guest"])("conserve next avec %s et refuse les retours externes", async (method) => {
+    for (const [next, redirectTo] of [["/invite/token?mode=1", "/invite/token?mode=1"], ["//evil.test", "/"]]) {
+      const data = form();
+      data.set("next", next);
+      data.set("pseudo", "alice");
+      data.set("provider", method);
+      if (method === "github" || method === "discord") await signInWithProvider(data);
+      else if (method === "guest") await continueAsGuest({}, data);
+      else if (method === "register") {
+        state.headers.mockResolvedValueOnce(new Headers({ "x-real-ip": "register-next-ip" }));
+        await register({}, data);
+      } else await loginWithPassword({}, data);
+      expect(state.signIn).toHaveBeenLastCalledWith(
+        method === "register" ? "credentials" : method,
+        expect.objectContaining({ redirectTo }),
+      );
+    }
+  });
+
   it.each(["", "ab", "a".repeat(21)])("refuse le pseudo invité %j avant signIn", async (pseudo) => {
     const data = new FormData();
     data.set("pseudo", pseudo);

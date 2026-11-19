@@ -36,7 +36,7 @@ explicitement demandée par le checkpoint, on ne la code pas, même partiellemen
   Prisma et en mémoire (tests), actions serveur, événements Socket.IO typés.
 - `src/server/` — côté Socket.IO : identité tirée du cookie Auth.js, abonnements aux salles,
   départs différés ; `realtime.ts` partage l'instance Socket.IO avec les actions de Next.
-- `src/app/room/[code]` — page de salle (liste des participants en direct).
+- `src/app/rooms/[code]` — page de salle (liste des participants en direct).
 - `src/i18n/` — langues (ADR 0009) : `messages/fr.ts` (référence) et `en.ts`, `format()`,
   `errorText()`, lecture des cookies `lang`/`theme`.
 - `src/app/globals.css` — SEUL endroit des couleurs, polices et effets visuels (direction artistique Keyclue, ADR 0010).

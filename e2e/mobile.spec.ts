@@ -35,7 +35,7 @@ test.describe("DES-06 — mobile tactile", () => {
     await page.goto("/register");
     await expect(page.getByRole("heading", { name: "Créer un compte", exact: true })).toBeVisible();
     await expectNoHorizontalScroll(page);
-    await page.goto("/salles");
+    await page.goto("/rooms");
     await expect(page.getByRole("heading", { name: "Salles publiques", exact: true })).toBeVisible();
     await expectNoHorizontalScroll(page);
     await prepareRace(page, { wordCount: 40, botLevels: ["NOOB"] });
@@ -50,7 +50,7 @@ test.describe("DES-06 — mobile tactile", () => {
     await expect(track).toBeVisible();
     await expect(track.getByRole("listitem")).toHaveCount(2);
     await expectNoHorizontalScroll(page);
-    await page.goto("/profile");
+    await page.goto("/dossier");
     await expect(page.getByRole("heading", { name: "Profil", exact: true })).toBeVisible();
     await expectNoHorizontalScroll(page);
   });
@@ -93,7 +93,7 @@ test.describe("DES-06 — mobile tactile", () => {
     await page.getByLabel("Mot de passe", { exact: true }).fill("TypingRace-demo-2026!");
     await page.getByRole("button", { name: "Se connecter", exact: true }).click();
     await expect(page).toHaveURL("/");
-    await page.goto("/history");
+    await page.goto("/dossier/archives");
     await expect(page.getByRole("heading", { name: "Historique", exact: true })).toBeVisible();
     await expectNoHorizontalScroll(page);
     await page.getByRole("table").getByRole("link").first().click();

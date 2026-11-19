@@ -9,7 +9,7 @@ import type { ClientToServerEvents, ServerToClientEvents } from "@/lib/rooms/eve
 import type { CreatedInvite, PublicInvite, PublicRoom } from "@/lib/rooms/types";
 import type { HostCommand } from "@/lib/rooms/schemas";
 import type { RaceSelf } from "@/lib/race/engine";
-import { homePath } from "@/lib/routes";
+import { roomsPath } from "@/lib/routes";
 import { createRaceStore, type TrackBonus } from "./race-track";
 
 export type ConnectionState = "connecting" | "live" | "reconnecting";
@@ -74,7 +74,7 @@ export function useRoomConnection({ initialRoom, selfId }: { initialRoom: Public
     socket.on("race:state", raceStore.setSnapshot);
     socket.on("race:bonus", (grant) => setBonuses((previous) => [...previous, { id: (previous.at(-1)?.id ?? 0) + 1, grant }]));
     socket.on("race:results", (results) => setRoom((previous) => previous ? { ...previous, status: "RESULTATS", results } : previous));
-    socket.on("room:removed", (reason) => { if (!leaving.current) router.replace(homePath(reason)); });
+    socket.on("room:removed", (reason) => { if (!leaving.current) router.replace(roomsPath(reason)); });
     socket.on("room:update", (update) => {
       // Son discret quand un joueur arrive (si le son est activé).
       const count = update?.participants.length ?? 0;

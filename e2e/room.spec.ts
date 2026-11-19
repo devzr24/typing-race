@@ -22,8 +22,8 @@ async function registerHost(page: Page) {
 
 async function createRoom(page: Page): Promise<string> {
   await page.getByRole("button", { name: "Créer une salle" }).click();
-  await expect(page).toHaveURL(/\/room\/[A-HJ-NP-Z2-9]{6}$/);
-  return page.url().split("/room/")[1];
+  await expect(page).toHaveURL(/\/rooms\/[A-HJ-NP-Z2-9]{6}$/);
+  return page.url().split("/rooms/")[1];
 }
 
 test("accueil → inscription → créer une salle → le code s'affiche", async ({ page }) => {
@@ -41,6 +41,45 @@ test("accueil → inscription → créer une salle → le code s'affiche", async
   await expect(page.getByText("hôte", { exact: true })).toBeVisible();
 });
 
+test("une invitation ouverte déconnecté mène à la salle après connexion en invité", async ({ page: host, browser }) => {
+  const context = await browser.newContext();
+  try {
+    await host.setExtraHTTPHeaders({ "x-forwarded-for": `10.23.${Math.floor(Math.random() * 254) + 1}.${Math.floor(Math.random() * 254) + 1}` });
+    await registerHost(host);
+    const code = await createRoom(host);
+    await expect(host.getByText("En direct", { exact: true })).toBeVisible();
+    await host.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+    await host.locator("summary").filter({ hasText: "Inviter des joueurs" }).click();
+    await host.getByRole("button", { name: "Générer les liens", exact: true }).click();
+    await host.getByRole("listitem").filter({ hasText: "Invitation 1" }).getByRole("button", { name: "Copier", exact: true }).click();
+    await expect(host.getByText("Copié !", { exact: true })).toBeVisible();
+    const invitation = await host.evaluate(() => navigator.clipboard.readText());
+    expect(new URL(invitation).pathname).toMatch(/^\/invite\//);
+    const player = await context.newPage();
+    await player.goto(invitation);
+    await expect(player).toHaveURL(`/login?next=${encodeURIComponent(new URL(invitation).pathname)}`);
+    await expect(player.getByText("Une convocation vous attend : connectez-vous pour la rejoindre.")).toBeVisible();
+    await player.getByLabel("Pseudo temporaire").fill("convocation-e2e");
+    await player.getByRole("button", { name: "Continuer en invité", exact: true }).click();
+    await expect(player).toHaveURL(`/rooms/${code}`);
+    await expect(host.getByRole("heading", { name: "Participants (2)" })).toBeVisible();
+  } finally {
+    await context.close();
+  }
+});
+
+test("l'ancienne adresse de salle redirige de façon permanente", async ({ request }) => {
+  const response = await request.get("/room/ABCD", { maxRedirects: 0 });
+  expect(response.status()).toBe(308);
+  expect(response.headers().location).toBe("/rooms/ABCD");
+});
+
+test("l'ancienne adresse d'historique conserve la page", async ({ request }) => {
+  const response = await request.get("/history?page=3", { maxRedirects: 0 });
+  expect(response.status()).toBe(308);
+  expect(response.headers().location).toBe("/dossier/archives?page=3");
+});
+
 test("deux navigateurs : arrivée et départ visibles en direct chez l'hôte", async ({ browser }) => {
   const hostContext = await browser.newContext();
   const playerContext = await browser.newContext();
@@ -56,7 +95,7 @@ test("deux navigateurs : arrivée et départ visibles en direct chez l'hôte", a
   await continueAsGuest(player, "joueur-e2e");
   await player.getByLabel("Rejoindre avec un code").fill(code.toLowerCase());
   await player.getByRole("button", { name: "Rejoindre" }).click();
-  await expect(player).toHaveURL(`/room/${code}`);
+  await expect(player).toHaveURL(`/rooms/${code}`);
 
   await expect(host.getByText("spectateur", { exact: true })).toBeVisible();
   await expect(player.getByText("spectateur", { exact: true })).toBeVisible();
@@ -68,7 +107,7 @@ test("deux navigateurs : arrivée et départ visibles en direct chez l'hôte", a
 
   // …puis repartir.
   await player.getByRole("button", { name: "Quitter la salle" }).click();
-  await expect(player).toHaveURL("/");
+  await expect(player).toHaveURL("/rooms");
   await expect(host.getByRole("heading", { name: "Participants (1)" })).toBeVisible();
   await expect(host.getByText("joueur-e2e")).toHaveCount(0);
 
@@ -87,7 +126,7 @@ test("configuration et décompte synchronisés dans deux navigateurs", async ({ 
     await continueAsGuest(player, "course-e2e");
     await player.getByLabel("Rejoindre avec un code").fill(code);
     await player.getByRole("button", { name: "Rejoindre", exact: true }).click();
-    await expect(player).toHaveURL(`/room/${code}`);
+    await expect(player).toHaveURL(`/rooms/${code}`);
     await expect(host.getByText("En direct", { exact: true })).toBeVisible();
     await expect(player.getByText("En direct", { exact: true })).toBeVisible();
     await host.getByLabel("Niveau du bot").selectOption("EXPERT");
@@ -129,7 +168,7 @@ test("deux joueurs terminent la même course et l’hôte la retrouve dans son h
     await continueAsGuest(player, "course-historique");
     await player.getByLabel("Rejoindre avec un code").fill(code);
     await player.getByRole("button", { name: "Rejoindre", exact: true }).click();
-    await expect(player).toHaveURL(`/room/${code}`);
+    await expect(player).toHaveURL(`/rooms/${code}`);
     await openRoomRules(host);
     await host.getByLabel("Type de texte").selectOption("ALEATOIRE");
     await host.getByLabel("Complexité").selectOption("FACILE");
@@ -152,7 +191,7 @@ test("deux joueurs terminent la même course et l’hôte la retrouve dans son h
     const saved = host.getByRole("link", { name: "Ouvrir les résultats enregistrés" });
     await expect(saved).toBeVisible();
     const resultUrl = await saved.getAttribute("href");
-    await host.goto("/history");
+    await host.goto("/dossier/archives");
     await host.locator(`a[href="${resultUrl}"]`).click();
     const standings = host.getByRole("table", { name: "Classement complet" });
     await expect(standings.getByRole("row")).toHaveCount(3);
@@ -166,7 +205,7 @@ test("un invité ne peut pas créer de salle", async ({ page }) => {
   await continueAsGuest(page);
   await expect(page.getByRole("button", { name: "Créer une salle" })).toHaveCount(0);
   await expect(page.getByText("Connecte-toi avec un compte pour créer une salle.")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Aller à la page de connexion" })).toHaveAttribute("href", "/login");
+  await expect(page.getByRole("link", { name: "Aller à la page de connexion" })).toHaveAttribute("href", "/login?next=%2Frooms");
 });
 
 test("code de salle inexistant : message d'erreur clair", async ({ page }) => {
@@ -194,7 +233,7 @@ test("explorateur en direct : une salle publique créée est rejointe par la par
     const listed = player.getByRole("listitem").filter({ has: player.getByRole("heading", { name: code, exact: true }) });
     await expect(listed).toContainText("1 / 2");
     await player.getByRole("button", { name: "Faire une course", exact: true }).click();
-    await expect(player).toHaveURL(`/room/${code}`);
+    await expect(player).toHaveURL(`/rooms/${code}`);
     await expect(host.getByRole("heading", { name: "Participants (2)" })).toBeVisible();
     await host.getByRole("button", { name: "Fermer la salle", exact: true }).click();
   } finally {
