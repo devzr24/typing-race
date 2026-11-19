@@ -10,7 +10,8 @@ import { format } from "@/i18n/format";
 import { chartScales, keyboardMisses, keyboardRows, keyIntensity, type ResultRow } from "@/lib/race/results-visuals";
 
 const strokes = ["", "8 4", "2 4", "12 4 2 4", "5 3 1 3", "14 5"];
-const colors = ["text-cyan", "text-neon", "text-alert", "text-ink", "text-mist", "text-steel"];
+// Les tirets distincts (courbes et légende) identifient aussi chaque participant sans couleur.
+const colors = ["text-cyan", "text-cercle", "text-ink", "text-mist"];
 
 export function RaceResults({ results, selfId, selectable = false, canOpen = false, actions }: {
   results: ResultRow[]; selfId?: string; selectable?: boolean; canOpen?: boolean; actions?: ReactNode;
@@ -57,7 +58,7 @@ export function RaceResults({ results, selfId, selectable = false, canOpen = fal
       </div>)}
     </dl> : null}
     {actions ? <div className="flex flex-wrap gap-3">{actions}</div> : null}
-    {local?.isPersonalBest ? <p role="status" className="font-semibold text-neon">{m.results.personalBest}</p> : null}
+    {local?.isPersonalBest ? <p role="status" className="font-semibold text-cyan">{m.results.personalBest}</p> : null}
     {canOpen && local?.raceId ? <Link href={racePath(local.raceId)} className="text-cyan underline">{m.results.permalink}</Link> : null}
 
     <section aria-labelledby={`${uid}-podium`}>

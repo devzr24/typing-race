@@ -1,12 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
-import { Check, ChevronDown, Copy } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Check, ChevronDown, CircleAlert, Copy } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { Avatar } from "@/components/avatar";
 import { RaceResults } from "@/components/race-results";
-import { DecodedCode, useEffectsEnabled } from "@/components/motion-effects";
+import { useEffectsEnabled } from "@/components/gadgets";
 import { buttonClass, inputClass, primaryButtonClass } from "@/components/form-field";
 import { useI18n } from "@/i18n/client";
 import { errorText, format } from "@/i18n/format";
@@ -28,11 +28,6 @@ export function RoomView({ initialRoom, selfId }: { initialRoom: PublicRoom; sel
     raceSelf, raceStore, snapshot, bonuses, clockOffset, raceConnection, command, markLeaving,
   } = useRoomConnection({ initialRoom, selfId });
 
-  useEffect(() => {
-    document.documentElement.classList.toggle("race-active", room?.status === "EN_COURSE");
-    return () => document.documentElement.classList.remove("race-active");
-  }, [room?.status]);
-
   const racers = useMemo(() => room?.status === "RESULTATS" && room.results
     ? room.results.map((racer) => ({ ...racer, mpm: racer.netMpm }))
     : snapshot?.racers ?? [], [room, snapshot]);
@@ -41,7 +36,7 @@ export function RoomView({ initialRoom, selfId }: { initialRoom: PublicRoom; sel
     return (
       <>
         <h1 className="text-2xl font-semibold">{format(m.room.title, { code })}</h1>
-        <p role="alert">{errorText(m, error ?? "roomClosed")}</p>
+        <p role="alert" className="flex items-start gap-2 text-alert"><CircleAlert size={18} className="shrink-0" aria-hidden="true" />{errorText(m, error ?? "roomClosed")}</p>
         <Link href={roomsPath()} className="underline">
           {m.room.backHome}
         </Link>
@@ -79,7 +74,7 @@ export function RoomView({ initialRoom, selfId }: { initialRoom: PublicRoom; sel
           <div className="flex min-w-0 flex-col gap-2">
             <h1 className="text-sm text-mist">{m.room.codeLabel}</h1>
             <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-              <DecodedCode code={room.code} className="font-mono text-3xl font-semibold tracking-[0.2em] sm:text-4xl sm:tracking-[0.3em]" />
+              <span className="font-mono text-3xl font-semibold tracking-[0.2em] sm:text-4xl sm:tracking-[0.3em]">{room.code}</span>
               <CopyButton text={room.code} />
             </div>
             <p className="text-sm text-mist">{room.visibility === "PRIVEE" ? m.room.privateHint : m.room.shareHint}</p>
@@ -123,7 +118,7 @@ export function RoomView({ initialRoom, selfId }: { initialRoom: PublicRoom; sel
       </header>}
 
       {connection !== "live" || canConfigure ? <p aria-live="polite" className="self-start rounded-full border border-line bg-night px-3 py-1 text-sm text-mist">{m.room[connection]}</p> : null}
-      {actionError ? <p role="alert" className="text-alert">{errorText(m, actionError)}</p> : null}
+      {actionError ? <p role="alert" className="flex items-start gap-2 text-alert"><CircleAlert size={18} className="shrink-0" aria-hidden="true" />{errorText(m, actionError)}</p> : null}
 
       {room.status === "DECOMPTE" && room.race ? <div className="grid min-h-48 place-items-center rounded-2xl border border-line bg-card">
         <RaceCountdown key={room.race.startsAt} startsAt={room.race.startsAt} serverNow={room.serverNow} />
@@ -193,15 +188,15 @@ export function RoomView({ initialRoom, selfId }: { initialRoom: PublicRoom; sel
 function ParticipantRow({ participant: p, isSelf, kick, disabled }: { participant: PublicParticipant; isSelf: boolean; kick?: () => void; disabled: boolean }) {
   const { m } = useI18n();
   const animated = useEffectsEnabled();
-  // Chaque joueur dans une carte ; l'hôte est mis en valeur par une bordure neon.
+  // Chaque joueur dans une carte ; l'hôte est mis en valeur par une bordure cyan.
   return (
     <motion.li
       layout={animated}
       initial={animated ? { opacity: 0, x: -24 } : false}
       animate={{ opacity: 1, x: 0 }}
-      exit={animated ? { opacity: 0, transition: { duration: 0.3 } } : { opacity: 0, transition: { duration: 0 } }}
-      transition={{ duration: 0.45, ease: "easeOut" }}
-      className={`participant-card flex min-w-0 flex-wrap items-center gap-3 rounded-lg border-2 bg-card px-3 py-2 ${p.isHost ? "border-neon" : "border-line"}`}
+      exit={animated ? { opacity: 0 } : undefined}
+      transition={{ type: animated ? "spring" : false }}
+      className={`participant-card flex min-w-0 flex-wrap items-center gap-3 rounded-lg border-2 bg-card px-3 py-2 ${p.isHost ? "border-cyan" : "border-line"}`}
     >
       <Avatar name={p.displayName} image={p.image} />
       <span className="min-w-0 font-medium break-all">{p.displayName}</span>
@@ -210,7 +205,7 @@ function ParticipantRow({ participant: p, isSelf, kick, disabled }: { participan
       {p.isSpectator ? <span className="text-sm text-ink/70">{m.room.spectator}</span> : null}
       {kick ? <button className={buttonClass} disabled={disabled} onClick={kick}>{m.room.kick}</button> : null}
       {p.isHost ? (
-        <span className="ml-auto rounded border border-neon bg-neon px-2 py-0.5 text-xs font-semibold text-night">
+        <span className="ml-auto rounded border border-cyan bg-cyan px-2 py-0.5 text-xs font-semibold text-night">
           {m.room.host}
         </span>
       ) : null}

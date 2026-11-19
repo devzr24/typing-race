@@ -250,6 +250,7 @@ test("langue et thème : choix appliqués et mémorisés", async ({ page }) => {
   await expect(page.getByText("Log in with an account to create a room.")).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
 
+  await page.getByRole("button", { name: "Gadgets", exact: true }).click();
   await page.getByLabel("Theme").selectOption("dark");
   await expect(page.locator("html")).toHaveClass(/\bdark\b/);
 

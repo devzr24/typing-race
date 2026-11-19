@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, CircleAlert } from "lucide-react";
 import { useEffect, useState } from "react";
 import { buttonClass, inputClass, selectClass } from "@/components/form-field";
 import { useI18n } from "@/i18n/client";
@@ -76,7 +76,7 @@ function RoomConfigurationFields({ room, editable, command }: {
         </label>
         <button className={buttonClass}>{m.room.saveAccess}</button>
       </fieldset>
-      {invalidAccess ? <p role="alert" className="text-alert">{errorText(m, "roomConfigInvalid")}</p> : null}
+      {invalidAccess ? <p role="alert" className="flex items-start gap-2 text-alert"><CircleAlert size={18} className="shrink-0" aria-hidden="true" />{errorText(m, "roomConfigInvalid")}</p> : null}
     </form>
     <form onSubmit={(event) => {
       event.preventDefault();
@@ -115,7 +115,7 @@ function RoomConfigurationFields({ room, editable, command }: {
         </label>)}
         <button className={buttonClass} type="submit">{m.room.saveConfig}</button>
       </fieldset>
-      {invalid ? <p role="alert" className="text-alert">{errorText(m, "roomConfigInvalid")}</p> : null}
+      {invalid ? <p role="alert" className="flex items-start gap-2 text-alert"><CircleAlert size={18} className="shrink-0" aria-hidden="true" />{errorText(m, "roomConfigInvalid")}</p> : null}
     </form>
   </div>;
 }

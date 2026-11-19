@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { io, type Socket } from "socket.io-client";
-import { useFeedback } from "@/components/effects";
+import { useFeedback } from "@/components/gadgets";
 import type { ErrorCode } from "@/i18n/messages";
 import type { ClientToServerEvents, ServerToClientEvents } from "@/lib/rooms/events";
 import type { CreatedInvite, PublicInvite, PublicRoom } from "@/lib/rooms/types";

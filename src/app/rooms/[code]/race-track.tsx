@@ -87,7 +87,7 @@ const RacerRow = memo(function RacerRow({ racer, isSelf, bonus }: { racer: Racer
   const percentFormat = useMemo(() => new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 }), [locale]);
   const number = useMemo(() => new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }), [locale]);
   const percent = Math.max(0, Math.min(1, racer.progress));
-  return <li className={`race-row flex min-w-0 flex-col gap-2 rounded border bg-card p-3 ${isSelf ? "border-neon" : "border-line"}`}>
+  return <li className={`race-row flex min-w-0 flex-col gap-2 rounded border bg-card p-3 ${isSelf ? "border-cyan" : "border-line"}`}>
     <div className="race-row-details grid items-center gap-2 tabular-nums">
       <div className="race-identity flex min-w-0 items-center gap-2">
         <Avatar name={racer.name} image={racer.image} />

@@ -1,6 +1,7 @@
 "use client";
 
 import { memo, useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { CircleAlert } from "lucide-react";
 import type { Socket } from "socket.io-client";
 import { buttonClass, inputClass } from "@/components/form-field";
 import { useI18n } from "@/i18n/client";
@@ -118,7 +119,7 @@ export const TypingZone = memo(function TypingZone({ self, selfId, code, startsA
       </label>
       <RaceMetrics correct={correct} total={total} startsAt={startsAt} clockOffset={clockOffset} />
       <p aria-live="polite">{notice ? <span key={notice.id}>{m.race.bonuses[notice.type]}</span> : null}</p>
-      {error ? <p role="alert" className="text-alert">{errorText(m, error)}</p> : null}
+      {error ? <p role="alert" className="flex items-start gap-2 text-alert"><CircleAlert size={18} className="shrink-0" aria-hidden="true" />{errorText(m, error)}</p> : null}
     </div>
     <button className={`${buttonClass} self-start`} disabled={frozen} onClick={() => dialog.current?.showModal()}>{m.race.abandon}</button>
     <dialog ref={dialog} aria-label={m.race.confirmAbandon} onClose={() => input.current?.focus()} className="m-auto max-w-md rounded border border-line bg-card p-4 text-ink">
@@ -172,7 +173,7 @@ const RaceText = memo(function RaceText({ prediction, clockOffset }: { predictio
   && previous.prediction.wrongPositions.every((position, index) => position === next.prediction.wrongPositions[index]));
 
 const RaceTextSegment = memo(function RaceTextSegment({ text, state, fogged }: TextSegment) {
-  const classes = { correct: "text-cyan", error: "bg-alert/15 text-alert underline", current: "bg-steel text-ink", remaining: "text-ink" };
+  const classes = { correct: "text-cyan", error: "bg-alert/15 text-alert underline", current: "bg-cyan text-night", remaining: "text-ink" };
   return <span className={`${classes[state]}${fogged ? " race-fog" : ""}`}>{text}</span>;
 });
 
