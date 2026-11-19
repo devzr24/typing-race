@@ -2,7 +2,11 @@
 
 import { useActionState, useEffect, useState } from "react";
 import { io, type Socket } from "socket.io-client";
-import { buttonClass, FormError, primaryButtonClass, selectClass } from "@/components/form-field";
+import { Banner } from "@/components/ui/banner";
+import { Button } from "@/components/ui/button";
+import { KeiBubble } from "@/components/ui/kei-bubble";
+import { PaperCard } from "@/components/ui/paper-card";
+import { Stamp } from "@/components/ui/stamp";
 import { useI18n } from "@/i18n/client";
 import { errorText, format } from "@/i18n/format";
 import { joinRoomAction, type RoomFormState } from "@/lib/rooms/actions";
@@ -24,31 +28,33 @@ export function LobbyView({ initialRooms }: { initialRooms: LobbyRoom[] }) {
   }, []);
   const filtered = rooms.filter((r) => (!language || r.textLanguage === language) && (!complexity || r.complexity === complexity));
   return <>
-    <div className="flex flex-wrap gap-3">
-      <label>{m.room.configLabels.textLanguage}
-        <select className={selectClass} value={language} onChange={(e) => setLanguage(e.target.value)}>
-          <option value="">{m.lobby.all}</option>
-          {(["FR", "EN"] as const).map((v) => <option key={v} value={v}>{m.room.configOptions[v]}</option>)}
-        </select>
-      </label>
-      <label>{m.room.configLabels.complexity}
-        <select className={selectClass} value={complexity} onChange={(e) => setComplexity(e.target.value)}>
-          <option value="">{m.lobby.all}</option>
-          {(["FACILE", "MOYEN", "DIFFICILE"] as const).map((v) => <option key={v} value={v}>{m.room.configOptions[v]}</option>)}
-        </select>
-      </label>
+    <div className="flex flex-col gap-3">
+      <div role="group" aria-label={m.room.configLabels.textLanguage} className="flex flex-wrap gap-2">
+        {(["", "FR", "EN"] as const).map((value) => <button key={value} type="button" className="dossier-tab" aria-pressed={language === value} onClick={() => setLanguage(value)}>
+          {value ? m.room.configOptions[value] : m.lobby.all}
+        </button>)}
+      </div>
+      <div role="group" aria-label={m.room.configLabels.complexity} className="flex flex-wrap gap-2">
+        {(["", "FACILE", "MOYEN", "DIFFICILE"] as const).map((value) => <button key={value} type="button" className="dossier-tab" aria-pressed={complexity === value} onClick={() => setComplexity(value)}>
+          {value ? m.room.configOptions[value] : m.lobby.all}
+        </button>)}
+      </div>
     </div>
-    <ul className="flex flex-col gap-3" aria-live="polite">
-      {filtered.map((room) => <li key={room.code} className="flex flex-col gap-2 rounded border border-line bg-card p-4">
-        <h2 className="font-mono">{room.code}</h2>
-        <p>{format(m.lobby.places, { count: number.format(room.count), capacity: number.format(room.capacity) })}</p>
-        <p>{m.room.configOptions[room.textLanguage]} · {m.room.configOptions[room.complexity]}</p>
-        <p>{format(m.lobby.host, { name: room.hostName })}</p>
-        <p>{m.lobby.states[room.status]}</p>
+    <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2" aria-live="polite">
+      {filtered.map((room, index) => <li key={room.code} className="flex min-w-0 flex-col gap-3">
+        <PaperCard tilt={index % 2 === 0 ? -1 : 1} className="flex grow flex-col gap-3">
+          <h3 className="text-xl"><span className="font-mono">{room.code}</span></h3>
+          <div><Stamp>{m.lobby.states[room.status]}</Stamp></div>
+          <p>{format(m.lobby.places, { count: number.format(room.count), capacity: number.format(room.capacity) })}</p>
+          <p>{m.room.configOptions[room.textLanguage]} · {m.room.configOptions[room.complexity]}</p>
+          <p>{format(m.lobby.wordCount, { count: number.format(room.wordCount) })} · {room.timeLimitSec === null ? m.lobby.noTimeLimit : format(m.lobby.timeLimit, { seconds: number.format(room.timeLimitSec) })}</p>
+          {room.botLevels.length ? <p>{format(m.lobby.bots, { levels: room.botLevels.map((level) => m.room.botLevels[level]).join(", ") })}</p> : null}
+          <p>{format(m.lobby.host, { name: room.hostName })}</p>
+        </PaperCard>
         {isJoinable(room) ? <LobbyJoin room={room} /> : null}
       </li>)}
     </ul>
-    {!filtered.length ? <p>{m.lobby.empty}</p> : null}
+    {!rooms.length ? <KeiBubble label={m.lobby.noOpenCases}>{m.lobby.noOpenCasesHint}</KeiBubble> : !filtered.length ? <p>{m.lobby.empty}</p> : null}
   </>;
 }
 
@@ -57,11 +63,11 @@ function LobbyJoin({ room }: { room: LobbyRoom }) {
   const [state, action, pending] = useActionState(joinRoomAction, {} as RoomFormState);
   return <form action={action} className="flex flex-col gap-2">
     <input type="hidden" name="code" value={room.code} />
-    <FormError message={state.error && errorText(m, state.error)} />
-    {state.currentCode ? <button className={buttonClass} name="leaveCurrent" value="true" disabled={pending}>
+    {state.error ? <Banner variant="error">{errorText(m, state.error)}</Banner> : null}
+    {state.currentCode ? <Button type="submit" variant="secondary" name="leaveCurrent" value="true" disabled={pending}>
       {format(m.home.leaveAndJoin, { code: state.currentCode })}
-    </button> : null}
+    </Button> : null}
     <label><input name="spectator" value="true" type="checkbox" defaultChecked={room.count >= room.capacity} />{m.room.joinSpectator}</label>
-    <button className={primaryButtonClass} disabled={pending}>{m.home.join}</button>
+    <Button type="submit" variant="secondary" disabled={pending}>{m.home.join}</Button>
   </form>;
 }
