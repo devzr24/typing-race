@@ -210,21 +210,23 @@ type Publish = (code: string) => Promise<void>;
 const noPublish: Publish = async () => {};
 
 export async function finishRace(store: RoomStore, code: string, publish: Publish = noPublish): Promise<CommandResult> {
+  const race = activeRaces.get(code);
   const result = await store.withRoom<CommandResult>(code, async (room, locked) => {
     if (!room) return { ok: false, error: "roomNotFound" };
     const next = transitionRoom(room, "FINISH");
     if (!next.ok) return next;
     await locked.setStatus(next.status);
-    const race = activeRaces.get(code);
+    return { ok: true };
+  });
+  if (result.ok) {
     clearTimeout(race?.timer);
     race?.runtime?.stop();
     if (race?.state) {
       timeoutRemaining(race.state, Date.now());
       race.results = finalResults(race.state);
     }
-    return { ok: true };
-  });
-  if (result.ok) await publish(code);
+    await publish(code);
+  }
   return result;
 }
 
@@ -305,22 +307,27 @@ export async function executeHostCommand(
   if (prepared) {
     const race = { text: prepared.text, startsAt: prepared.startsAt, seed: prepared.seed, timer: undefined as ReturnType<typeof setTimeout> | undefined };
     activeRaces.set(code, race);
-    race.timer = setTimeout(async () => {
+    async function endCountdown(retrying = false) {
+      let changed: Room | null;
       try {
-        const changed = await store.withRoom(code, async (room, locked) => {
+        changed = await store.withRoom(code, async (room, locked) => {
           if (!room || activeRaces.get(code) !== race) return null;
           const next = transitionRoom(room, "COUNTDOWN_END");
           if (!next.ok) return null;
           await locked.setStatus(next.status);
           return { ...room, status: next.status };
         });
-        if (!changed) return;
-        startRaceRuntime(store, changed, race, publish);
-        await publish(code);
       } catch (error) {
         console.error("> countdown", error);
+        if (activeRaces.get(code) === race) race.timer = setTimeout(() => void endCountdown(true), 1000);
+        return;
       }
-    }, Math.max(0, race.startsAt - Date.now()));
+      if (!changed || activeRaces.get(code) !== race) return;
+      if (retrying) race.startsAt = Date.now();
+      startRaceRuntime(store, changed, race, publish);
+      await publish(code).catch((error: unknown) => { console.error("> race publish", error); });
+    }
+    race.timer = setTimeout(() => void endCountdown(), Math.max(0, race.startsAt - Date.now()));
   }
   if (command.type !== "listInvites") await publish(code);
   return result;

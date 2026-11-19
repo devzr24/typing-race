@@ -150,6 +150,21 @@ describe("cycle de course et minuteries serveur", () => {
     expect(await finishRace(store, code, publish)).toEqual({ ok: true });
     expect((await store.findRoom(code))!.status).toBe("RESULTATS");
   });
+  it("redémarre le décompte de transition après une panne de stockage transitoire", async () => {
+    await command({ type: "addBot", level: "NOOB" });
+    await command({ type: "start" });
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(store, "withRoom").mockRejectedValueOnce(new Error("storage unavailable"));
+    try {
+      await vi.advanceTimersByTimeAsync(3000);
+      expect((await store.findRoom(code))!.status).toBe("DECOMPTE");
+      await vi.advanceTimersByTimeAsync(1000);
+      expect((await store.findRoom(code))!.status).toBe("EN_COURSE");
+      expect(activeRaces.get(code)?.startsAt).toBe(Date.now());
+    } finally {
+      log.mockRestore();
+    }
+  });
   it.each(["EN_ATTENTE", "DECOMPTE", "EN_COURSE", "RESULTATS"] as const)("ferme et supprime depuis %s", async (status) => {
     await command({ type: "addBot", level: "NOOB" });
     await command({ type: "start" });

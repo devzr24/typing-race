@@ -11,6 +11,7 @@ export type Racer = {
   id: string; name: string; isBot: boolean; image: string | null; joinedAt: number;
   text: string; position: number; totalKeystrokes: number; correctKeystrokes: number;
   errors: number; missedKeys: Record<string, number>; series: { t: number; mpm: number }[];
+  wrongPositions: number[]; currentError: boolean;
   status: RacerStatus; finishMs?: number; elapsedMs?: number; abandonedProgress?: number;
   bonuses: ReceivedBonus[]; fogUntil: number;
 };
@@ -27,7 +28,8 @@ export function createRaceState(room: Room, text: string, startsAt: number, seed
     ...room.bots.map((b, index) => ({ id: b.id, name: b.name, image: null, isBot: true, joinedAt: startsAt + index })),
   ].map((p): Racer => ({
     ...p, text, position: 0, totalKeystrokes: 0, correctKeystrokes: 0, errors: 0,
-    missedKeys: Object.create(null), series: [], status: "racing", bonuses: [], fogUntil: 0,
+    missedKeys: Object.create(null), series: [], wrongPositions: [], currentError: false,
+    status: "racing", bonuses: [], fogUntil: 0,
   }));
   return { racers, text, config: { ...room.config }, seed, startsAt, usedCheckpoints: [], bonusCount: 0, lastSample: 0, now: startsAt };
 }
@@ -87,6 +89,7 @@ export function applyKeys(state: RaceState, id: string, keys: string, now: numbe
     const previous = Math.max(0, ...state.racers.map(racerProgress));
     const expected = racer.text[racer.position];
     const correct = keys[i] === expected;
+    racer.currentError = !correct;
     racer.totalKeystrokes++;
     if (correct) racer.correctKeystrokes++;
     else {
@@ -94,7 +97,9 @@ export function applyKeys(state: RaceState, id: string, keys: string, now: numbe
       racer.missedKeys[expected] = (racer.missedKeys[expected] ?? 0) + 1;
     }
     if (correct || state.config.errorMode === "LIBRE") {
+      if (!correct) racer.wrongPositions.push(racer.position);
       racer.position++;
+      racer.currentError = false;
       if (racer.position === racer.text.length) {
         racer.status = "finished";
         racer.finishMs = racer.elapsedMs = now - state.startsAt;
@@ -152,11 +157,14 @@ export function finalResults(state: RaceState) {
 }
 
 export type RaceResults = ReturnType<typeof finalResults>;
-export type RaceSelf = Pick<Racer, "text" | "position" | "errors" | "fogUntil">;
+export type RaceSelf = Pick<Racer, "text" | "position" | "errors" | "fogUntil" | "wrongPositions" | "currentError">;
 
 export function raceSelf(state: RaceState, id: string): RaceSelf | undefined {
   const racer = state.racers.find((r) => r.id === id);
-  return racer && { text: racer.text, position: racer.position, errors: racer.errors, fogUntil: racer.fogUntil };
+  return racer && {
+    text: racer.text, position: racer.position, errors: racer.errors, fogUntil: racer.fogUntil,
+    wrongPositions: [...racer.wrongPositions], currentError: racer.currentError,
+  };
 }
 
 export function raceSnapshot(state: RaceState, now: number) {

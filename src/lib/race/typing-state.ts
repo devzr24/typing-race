@@ -8,7 +8,7 @@ export function committedInput(value: string, composing: boolean, inputType: str
   if (composing) return null;
   return inputType === "insertFromPaste" || inputType === "insertFromDrop" ? "" : value;
 }
-export type Prediction = RaceSelf & { currentError: boolean; wrongPositions: number[] };
+export type Prediction = RaceSelf;
 export type TypingState = { base: Prediction; pending: string; acknowledged: number };
 export type TypingAction =
   | { type: "keys"; keys: string }
@@ -31,7 +31,7 @@ export function predictKeys(base: Prediction, keys: string, mode: ErrorMode): Pr
 }
 
 export function initialTypingState(self: RaceSelf): TypingState {
-  return { base: { ...self, currentError: false, wrongPositions: [] }, pending: "", acknowledged: 0 };
+  return { base: self, pending: "", acknowledged: 0 };
 }
 
 export function reduceTyping(state: TypingState, action: TypingAction, mode: ErrorMode): TypingState {
@@ -40,7 +40,10 @@ export function reduceTyping(state: TypingState, action: TypingAction, mode: Err
     // Un bonus peut arriver avant l'ack du paquet qui l'a déclenché.
     // Le texte change immédiatement ; l'ack retire ensuite les frappes traitées.
     return { ...state, base: { ...state.base, ...action.self,
-      ...(state.pending ? { position: state.base.position, errors: state.base.errors } : {}),
+      ...(state.pending ? {
+        position: state.base.position, errors: state.base.errors,
+        currentError: state.base.currentError, wrongPositions: state.base.wrongPositions,
+      } : {}),
     } };
   }
   if (action.through <= state.acknowledged) return state;

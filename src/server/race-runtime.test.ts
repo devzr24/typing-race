@@ -143,7 +143,7 @@ describe("minuteries de course", () => {
     await vi.advanceTimersByTimeAsync(5000);
     expect(persistRace).toHaveBeenCalledTimes(2);
   });
-  it("journalise après deux échecs et conserve les résultats immédiats", async () => {
+  it("journalise après cinq échecs et conserve les résultats immédiats", async () => {
     const race = await start("a");
     const failure = new Error("storage unavailable");
     vi.mocked(persistRace).mockRejectedValue(failure);
@@ -155,8 +155,11 @@ describe("minuteries de course", () => {
     expect((await store.findRoom(code))!.status).toBe("RESULTATS");
     expect(send.mock.calls.filter(([, event]) => event === "race:results")).toHaveLength(1);
     expect(race.results!.every((r) => !r.raceId && !r.isPersonalBest)).toBe(true);
-    await vi.advanceTimersByTimeAsync(7000);
-    expect(persistRace).toHaveBeenCalledTimes(2);
+    await vi.advanceTimersByTimeAsync(29_999);
+    expect(persistRace).toHaveBeenCalledTimes(4);
+    expect(log).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(persistRace).toHaveBeenCalledTimes(5);
     expect(log).toHaveBeenCalledExactlyOnceWith("> race persist", failure);
   });
   it.each(["reset", "close"] as const)("ne republie pas après %s pendant une écriture", async (type) => {
@@ -207,15 +210,16 @@ describe("minuteries de course", () => {
     expect(race.results!.map((r) => r.status)).toEqual(["finished", "abandoned"]);
   });
   it("réessaie la finalisation après un refus du service", async () => {
-    store.rooms.get(code)!.config.timeLimitSec = 30;
     const race = await start("a");
-    const finish = vi.spyOn(roomService, "finishRace").mockResolvedValueOnce({ ok: false, error: "roomNotWaiting" });
+    const finish = vi.spyOn(roomService, "finishRace").mockRejectedValueOnce(new Error("storage unavailable"));
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
     race.runtime!.abandon(race.state!.racers[0].id);
     race.runtime!.abandon(race.state!.racers[1].id);
     await vi.advanceTimersByTimeAsync(0);
-    await vi.advanceTimersByTimeAsync(30_000);
+    await vi.advanceTimersByTimeAsync(1000);
     expect(finish).toHaveBeenCalledTimes(2);
     expect((await store.findRoom(code))!.status).toBe("RESULTATS");
+    expect(log).toHaveBeenCalledWith("> race finish", expect.any(Error));
   });
   it("les bots seuls terminent et passent en RESULTATS sans temps maximal", async () => {
     const room = store.rooms.get(code)!;
@@ -292,7 +296,7 @@ describe("minuteries de course", () => {
     expect(leader.text.split(" ")).toHaveLength(43);
     const clients = sockets();
     const response = await clients.watch(clients.connect(host));
-    expect(response.self).toEqual({ text: leader.text, position: leader.position, errors: 0, fogUntil: 0 });
+    expect(response.self).toEqual({ text: leader.text, position: leader.position, errors: 0, fogUntil: 0, wrongPositions: [], currentError: false });
   });
   it("annule toutes les minuteries à la fermeture", async () => {
     const room = store.rooms.get(code)!;
@@ -339,7 +343,7 @@ describe("frappes et déconnexion Socket.IO", () => {
     await vi.advanceTimersByTimeAsync(20_000);
     const reconnected = clients.connect(host);
     const response = await clients.watch(reconnected);
-    expect(response.self).toEqual({ text: race.text, position: 2, errors: 1, fogUntil: 0 });
+    expect(response.self).toEqual({ text: race.text, position: 2, errors: 1, fogUntil: 0, wrongPositions: [], currentError: false });
     await vi.advanceTimersByTimeAsync(11_000);
     expect(race.state!.racers[0].status).toBe("racing");
     expect(await clients.input(reconnected, 0, "a")).toEqual({ ok: false, error: "raceSequenceInvalid" });
