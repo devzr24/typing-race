@@ -21,10 +21,14 @@ test("profil modifié sans reconnexion puis historique d’une course", async ({
   const header = page.getByRole("banner");
   await header.getByRole("link", { name: "Mon dossier", exact: true }).click();
   await expect(header.getByRole("link", { name: "Mon dossier", exact: true })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("heading", { name: "Modifier ma carte", exact: true })).toBeVisible();
+  await expect(page.getByText("Recrue", { exact: true })).toBeVisible();
+  await expect(page.getByRole("progressbar", { name: "Progression vers Enquêteur", exact: true })).toHaveAttribute("aria-valuenow", "0");
   const tabs = page.getByRole("navigation", { name: "Mon dossier", exact: true });
   await tabs.getByRole("link", { name: "Archives", exact: true }).click();
   await expect(tabs.getByRole("link", { name: "Archives", exact: true })).toHaveAttribute("aria-current", "page");
-  await expect(page.getByText("Tu n’as pas encore participé à une course.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Registre des affaires", exact: true })).toBeVisible();
+  await expect(page.getByText("Aucune affaire classée pour l’instant", { exact: true })).toBeVisible();
   await tabs.getByRole("link", { name: "Profil", exact: true }).click();
   await expect(tabs.getByRole("link", { name: "Profil", exact: true })).toHaveAttribute("aria-current", "page");
   const name = `joueur-${crypto.randomUUID().slice(0, 8)}`;
@@ -71,6 +75,7 @@ test("profil modifié sans reconnexion puis historique d’une course", async ({
   await tabs.getByRole("link", { name: "Archives", exact: true }).click();
   const rows = page.getByRole("table", { name: "Historique", exact: true }).locator("tbody tr");
   await expect(rows).toHaveCount(1);
+  await expect(rows.getByText("Affaire n° 0001", { exact: true })).toBeVisible();
   await expect(rows.getByRole("link")).toHaveAttribute("href", resultUrl!);
   await rows.getByRole("link").click();
   await expect(page).toHaveURL(resultUrl!);

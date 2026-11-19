@@ -31,6 +31,7 @@ Principe : maximiser le travail correctement accompli par unité de quota. Un ap
 | Luna | `delegate.ts luna` | non utilisée tant que Sol a du quota (même quota Codex) |
 | Sonnet (high) | sous-agent `reviewer` | relit le code écrit par Sol ou Luna. Ne modifie rien. |
 | Sol (high) | `delegate.ts sol-review --diff <commit>` | relit le code écrit par Sonnet. Lecture seule, diff joint au prompt. |
+| Sonnet (high) | sous-agent `ui-designer` (ou `/ui-audit`) | **lecture seule** : audit UI/UX sur captures et jugement des captures avant/après, avec le skill `keyclue-design` et les références à jour ; mémoire de projet. N'écrit jamais de code. Tout changement de direction est proposé à l'utilisateur. |
 
 `npx tsx .claude/scripts/delegate.ts <luna|sol> <brief.md|-> [--skills a,b] [--effort niveau] [--dry-run]`
 `npx tsx .claude/scripts/delegate.ts sol-review <brief.md|-> --diff <commit de départ>`
@@ -68,6 +69,17 @@ En cas de doute sur l'indépendance, enchaîner les tâches plutôt que de les p
 - Courte (SMALL) : Sol → vérification → terminé.
 - Moyenne : planifier → Sol → vérification → `reviewer` (Sonnet) → corrections par Sol → terminé.
 - Volumineuse ou complexe : planifier, découper en lots → Sol par lot → vérification de chaque lot → feature terminée : QA → relecture croisée → corrections par l'auteur → terminé.
+
+## Pipeline UI
+Pour tout changement visible de l'interface (plan et points ouverts : `docs/architecture/systeme-ui.md`) :
+1. **Audit** : `/ui-audit [pages]` (lancé par l'utilisateur) ou `ui-designer` en mode audit sur les pages touchées.
+2. **L'utilisateur valide les priorités** ; un constat « change la direction » attend son accord, et tout changement de direction artistique = **nouvel ADR**.
+3. **Développement** : Sol (ou `sonnet-dev` si quota Codex < 10 %), skill `keyclue-design` dans le brief (`--skills keyclue-design`), fichiers et constats visés listés.
+4. **Vérification** : lint, types, Vitest, Playwright sur la base de test Docker (skill `verification`).
+5. **Captures avant/après** (skill `ui-captures`) des seules pages et formats touchés, jugées par `ui-designer` (mode avant/après). Refus → retour à l'auteur avec le constat.
+6. **Relecture croisée** habituelle du code, puis fusion.
+
+Captures = tokens : jamais la série complète par défaut, jamais d'images collées dans un brief (chemins seulement).
 
 ## QA, tests et relecture
 - **Tests** : le brief demande des tests Vitest pour la logique serveur où une erreur passerait inaperçue (règles et validation, service des salles, transitions de la machine à états, bug corrigé susceptible de revenir), et un test Playwright quand le checkpoint ajoute un parcours visible. Pas de test pour les textes ni pour la couverture. Les tests ajoutés sont notés dans `docs/EXIGENCES.md`.
