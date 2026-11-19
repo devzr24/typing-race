@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { openRoomRules } from "./helpers/race";
 
 /** Depuis l'accueil : page de connexion → « Continuer en invité » → retour à l'accueil. */
 async function continueAsGuest(page: Page, pseudo = "invite-e2e") {
@@ -93,9 +94,11 @@ test("configuration et décompte synchronisés dans deux navigateurs", async ({ 
     await host.getByRole("button", { name: "Ajouter un bot" }).click();
     await expect(player.getByText("bot", { exact: true })).toBeVisible();
     await expect(player.getByRole("listitem").filter({ hasText: "Bot-" })).toContainText("Expert");
+    await openRoomRules(host);
     await host.getByLabel("Type de texte").selectOption("ALEATOIRE");
     await host.getByLabel("Nombre de mots").fill("40");
     await host.getByRole("button", { name: "Enregistrer la configuration" }).click();
+    await openRoomRules(player);
     await expect(player.getByLabel("Nombre de mots")).toHaveValue("40");
     await expect(player.getByLabel("Type de texte")).toHaveValue("ALEATOIRE");
     await expect(player.getByLabel("Nombre de mots")).toBeDisabled();
@@ -113,6 +116,49 @@ test("configuration et décompte synchronisés dans deux navigateurs", async ({ 
   } finally {
     await hostContext.close();
     await playerContext.close();
+  }
+});
+
+test("deux joueurs terminent la même course et l’hôte la retrouve dans son historique", async ({ page: host, browser }) => {
+  test.setTimeout(60_000);
+  const context = await browser.newContext();
+  try {
+    const player = await context.newPage();
+    await registerHost(host);
+    const code = await createRoom(host);
+    await continueAsGuest(player, "course-historique");
+    await player.getByLabel("Rejoindre avec un code").fill(code);
+    await player.getByRole("button", { name: "Rejoindre", exact: true }).click();
+    await expect(player).toHaveURL(`/room/${code}`);
+    await openRoomRules(host);
+    await host.getByLabel("Type de texte").selectOption("ALEATOIRE");
+    await host.getByLabel("Complexité").selectOption("FACILE");
+    await host.getByLabel("Nombre de mots").fill("10");
+    for (const name of ["Ponctuation", "Chiffres", "Majuscules", "Accents", "Bonus activés"]) {
+      await host.getByLabel(name, { exact: true }).uncheck();
+    }
+    await host.getByRole("button", { name: "Enregistrer la configuration" }).click();
+    await openRoomRules(player);
+    await expect(player.getByLabel("Nombre de mots")).toHaveValue("10");
+    await host.getByRole("button", { name: "Lancer la course" }).click();
+    await Promise.all([host, player].map(async (page) => {
+      const input = page.getByLabel("Zone de frappe", { exact: true });
+      await expect(input).toBeEnabled();
+      const text = await page.getByRole("region", { name: "Texte de la course" }).innerText();
+      await input.focus();
+      await page.keyboard.type(text, { delay: 55 });
+      await expect(page.getByRole("heading", { name: "Résultats de la course" })).toBeVisible();
+    }));
+    const saved = host.getByRole("link", { name: "Ouvrir les résultats enregistrés" });
+    await expect(saved).toBeVisible();
+    const resultUrl = await saved.getAttribute("href");
+    await host.goto("/history");
+    await host.locator(`a[href="${resultUrl}"]`).click();
+    const standings = host.getByRole("table", { name: "Classement complet" });
+    await expect(standings.getByRole("row")).toHaveCount(3);
+    await expect(standings).toContainText("course-historique");
+  } finally {
+    await context.close();
   }
 });
 
@@ -142,6 +188,7 @@ test("explorateur en direct : une salle publique créée est rejointe par la par
     await registerHost(host);
     const code = await createRoom(host);
     await expect(host.getByText("En direct", { exact: true })).toBeVisible();
+    await openRoomRules(host);
     await host.getByLabel("Capacité", { exact: true }).fill("2");
     await host.getByRole("button", { name: "Enregistrer l’accès", exact: true }).click();
     const listed = player.getByRole("listitem").filter({ has: player.getByRole("heading", { name: code, exact: true }) });

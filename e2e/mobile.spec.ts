@@ -23,10 +23,20 @@ test.describe("DES-06 — mobile tactile", () => {
     await expect(page.getByRole("button", { name: "Faire une course", exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Rejoindre", exact: true })).toBeVisible();
     await expectNoHorizontalScroll(page);
-    await page.getByRole("link", { name: "Connexion", exact: true }).click();
+    const login = page.getByRole("link", { name: "Connexion", exact: true });
+    await login.focus();
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "Menu", exact: true })).toBeFocused();
+    await login.click();
     await expect(page.getByRole("heading", { name: "Connexion", exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Se connecter", exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Continuer en invité", exact: true })).toBeVisible();
+    await expectNoHorizontalScroll(page);
+    await page.goto("/register");
+    await expect(page.getByRole("heading", { name: "Créer un compte", exact: true })).toBeVisible();
+    await expectNoHorizontalScroll(page);
+    await page.goto("/salles");
+    await expect(page.getByRole("heading", { name: "Salles publiques", exact: true })).toBeVisible();
     await expectNoHorizontalScroll(page);
     await prepareRace(page, { wordCount: 40, botLevels: ["NOOB"] });
     await expect(page.getByRole("button", { name: "Lancer la course", exact: true })).toBeVisible();
@@ -39,6 +49,55 @@ test.describe("DES-06 — mobile tactile", () => {
     const track = page.getByRole("region", { name: "Piste de course" });
     await expect(track).toBeVisible();
     await expect(track.getByRole("listitem")).toHaveCount(2);
+    await expectNoHorizontalScroll(page);
+    await page.goto("/profile");
+    await expect(page.getByRole("heading", { name: "Profil", exact: true })).toBeVisible();
+    await expectNoHorizontalScroll(page);
+  });
+
+  test("les actions pour rejoindre et lancer sont visibles sans défiler", async ({ page }) => {
+    await page.goto("/register");
+    await page.getByLabel("Nom d'utilisateur", { exact: true }).fill(`mobile-${crypto.randomUUID().slice(0, 18)}`);
+    await page.getByLabel("Mot de passe", { exact: true }).fill("Password-e2e-123");
+    await page.getByLabel("Confirmer le mot de passe").fill("Password-e2e-123");
+    await page.getByRole("button", { name: "Créer mon compte", exact: true }).click();
+    await expect(page).toHaveURL("/");
+    const join = page.getByRole("button", { name: "Rejoindre", exact: true });
+    await expect(join).toBeInViewport({ ratio: 1 });
+    const menu = page.getByRole("button", { name: "Menu", exact: true });
+    await menu.focus();
+    await page.keyboard.press("Enter");
+    await expect(menu).toHaveAttribute("aria-expanded", "true");
+    const profile = page.getByRole("navigation", { name: "Navigation principale" }).getByRole("link", { name: "Profil" });
+    await profile.focus();
+    await page.keyboard.press("Escape");
+    await expect(menu).toHaveAttribute("aria-expanded", "false");
+    await expect(menu).toBeFocused();
+
+    await page.getByRole("button", { name: "Créer une salle", exact: true }).click();
+    await expect(page.getByText("En direct", { exact: true })).toBeVisible();
+    const launch = page.getByRole("button", { name: "Lancer la course", exact: true });
+    await expect(launch).toBeInViewport({ ratio: 1 });
+    await expect(page.locator("summary").filter({ hasText: "Inviter des joueurs" })).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole("heading", { name: "Participants (1)" })).toBeInViewport({ ratio: 1 });
+    await expect(page.getByLabel("Nombre de mots", { exact: true })).toBeHidden();
+    await expect(launch).toBeDisabled();
+    const reasonId = await launch.getAttribute("aria-describedby");
+    expect(reasonId).toBeTruthy();
+    await expect(page.locator(`[id="${reasonId}"]`)).toBeInViewport({ ratio: 1 });
+  });
+
+  test("historique et résultats enregistrés restent utilisables à 360 px", async ({ page }) => {
+    await page.goto("/login");
+    await page.getByLabel("Nom d'utilisateur", { exact: true }).fill("demo");
+    await page.getByLabel("Mot de passe", { exact: true }).fill("TypingRace-demo-2026!");
+    await page.getByRole("button", { name: "Se connecter", exact: true }).click();
+    await expect(page).toHaveURL("/");
+    await page.goto("/history");
+    await expect(page.getByRole("heading", { name: "Historique", exact: true })).toBeVisible();
+    await expectNoHorizontalScroll(page);
+    await page.getByRole("table").getByRole("link").first().click();
+    await expect(page.getByRole("table", { name: "Classement complet" })).toBeVisible();
     await expectNoHorizontalScroll(page);
   });
 });

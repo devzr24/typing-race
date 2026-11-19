@@ -43,17 +43,21 @@ test("course complète avec un bot et arrivée du joueur", async ({ page }) => {
 test("COURSE-08 — reprendre après rechargement conserve la progression et permet l’arrivée", async ({ page }) => {
   test.setTimeout(60000);
   await prepareRace(page, { wordCount: 40, botLevels: ["NOOB"] });
+  await page.getByLabel("Mode d'erreur").selectOption("LIBRE");
+  await page.getByRole("button", { name: "Enregistrer la configuration" }).click();
   await launchRace(page);
   const self = page.getByRole("region", { name: "Piste de course" }).getByRole("listitem")
     .filter({ has: page.getByText("vous", { exact: true }) });
   const input = page.getByLabel("Zone de frappe", { exact: true });
-  const text = await page.getByRole("region", { name: "Texte de la course" }).innerText();
+  const raceText = page.getByRole("region", { name: "Texte de la course" });
+  const text = await raceText.innerText();
+  const wrongCharacter = text[0] === "x" ? "z" : "x";
   // La dernière frappe change le pourcentage arrondi, donc son affichage confirme tout le préfixe.
   const position = Math.ceil(text.length * 0.245);
   expect(Math.round((position - 1) / text.length * 100)).toBeLessThan(Math.round(position / text.length * 100));
   const percentage = new RegExp(`^${Math.round(position / text.length * 100)}\\s*%$`);
   await input.focus();
-  await page.keyboard.type(text.slice(0, position), { delay: 50 });
+  await page.keyboard.type(wrongCharacter + text.slice(1, position), { delay: 50 });
   // La piste reflète la position confirmée par le serveur, avant le rechargement.
   await expect(self.getByText(percentage)).toBeVisible();
   await expect(self.getByText("En course", { exact: true })).toBeVisible();
@@ -61,6 +65,7 @@ test("COURSE-08 — reprendre après rechargement conserve la progression et per
   await page.reload();
   await expect(input).toBeVisible({ timeout: 10000 });
   await expect(input).toBeEnabled({ timeout: 10000 });
+  await expect(raceText.locator("span").first()).toHaveClass(/underline/);
   await expect(self.getByText(percentage)).toBeVisible();
   await expect(self.getByText("En course", { exact: true })).toBeVisible();
   expect(Date.now() - disconnectedAt).toBeLessThan(30000);
