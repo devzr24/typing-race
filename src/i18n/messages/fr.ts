@@ -104,6 +104,7 @@ export const fr = {
     keiHint: "Choisis ton compte ou entre en invité : les deux portes mènent à la course.",
     title: "Connexion",
     github: "Continuer avec GitHub",
+    or: "ou",
     discord: "Continuer avec Discord",
     withUsername: "Avec un nom d'utilisateur",
     username: "Nom d'utilisateur",

@@ -46,6 +46,11 @@ export default async function LoginPage({
       <Tabs label={m.login.methods} items={[
         { value: "account", label: m.login.accountTab, content: <Panel className="flex flex-col gap-5">
           <PasswordLoginForm next={next} />
+          <div className="flex items-center gap-3 text-sm text-mist">
+            <span className="h-px flex-1 bg-line" aria-hidden="true" />
+            {m.login.or}
+            <span className="h-px flex-1 bg-line" aria-hidden="true" />
+          </div>
           <div className="flex flex-col gap-3">
             {providers.map((provider) => (
               <form key={provider.id} action={signInWithProvider}>

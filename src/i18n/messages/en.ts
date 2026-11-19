@@ -104,6 +104,7 @@ export const en: Messages = {
     keiHint: "Use your account or enter as a guest: both doors lead to the race.",
     title: "Log in",
     github: "Continue with GitHub",
+    or: "or",
     discord: "Continue with Discord",
     withUsername: "With a username",
     username: "Username",
