@@ -1,3 +1,4 @@
+import { historyPath, loginPath, racePath } from "@/lib/routes";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -15,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function HistoryPage({ searchParams }: PageProps<"/history">) {
   const session = await auth();
-  if (!session?.user.id || session.user.isGuest) redirect("/login");
+  if (!session?.user.id || session.user.isGuest) redirect(loginPath());
   const where = { userId: session.user.id };
   const [m, locale, count, query] = await Promise.all([
     getMessages(), getLocale(), prisma.raceResult.count({ where }), searchParams,
@@ -37,7 +38,7 @@ export default async function HistoryPage({ searchParams }: PageProps<"/history"
         <caption className="sr-only">{m.history.title}</caption>
         <thead><tr>{[m.history.date, m.race.netMpm, m.race.accuracy, m.results.rank, m.results.status].map((label) => <th key={label} scope="col" className="border-b border-line p-3">{label}</th>)}</tr></thead>
         <tbody>{results.map((r) => <tr key={r.id}>
-          <th scope="row" className="border-b border-line p-3"><Link href={`/races/${r.raceId}`} className="text-cyan underline">{date.format(r.race.endedAt)}</Link></th>
+          <th scope="row" className="border-b border-line p-3"><Link href={racePath(r.raceId)} className="text-cyan underline">{date.format(r.race.endedAt)}</Link></th>
           <td className="border-b border-line p-3">{number.format(r.wpm)}</td>
           <td className="border-b border-line p-3">{percent.format(r.accuracy / 100)}</td>
           <td className="border-b border-line p-3">{integer.format(r.rank)}</td>
@@ -46,9 +47,9 @@ export default async function HistoryPage({ searchParams }: PageProps<"/history"
       </table>
     </div>}
     <nav aria-label={m.history.pagination} className="flex flex-wrap items-center gap-3">
-      {pagination.page > 1 ? <Link href={`/history?page=${pagination.page - 1}`} className={buttonClass}>{m.history.previous}</Link> : null}
+      {pagination.page > 1 ? <Link href={historyPath(pagination.page - 1)} className={buttonClass}>{m.history.previous}</Link> : null}
       <span>{format(m.history.page, { page: integer.format(pagination.page), pages: integer.format(pagination.pages) })}</span>
-      {pagination.page < pagination.pages ? <Link href={`/history?page=${pagination.page + 1}`} className={buttonClass}>{m.history.next}</Link> : null}
+      {pagination.page < pagination.pages ? <Link href={historyPath(pagination.page + 1)} className={buttonClass}>{m.history.next}</Link> : null}
     </nav>
   </main>;
 }

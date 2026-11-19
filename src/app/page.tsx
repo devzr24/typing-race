@@ -1,3 +1,4 @@
+import { roomsPath } from "@/lib/routes";
 import { ArrowUpRight, KeyRound, Plus } from "lucide-react";
 import Link from "next/link";
 import { auth } from "@/auth";
@@ -24,7 +25,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
             <div className="min-w-0 grow sm:grow-0">
               <QuickRaceForm canCreate={canCreate} />
             </div>
-            <Link href="/salles" className="inline-flex min-h-11 items-center gap-1 rounded px-1 text-sm font-bold text-cyan hover:underline sm:text-base">
+            <Link href={roomsPath()} className="inline-flex min-h-11 items-center gap-1 rounded px-1 text-sm font-bold text-cyan hover:underline sm:text-base">
               {m.lobby.title}
               <ArrowUpRight aria-hidden="true" size={16} className="shrink-0" />
             </Link>

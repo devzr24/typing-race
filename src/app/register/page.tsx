@@ -1,3 +1,4 @@
+import { homePath, loginPath } from "@/lib/routes";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -11,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RegisterPage() {
-  if (await auth()) redirect("/");
+  if (await auth()) redirect(homePath());
   const m = await getMessages();
   return (
     <main id="contenu" tabIndex={-1} className="mx-auto flex w-full max-w-sm flex-col gap-6 px-4 py-10">
@@ -20,7 +21,7 @@ export default async function RegisterPage() {
       <RegisterForm />
       <p className="text-sm">
         {m.register.haveAccount}{" "}
-        <Link href="/login" className="underline">
+        <Link href={loginPath()} className="underline">
           {m.register.login}
         </Link>
       </p>

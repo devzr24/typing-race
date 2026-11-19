@@ -1,3 +1,4 @@
+import { loginPath } from "@/lib/routes";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import { AdapterError, OAuthAccountNotLinked } from "@auth/core/errors";
 import NextAuth, { CredentialsSignin } from "next-auth";
@@ -99,7 +100,7 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
   session: { strategy: "jwt" },
   // Railway place l'application derrière un proxy : on fait confiance à l'en-tête Host transmis.
   trustHost: true,
-  pages: { signIn: "/login", error: "/login" },
+  pages: { signIn: loginPath(), error: loginPath() },
   providers: [
     GitHub({
       authorization: { params: { scope: "read:user" } },

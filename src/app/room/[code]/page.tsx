@@ -1,3 +1,4 @@
+import { homePath } from "@/lib/routes";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { headers } from "next/headers";
@@ -26,7 +27,7 @@ function Notice({ m, title, error }: { m: Messages; title: string; error: ErrorC
     <>
       <h1 className="text-2xl font-semibold">{title}</h1>
       <p role="alert">{errorText(m, error)}</p>
-      <Link href="/" className="underline">
+      <Link href={homePath()} className="underline">
         {m.room.backHome}
       </Link>
     </>
