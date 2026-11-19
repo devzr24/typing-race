@@ -11,6 +11,7 @@ export const fr = {
   },
   header: {
     navigation: "Navigation principale",
+    menu: "Menu",
     login: "Connexion",
     logout: "Déconnexion",
     guest: "(invité)",
@@ -40,6 +41,10 @@ export const fr = {
     point: "{date} : {mpm} MPM", empty: "Participe à une course pour voir ta progression.",
   },
   home: {
+    headline: "À vos claviers.",
+    headlineAccent: "La course est lancée.",
+    joinTitle: "Rejoindre une salle",
+    createTitle: "Nouvelle salle",
     leaveAndJoin: "Quitter {code} et rejoindre",
     accountRequired: "Connecte-toi avec un compte pour créer une salle.",
     hostRole: "Ton rôle dans la salle",
@@ -84,6 +89,12 @@ export const fr = {
     login: "Se connecter",
   },
   room: {
+    invitePlayers: "Inviter des joueurs",
+    waitingForHost: "En attente de l’hôte",
+    editRules: "Modifier les règles",
+    viewRules: "Voir toutes les règles",
+    duration: "Durée maximale",
+    unlimited: "Illimitée",
     access: "Accès à la salle",
     visibility: "Visibilité",
     capacity: "Capacité",

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { Avatar } from "@/components/avatar";
 import { inputClass } from "@/components/form-field";
 import { useI18n } from "@/i18n/client";
@@ -11,8 +11,8 @@ import { chartScales, keyboardMisses, keyboardRows, keyIntensity, type ResultRow
 const strokes = ["", "8 4", "2 4", "12 4 2 4", "5 3 1 3", "14 5"];
 const colors = ["text-cyan", "text-neon", "text-alert", "text-ink", "text-mist", "text-steel"];
 
-export function RaceResults({ results, selfId, selectable = false, canOpen = false }: {
-  results: ResultRow[]; selfId?: string; selectable?: boolean; canOpen?: boolean;
+export function RaceResults({ results, selfId, selectable = false, canOpen = false, actions }: {
+  results: ResultRow[]; selfId?: string; selectable?: boolean; canOpen?: boolean; actions?: ReactNode;
 }) {
   const { locale, m } = useI18n();
   const uid = useId();
@@ -45,6 +45,17 @@ export function RaceResults({ results, selfId, selectable = false, canOpen = fal
   const Subheading = selectable ? "h2" : "h3";
   return <section className="flex min-w-0 flex-col gap-6" aria-labelledby={`${uid}-title`}>
     <Heading id={`${uid}-title`} className="font-display text-xl">{m.room.results}</Heading>
+    {local ? <dl className="grid grid-cols-3 gap-2 rounded-2xl border border-line bg-card p-4 sm:p-5">
+      {[
+        [m.results.rank, integer.format(local.rank)],
+        [m.race.netMpm, number.format(local.netMpm)],
+        [m.race.accuracy, percent.format(local.accuracy / 100)],
+      ].map(([label, value]) => <div key={label} className="min-w-0">
+        <dt className="text-sm text-mist">{label}</dt>
+        <dd className="font-mono text-lg font-semibold text-cyan sm:text-2xl">{value}</dd>
+      </div>)}
+    </dl> : null}
+    {actions ? <div className="flex flex-wrap gap-3">{actions}</div> : null}
     {local?.isPersonalBest ? <p role="status" className="font-semibold text-neon">{m.results.personalBest}</p> : null}
     {canOpen && local?.raceId ? <Link href={`/races/${local.raceId}`} className="text-cyan underline">{m.results.permalink}</Link> : null}
 

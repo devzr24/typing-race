@@ -42,6 +42,7 @@ export default async function RoomPage({ params }: PageProps<"/room/[code]">) {
   const allowed = (parsed.success && membership === parsed.data) || consumeCodeAttempt(clientIp(await headers()));
 
   let content;
+  let showRoom = false;
   if (!allowed) {
     content = <Notice m={m} title={m.room.notJoinedTitle} error="tooManyAttempts" />;
   } else if (!parsed.success) {
@@ -61,9 +62,10 @@ export default async function RoomPage({ params }: PageProps<"/room/[code]">) {
       content = <Notice m={m} title={m.room.notJoinedTitle} error="notInRoom" />;
     } else {
       if (membership !== parsed.data) await publishRoom(parsed.data);
+      showRoom = true;
       content = <RoomView initialRoom={toPublicRoom(room)} selfId={self.id} />;
     }
   }
 
-  return <main id="contenu" tabIndex={-1} className="mx-auto flex w-full max-w-lg flex-col gap-6 px-4 py-10">{content}</main>;
+  return <main id="contenu" tabIndex={-1} className={`mx-auto flex w-full flex-col gap-4 px-4 py-4 sm:gap-6 sm:px-6 sm:py-8 ${showRoom ? "max-w-5xl" : "max-w-lg"}`}>{content}</main>;
 }

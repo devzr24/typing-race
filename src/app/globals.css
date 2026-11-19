@@ -96,6 +96,24 @@ body {
   content-visibility: auto;
   contain-intrinsic-size: auto 142px;
 }
+.race-lane {
+  position: relative;
+  height: 1rem;
+  padding-inline: 0.625rem;
+  border-radius: 0.25rem;
+  background:
+    repeating-linear-gradient(to right, transparent 0 calc(25% - 1px), var(--color-line) calc(25% - 1px) 25%),
+    var(--color-steel);
+  background-origin: content-box;
+}
+.race-lane::after {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: 0.5rem;
+  content: "";
+  background: repeating-conic-gradient(var(--color-ink) 0% 25%, var(--color-card) 0% 50%) 0 / 0.4rem 0.4rem;
+}
 .race-row-details {
   grid-template-columns: 5ch minmax(10ch, 1fr);
 }

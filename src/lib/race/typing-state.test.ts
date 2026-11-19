@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { characterState, committedInput, initialTypingState, predictKeys, reduceTyping, textSegments } from "./typing-state";
 
-const self = { text: "abc def", position: 0, errors: 0, fogUntil: 0 };
+const self = { text: "abc def", position: 0, errors: 0, fogUntil: 0, wrongPositions: [], currentError: false };
 
 describe("découpage du texte en segments", () => {
   it("regroupe le préfixe validé et sépare le curseur du brouillard", () => {
@@ -61,6 +61,13 @@ describe("prédiction de frappe", () => {
     expect(prediction.position).toBe(3);
     expect(prediction.errors).toBe(1);
     expect([0, 1, 2, 3].map((i) => characterState(i, prediction))).toEqual(["correct", "error", "correct", "current"]);
+  });
+
+  it("restaure le surlignage reçu du serveur après une reconnexion", () => {
+    const state = initialTypingState({ ...self, position: 3, errors: 1, wrongPositions: [1] });
+    expect(characterState(1, state.base)).toBe("error");
+    expect(characterState(2, state.base)).toBe("correct");
+    expect(characterState(3, state.base)).toBe("current");
   });
 
   it("repart de l'ack serveur puis rejoue uniquement les frappes en attente", () => {

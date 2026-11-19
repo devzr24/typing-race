@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openRoomRules } from "./helpers/race";
 import sharp from "sharp";
 
 // Même isolation des IP que race.spec.ts : cinq inscriptions par IP et par heure.
@@ -43,6 +44,7 @@ test("profil modifié sans reconnexion puis historique d’une course", async ({
   await page.getByLabel("Niveau du bot").selectOption("IMPOSSIBLE");
   await page.getByRole("button", { name: "Ajouter un bot" }).click();
   await expect(page.getByText("bot", { exact: true })).toBeVisible();
+  await openRoomRules(page);
   await page.getByLabel("Type de texte").selectOption("ALEATOIRE");
   await page.getByLabel("Complexité").selectOption("FACILE");
   await page.getByLabel("Nombre de mots").fill("10");

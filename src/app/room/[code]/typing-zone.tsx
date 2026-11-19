@@ -97,10 +97,10 @@ export const TypingZone = memo(function TypingZone({ self, selfId, code, startsA
 
   return <>
     <p className="typing-mobile rounded border border-line bg-card p-4">{m.race.keyboardRecommended}</p>
-    <div className="typing-desktop flex flex-col gap-3">
+    <div className="typing-desktop flex min-w-0 flex-col gap-3 rounded-2xl border border-line bg-night p-3 sm:p-5">
       <RaceText prediction={prediction} clockOffset={clockOffset} />
       <label className="flex flex-col gap-1">{m.race.inputLabel}
-        <input ref={input} className={inputClass} disabled={frozen} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false}
+        <input ref={input} className={`${inputClass} min-h-11 w-full font-mono text-base`} disabled={frozen} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false}
           onPaste={(event) => event.preventDefault()} onDrop={(event) => event.preventDefault()}
           onCompositionStart={() => { composing.current = true; }}
           onCompositionEnd={(event) => {
@@ -120,7 +120,7 @@ export const TypingZone = memo(function TypingZone({ self, selfId, code, startsA
       <p aria-live="polite">{notice ? <span key={notice.id}>{m.race.bonuses[notice.type]}</span> : null}</p>
       {error ? <p role="alert" className="text-alert">{errorText(m, error)}</p> : null}
     </div>
-    <button className={buttonClass} disabled={frozen} onClick={() => dialog.current?.showModal()}>{m.race.abandon}</button>
+    <button className={`${buttonClass} self-start`} disabled={frozen} onClick={() => dialog.current?.showModal()}>{m.race.abandon}</button>
     <dialog ref={dialog} aria-label={m.race.confirmAbandon} onClose={() => input.current?.focus()} className="m-auto max-w-md rounded border border-line bg-card p-4 text-ink">
       <form method="dialog" className="flex flex-col gap-3" onSubmit={(event) => {
         const submitter = (event.nativeEvent as SubmitEvent).submitter;
@@ -160,7 +160,7 @@ const RaceText = memo(function RaceText({ prediction, clockOffset }: { predictio
     return () => clearTimeout(timer);
   }, [prediction.fogUntil, clockOffset]);
   const fogged = prediction.fogUntil > expiredFog;
-  return <section aria-label={m.room.raceText} className="race-text whitespace-pre-wrap break-words rounded border border-line bg-card p-4 font-mono text-lg">
+  return <section aria-label={m.room.raceText} className="race-text whitespace-pre-wrap break-words rounded-lg border border-line bg-card p-3 font-mono text-base leading-relaxed sm:p-4 sm:text-lg">
     {textSegments(prediction, fogged).map((segment) => <RaceTextSegment key={segment.start} {...segment} />)}
   </section>;
 }, (previous, next) => previous.clockOffset === next.clockOffset
@@ -172,7 +172,7 @@ const RaceText = memo(function RaceText({ prediction, clockOffset }: { predictio
   && previous.prediction.wrongPositions.every((position, index) => position === next.prediction.wrongPositions[index]));
 
 const RaceTextSegment = memo(function RaceTextSegment({ text, state, fogged }: TextSegment) {
-  const classes = { correct: "text-cyan", error: "bg-alert/15 text-alert underline", current: "bg-steel text-ink", remaining: "text-mist" };
+  const classes = { correct: "text-cyan", error: "bg-alert/15 text-alert underline", current: "bg-steel text-ink", remaining: "text-ink" };
   return <span className={`${classes[state]}${fogged ? " race-fog" : ""}`}>{text}</span>;
 });
 

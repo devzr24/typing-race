@@ -17,6 +17,7 @@ export type RaceTransport = {
 };
 const TRANSPORT_KEY = Symbol.for("typing-race.race-transport");
 type TransportGlobal = typeof globalThis & { [TRANSPORT_KEY]?: RaceTransport };
+const RESULT_RETRY_DELAYS_MS = [2000, 4000, 8000, 16_000] as const;
 export function setRaceTransport(transport: RaceTransport): void {
   (globalThis as TransportGlobal)[TRANSPORT_KEY] = transport;
 }
@@ -50,7 +51,7 @@ export function startRaceRuntime(store: RoomStore, room: Room, race: ActiveRace,
     transport()?.room(room.code, "race:results", race.results);
     void publish(room.code).catch((error: unknown) => { console.error("> race publish", error); });
   }
-  async function saveResults(retry = true): Promise<void> {
+  async function saveResults(attempt = 0): Promise<void> {
     try {
       const saved = await persistRace(room, race);
       if (saved && activeRaces.get(room.code) === race && race.results) {
@@ -60,10 +61,11 @@ export function startRaceRuntime(store: RoomStore, room: Room, race: ActiveRace,
         publishResults();
       }
     } catch (error: unknown) {
-      if (!retry) { console.error("> race persist", error); return; }
+      const delay = RESULT_RETRY_DELAYS_MS[attempt];
+      if (delay === undefined) { console.error("> race persist", error); return; }
       setTimeout(() => {
-        void saveResults(false);
-      }, 2000);
+        void saveResults(attempt + 1);
+      }, delay);
     }
   }
   function finish() {
@@ -110,6 +112,7 @@ export function startRaceRuntime(store: RoomStore, room: Room, race: ActiveRace,
   }, 100);
   const sampling = setInterval(() => {
     if (!current() || expire()) return;
+    if (isOver(state)) { finish(); return; }
     sampleSeries(state, Date.now());
     dirty = true;
   }, 1000);

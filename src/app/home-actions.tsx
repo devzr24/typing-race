@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
-import { buttonClass, FormError, FormField, heroButtonClass, inputClass, primaryButtonClass } from "@/components/form-field";
+import { buttonClass, FormError, FormField, inputClass, primaryButtonClass } from "@/components/form-field";
 import { useI18n } from "@/i18n/client";
 import { errorText, format } from "@/i18n/format";
 import { createRoomAction, joinInviteAction, joinRoomAction, quickJoinAction, type RoomFormState } from "@/lib/rooms/actions";
@@ -42,18 +42,18 @@ export function CreateRoomForm({ canCreate }: { canCreate: boolean }) {
       <FormError message={state.error && errorText(m, state.error)} />
       <LoginHint state={state} />
       <LeaveAndJoin state={state} pending={pending} />
-      <fieldset className="flex flex-col gap-2" disabled={pending}>
-        <legend>{m.home.hostRole}</legend>
-        <label className="flex items-center gap-2">
+      <fieldset className="flex flex-wrap gap-x-5 gap-y-1" disabled={pending}>
+        <legend className="mb-2 text-sm font-medium">{m.home.hostRole}</legend>
+        <label className="flex min-h-8 items-center gap-2">
           <input type="radio" name="role" value="participant" defaultChecked />
           {m.home.participant}
         </label>
-        <label className="flex items-center gap-2">
+        <label className="flex min-h-8 items-center gap-2">
           <input type="radio" name="role" value="spectator" />
           {m.home.spectatorOnly}
         </label>
       </fieldset>
-      <button type="submit" className={heroButtonClass} disabled={pending}>
+      <button type="submit" className={`${buttonClass} min-h-11`} disabled={pending}>
         {pending ? m.home.creating : m.home.createRoom}
       </button>
     </form>
@@ -79,8 +79,8 @@ export function JoinRoomForm({ code, initialState: state = initialState }: { cod
         className={`${inputClass} font-mono uppercase tracking-widest`}
         defaultValue={result.values?.code ?? code}
       />
-      <label className="flex items-center gap-2"><input type="checkbox" name="spectator" value="true" />{m.room.joinSpectator}</label>
-      <button type="submit" className={primaryButtonClass} disabled={pending}>
+      <label className="flex min-h-8 items-center gap-2 text-sm"><input type="checkbox" name="spectator" value="true" />{m.room.joinSpectator}</label>
+      <button type="submit" className={`${primaryButtonClass} min-h-11`} disabled={pending}>
         {pending ? m.home.joining : m.home.join}
       </button>
     </form>
@@ -96,7 +96,7 @@ export function QuickRaceForm({ canCreate }: { canCreate: boolean }) {
       <FormError message={state.error && errorText(m, state.error)} />
       <LoginHint state={state} />
       <LeaveAndJoin state={state} pending={pending} />
-      <button className={primaryButtonClass} disabled={pending}>{m.lobby.quickRace}</button>
+      <button className={`${primaryButtonClass} min-h-11`} disabled={pending}>{m.lobby.quickRace}</button>
     </form>
     {state.error === "noPublicRoom" && canCreate ? <form action={createAction} className="flex flex-col gap-3">
       <input type="hidden" name="role" value="participant" />

@@ -1,5 +1,11 @@
 import { expect, type Page } from "@playwright/test";
 
+export async function openRoomRules(page: Page) {
+  const rules = page.locator("summary").filter({ hasText: /^(Modifier les règles|Voir toutes les règles)$/ });
+  const details = rules.locator("..");
+  if (await details.getAttribute("open") === null) await rules.click();
+}
+
 export async function prepareRace(page: Page, { wordCount = 10, capacity, botLevels = ["IMPOSSIBLE"], bonusesEnabled = false }: {
   wordCount?: number; capacity?: number; botLevels?: string[]; bonusesEnabled?: boolean;
 } = {}) {
@@ -12,6 +18,7 @@ export async function prepareRace(page: Page, { wordCount = 10, capacity, botLev
   await page.getByRole("button", { name: "Créer une salle" }).click();
   await expect(page.getByText("En direct", { exact: true })).toBeVisible();
   if (capacity !== undefined) {
+    await openRoomRules(page);
     await page.getByLabel("Capacité", { exact: true }).fill(String(capacity));
     await page.getByRole("button", { name: "Enregistrer l’accès" }).click();
     await expect(page.getByRole("button", { name: "Ajouter un bot" })).toBeEnabled();
@@ -22,6 +29,7 @@ export async function prepareRace(page: Page, { wordCount = 10, capacity, botLev
     await page.getByRole("button", { name: "Ajouter un bot" }).click();
     await expect(page.getByText("bot", { exact: true })).toHaveCount(index + 1);
   }
+  await openRoomRules(page);
   await page.getByLabel("Type de texte").selectOption("ALEATOIRE");
   await page.getByLabel("Complexité").selectOption("FACILE");
   await page.getByLabel("Nombre de mots").fill(String(wordCount));
