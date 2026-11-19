@@ -1,147 +1,48 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Check, ChevronDown, Copy } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { io, type Socket } from "socket.io-client";
 import { Avatar } from "@/components/avatar";
 import { RaceResults } from "@/components/race-results";
-import { useFeedback } from "@/components/effects";
 import { DecodedCode, useEffectsEnabled } from "@/components/motion-effects";
 import { buttonClass, inputClass, primaryButtonClass } from "@/components/form-field";
 import { useI18n } from "@/i18n/client";
 import { errorText, format } from "@/i18n/format";
-import type { ErrorCode } from "@/i18n/messages";
 import { leaveRoomAction } from "@/lib/rooms/actions";
-import type { ClientToServerEvents, ServerToClientEvents } from "@/lib/rooms/events";
-import type { CreatedInvite, PublicInvite, PublicParticipant, PublicRoom } from "@/lib/rooms/types";
-import type { HostCommand } from "@/lib/rooms/schemas";
+import type { PublicParticipant, PublicRoom } from "@/lib/rooms/types";
 import { launchError } from "@/lib/rooms/state-machine";
-import type { RaceSelf } from "@/lib/race/engine";
+import { homePath, invitePath } from "@/lib/routes";
 import { AddBotForm, RaceCountdown, RoomConfiguration } from "./room-configuration";
-import { createRaceStore, RaceTrack, type TrackBonus } from "./race-track";
+import { RaceTrack } from "./race-track";
 import { TypingZone } from "./typing-zone";
-
-type ConnectionState = "connecting" | "live" | "reconnecting";
+import { useRoomConnection } from "./use-room-connection";
 
 export function RoomView({ initialRoom, selfId }: { initialRoom: PublicRoom; selfId: string }) {
   const { locale, m } = useI18n();
-  const router = useRouter();
-  const [room, setRoom] = useState<PublicRoom | null>(initialRoom);
-  const [connection, setConnection] = useState<ConnectionState>("connecting");
-  const [error, setError] = useState<ErrorCode | null>(null);
-  const [actionError, setActionError] = useState<ErrorCode | null>(null);
-  const [pending, setPending] = useState(false);
-  const [invites, setInvites] = useState<PublicInvite[]>([]);
-  const [createdInvites, setCreatedInvites] = useState<CreatedInvite[]>([]);
-  const [raceSelf, setRaceSelf] = useState<RaceSelf | null>(null);
-  const [raceStore] = useState(createRaceStore);
-  const snapshot = useSyncExternalStore(raceStore.subscribe, raceStore.getViewSnapshot, raceStore.getViewSnapshot);
-  const [bonuses, setBonuses] = useState<TrackBonus[]>([]);
-  const [clockOffset, setClockOffset] = useState(0);
-  const [raceConnection, setRaceConnection] = useState<{ socket: Socket<ServerToClientEvents, ClientToServerEvents>; revision: number } | null>(null);
-  const socketRef = useRef<Socket<ServerToClientEvents, ClientToServerEvents> | null>(null);
-  const raceStartsAt = useRef(initialRoom.race?.startsAt ?? 0);
   const number = useMemo(() => new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }), [locale]);
   const code = initialRoom.code;
-  const { play } = useFeedback();
-  const participantCount = useRef(initialRoom.participants.length);
-  // Départ volontaire : la redirection vient de l'action, pas de l'avis « plus dans la salle ».
-  const leaving = useRef(false);
+  const {
+    room, connection, error, actionError, pending, invites, createdInvites,
+    raceSelf, raceStore, snapshot, bonuses, clockOffset, raceConnection, command, markLeaving,
+  } = useRoomConnection({ initialRoom, selfId });
 
   useEffect(() => {
     document.documentElement.classList.toggle("race-active", room?.status === "EN_COURSE");
     return () => document.documentElement.classList.remove("race-active");
   }, [room?.status]);
 
-  useEffect(() => {
-    const socket: Socket<ServerToClientEvents, ClientToServerEvents> = io();
-    socketRef.current = socket;
-    function refreshInvites(update: PublicRoom) {
-      if (!update.participants.some((p) => p.id === selfId && p.isHost)) return;
-      socket.emit("room:command", { code, command: { type: "listInvites" } }, (response) => {
-        if (response.ok && response.invites) setInvites(response.invites);
-      });
-    }
-
-    // À chaque (re)connexion, on se réabonne à la salle : la place est conservée côté serveur.
-    socket.on("connect", () => {
-      socket.emit("room:watch", { code }, (response) => {
-        if (response.ok) {
-          setRoom(response.room);
-          setError(null);
-          setConnection("live");
-          setRaceSelf(response.self ?? null);
-          raceStore.setSnapshot(response.raceSnapshot ?? null);
-          raceStartsAt.current = response.room.race?.startsAt ?? 0;
-          setClockOffset(response.room.serverNow - Date.now());
-          setRaceConnection((previous) => ({ socket, revision: (previous?.revision ?? 0) + 1 }));
-          refreshInvites(response.room);
-        } else {
-          setError(response.error);
-        }
-      });
-    });
-    socket.on("disconnect", () => setConnection("reconnecting"));
-    socket.on("connect_error", () => setConnection("reconnecting"));
-    socket.on("race:self", setRaceSelf);
-    // L'horloge est synchronisée au room:watch, sans invalider TypingZone à 10 Hz.
-    socket.on("race:state", raceStore.setSnapshot);
-    socket.on("race:bonus", (grant) => setBonuses((previous) => [...previous, { id: (previous.at(-1)?.id ?? 0) + 1, grant }]));
-    socket.on("race:results", (results) => setRoom((previous) => previous ? { ...previous, status: "RESULTATS", results } : previous));
-    socket.on("room:removed", (reason) => { if (!leaving.current) router.replace(`/?notice=${reason}`); });
-    socket.on("room:update", (update) => {
-      // Son discret quand un joueur arrive (si le son est activé).
-      const count = update?.participants.length ?? 0;
-      if (count > participantCount.current) play("join");
-      participantCount.current = count;
-      setRoom(update);
-      if (update?.race) raceStartsAt.current = update.race.startsAt;
-      // Une mise à jour antérieure au départ peut suivre race:self.
-      if (update?.status === "EN_ATTENTE" && raceStartsAt.current > 0 && update.serverNow >= raceStartsAt.current) {
-        setRaceSelf(null);
-        raceStore.setSnapshot(null);
-        setBonuses([]);
-      }
-      if (update) refreshInvites(update);
-      if (update && !update.participants.some((p) => p.id === selfId)) setError("noLongerInRoom");
-    });
-
-    return () => {
-      socketRef.current = null;
-      socket.disconnect();
-    };
-  }, [code, selfId, play, router, raceStore]);
-
-  function command(command: HostCommand) {
-    const socket = socketRef.current;
-    if (!socket?.connected) return setActionError("serverError");
-    setPending(true);
-    setActionError(null);
-    socket.timeout(10000).emit("room:command", { code, command }, (error, response) => {
-      setPending(false);
-      if (error || !response) setActionError("serverError");
-      else if (!response.ok) setActionError(response.error);
-      else if (response.createdInvites) {
-        const created = response.createdInvites;
-        setCreatedInvites((previous) => [...previous, ...created]);
-        setInvites((previous) => [...previous.filter((p) => !created.some((i) => i.id === p.id)), ...created]);
-      }
-    });
-  }
-
   const racers = useMemo(() => room?.status === "RESULTATS" && room.results
     ? room.results.map((racer) => ({ ...racer, mpm: racer.netMpm }))
-    : snapshot?.racers ?? [], [room?.status, room?.results, snapshot]);
+    : snapshot?.racers ?? [], [room, snapshot]);
 
   if (error || !room) {
     return (
       <>
         <h1 className="text-2xl font-semibold">{format(m.room.title, { code })}</h1>
         <p role="alert">{errorText(m, error ?? "roomClosed")}</p>
-        <Link href="/" className="underline">
+        <Link href={homePath()} className="underline">
           {m.room.backHome}
         </Link>
       </>
@@ -210,7 +111,7 @@ export function RoomView({ initialRoom, selfId }: { initialRoom: PublicRoom; sel
                 return <li key={invite.id} className="flex flex-wrap items-center gap-2 rounded border border-line p-2">
                   <span>{format(m.room.inviteNumber, { number: number.format(index + 1) })}</span>
                   <span>{invite.revoked ? m.room.inviteRevoked : invite.used ? format(m.room.inviteUsed, { name: invite.usedByName ?? "" }) : m.room.inviteUnused}</span>
-                  {created && !invite.revoked ? <CopyButton text={`${window.location.origin}/invite/${created.token}`} /> : null}
+                  {created && !invite.revoked ? <CopyButton text={`${window.location.origin}${invitePath(created.token)}`} /> : null}
                 </li>;
               })}
             </ul>
@@ -245,7 +146,7 @@ export function RoomView({ initialRoom, selfId }: { initialRoom: PublicRoom; sel
         actions={<>
           {isHost ? <button type="button" className={`${primaryButtonClass} min-h-11`} disabled={commandsDisabled}
             onClick={() => command({ type: "reset" })}>{m.room.newRace}</button> : null}
-          <form action={leaveRoomAction} onSubmit={() => { leaving.current = true; }}>
+          <form action={leaveRoomAction} onSubmit={() => { markLeaving(); }}>
             <input type="hidden" name="code" value={room.code} />
             <button type="submit" className={`${buttonClass} min-h-11`}>{m.room.backHome}</button>
           </form>
@@ -277,7 +178,7 @@ export function RoomView({ initialRoom, selfId }: { initialRoom: PublicRoom; sel
         <div className="border-t border-line p-4">{participants}</div>
       </details>}
       <div className="flex flex-wrap gap-3">
-        {!showingResults || !room.results ? <form action={leaveRoomAction} onSubmit={() => { leaving.current = true; }} className="flex flex-wrap gap-3">
+        {!showingResults || !room.results ? <form action={leaveRoomAction} onSubmit={() => { markLeaving(); }} className="flex flex-wrap gap-3">
           <input type="hidden" name="code" value={room.code} />
           <button type="submit" className={buttonClass}>
             {m.room.leave}
