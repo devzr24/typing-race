@@ -46,6 +46,17 @@ function codexBin(): string {
       .sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs);
     if (found.length) return found[0];
   }
+  // Version Microsoft Store : dossier WindowsApps non listable, on demande son emplacement à Windows.
+  if (isWin) {
+    const r = spawnSync(
+      "powershell.exe",
+      ["-NoProfile", "-Command", "(Get-AppxPackage -Name OpenAI.Codex | Sort-Object Version | Select-Object -Last 1).InstallLocation"],
+      { encoding: "utf8", windowsHide: true, timeout: 15_000 },
+    );
+    const dir = (r.stdout ?? "").trim();
+    const exe = dir && path.join(dir, "app", "resources", "codex.exe");
+    if (exe && fs.existsSync(exe)) return exe;
+  }
   return "codex";
 }
 
