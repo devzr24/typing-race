@@ -31,6 +31,7 @@ Principe : maximiser le travail correctement accompli par unité de quota. Un ap
 | Luna | `delegate.ts luna` | non utilisée tant que Sol a du quota (même quota Codex) |
 | Sonnet (high) | sous-agent `reviewer` | relit le code écrit par Sol ou Luna. Ne modifie rien. |
 | Sol (high) | `delegate.ts sol-review --diff <commit>` | relit le code écrit par Sonnet. Lecture seule, diff joint au prompt. |
+| Sonnet (high) | sous-agent `ui-designer` | audit UI/UX sur captures (`.claude/scripts/ui-captures.ts`) selon les références à jour ; implémente seulement si le brief le dit. Dans la direction des ADR 0021 et 0022 ; tout changement de direction est proposé à l'utilisateur. |
 
 `npx tsx .claude/scripts/delegate.ts <luna|sol> <brief.md|-> [--skills a,b] [--effort niveau] [--dry-run]`
 `npx tsx .claude/scripts/delegate.ts sol-review <brief.md|-> --diff <commit de départ>`
