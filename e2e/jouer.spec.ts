@@ -63,6 +63,11 @@ test.describe("Jouer", () => {
     });
   }
 
+  test("bandeau après exclusion d'une salle", async ({ page }) => {
+    await page.goto("/rooms?notice=roomKicked");
+    await expect(page.getByText("Tu as été expulsé de la salle.", { exact: true })).toBeVisible();
+  });
+
   test.describe("sans salle publique", () => {
     test.beforeEach(async () => {
       // Ne jamais nettoyer une base distante (le .env local peut viser la production) :
