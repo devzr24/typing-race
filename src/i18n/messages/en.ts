@@ -219,6 +219,7 @@ export const en: Messages = {
     outcomes: { finished: "Finished", timeout: "Time up", abandoned: "Abandoned" },
   },
   race: {
+    chase: "Chase", caseName: "Case", observer: "Observer view", finishLine: "Finish line", progress: "Progress",
     track: "Race track", you: "you", inputLabel: "Typing area",
     mpm: "WPM", netMpm: "Net WPM", accuracy: "Accuracy",
     keyboardRecommended: "Physical keyboard recommended",

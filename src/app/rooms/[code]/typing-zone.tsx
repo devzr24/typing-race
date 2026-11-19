@@ -3,7 +3,8 @@
 import { memo, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { CircleAlert } from "lucide-react";
 import type { Socket } from "socket.io-client";
-import { buttonClass, inputClass } from "@/components/form-field";
+import { inputClass } from "@/components/form-field";
+import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/client";
 import { errorText } from "@/i18n/format";
 import type { ErrorCode } from "@/i18n/messages";
@@ -98,7 +99,8 @@ export const TypingZone = memo(function TypingZone({ self, selfId, code, startsA
 
   return <>
     <p className="typing-mobile rounded border border-line bg-card p-4">{m.race.keyboardRecommended}</p>
-    <div className="typing-desktop flex min-w-0 flex-col gap-3 rounded-2xl border border-line bg-night p-3 sm:p-5">
+    <div className="typing-desktop flex min-w-0 flex-col gap-4 rounded-xl border border-line bg-card p-4 sm:p-6">
+      <RaceMetrics correct={correct} total={total} startsAt={startsAt} clockOffset={clockOffset} progress={Math.max(0, Math.min(1, prediction.position / Math.max(1, prediction.text.length)))} />
       <RaceText prediction={prediction} clockOffset={clockOffset} />
       <label className="flex flex-col gap-1">{m.race.inputLabel}
         <input ref={input} className={`${inputClass} min-h-11 w-full font-mono text-base`} disabled={frozen} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false}
@@ -117,11 +119,10 @@ export const TypingZone = memo(function TypingZone({ self, selfId, code, startsA
             consumeInput(event.currentTarget, native.inputType, native.isComposing);
           }} />
       </label>
-      <RaceMetrics correct={correct} total={total} startsAt={startsAt} clockOffset={clockOffset} />
       <p aria-live="polite">{notice ? <span key={notice.id}>{m.race.bonuses[notice.type]}</span> : null}</p>
       {error ? <p role="alert" className="flex items-start gap-2 text-alert"><CircleAlert size={18} className="shrink-0" aria-hidden="true" />{errorText(m, error)}</p> : null}
     </div>
-    <button className={`${buttonClass} self-start`} disabled={frozen} onClick={() => dialog.current?.showModal()}>{m.race.abandon}</button>
+    <Button variant="danger" className="self-start" disabled={frozen} onClick={() => dialog.current?.showModal()}>{m.race.abandon}</Button>
     <dialog ref={dialog} aria-label={m.race.confirmAbandon} onClose={() => input.current?.focus()} className="m-auto max-w-md rounded border border-line bg-card p-4 text-ink">
       <form method="dialog" className="flex flex-col gap-3" onSubmit={(event) => {
         const submitter = (event.nativeEvent as SubmitEvent).submitter;
@@ -145,8 +146,8 @@ export const TypingZone = memo(function TypingZone({ self, selfId, code, startsA
       }}>
         <p>{m.race.confirmAbandon}</p>
         <div className="flex flex-wrap gap-3">
-          <button className={buttonClass} value="cancel" autoFocus>{m.race.cancel}</button>
-          <button className={buttonClass} value="abandon" disabled={frozen}>{m.race.abandon}</button>
+          <Button type="submit" value="cancel" autoFocus>{m.race.cancel}</Button>
+          <Button type="submit" variant="danger" value="abandon" disabled={frozen}>{m.race.abandon}</Button>
         </div>
       </form>
     </dialog>
@@ -161,7 +162,7 @@ const RaceText = memo(function RaceText({ prediction, clockOffset }: { predictio
     return () => clearTimeout(timer);
   }, [prediction.fogUntil, clockOffset]);
   const fogged = prediction.fogUntil > expiredFog;
-  return <section aria-label={m.room.raceText} className="race-text whitespace-pre-wrap break-words rounded-lg border border-line bg-card p-3 font-mono text-base leading-relaxed sm:p-4 sm:text-lg">
+  return <section aria-label={m.room.raceText} className="race-text whitespace-pre-wrap break-words rounded-md border border-line bg-night p-3 font-mono text-base leading-loose sm:p-4 sm:text-lg">
     {textSegments(prediction, fogged).map((segment) => <RaceTextSegment key={segment.start} {...segment} />)}
   </section>;
 }, (previous, next) => previous.clockOffset === next.clockOffset
@@ -173,11 +174,11 @@ const RaceText = memo(function RaceText({ prediction, clockOffset }: { predictio
   && previous.prediction.wrongPositions.every((position, index) => position === next.prediction.wrongPositions[index]));
 
 const RaceTextSegment = memo(function RaceTextSegment({ text, state, fogged }: TextSegment) {
-  const classes = { correct: "text-cyan", error: "bg-alert/15 text-alert underline", current: "bg-cyan text-night", remaining: "text-ink" };
+  const classes = { correct: "text-cyan underline decoration-cyan/50 underline-offset-4", error: "bg-alert/15 text-alert underline decoration-double underline-offset-4", current: "border-b-2 border-ink bg-cyan text-night", remaining: "text-ink" };
   return <span className={`${classes[state]}${fogged ? " race-fog" : ""}`}>{text}</span>;
 });
 
-function RaceMetrics({ correct, total, startsAt, clockOffset }: { correct: number; total: number; startsAt: number; clockOffset: number }) {
+function RaceMetrics({ correct, total, startsAt, clockOffset, progress }: { correct: number; total: number; startsAt: number; clockOffset: number; progress: number }) {
   const { locale, m } = useI18n();
   const [now, setNow] = useState(startsAt);
   const offsetRef = useRef(clockOffset);
@@ -190,8 +191,14 @@ function RaceMetrics({ correct, total, startsAt, clockOffset }: { correct: numbe
     const timer = setInterval(() => setNow(Date.now() + offsetRef.current), 100);
     return () => clearInterval(timer);
   }, []);
-  return <div className="flex flex-wrap gap-4 font-mono text-sm">
-    <span>{m.race.netMpm}: {number.format(netMpm(correct, Math.max(0, now - startsAt)))}</span>
-    <span>{m.race.accuracy}: {percent.format(accuracy(correct, total) / 100)}</span>
-  </div>;
+  return <>
+    <dl className="grid grid-cols-3 gap-3 tabular-nums">
+      <div className="flex min-w-0 flex-col"><dt className="order-last text-sm text-mist">{m.race.netMpm}</dt><dd className="font-display text-4xl font-semibold leading-none sm:text-5xl">{number.format(netMpm(correct, Math.max(0, now - startsAt)))}</dd></div>
+      <div className="flex min-w-0 flex-col"><dt className="order-last text-sm text-mist">{m.race.accuracy}</dt><dd className="font-display text-4xl font-semibold leading-none sm:text-5xl">{percent.format(accuracy(correct, total) / 100)}</dd></div>
+      <div className="flex min-w-0 flex-col"><dt className="order-last text-sm text-mist">{m.race.progress}</dt><dd className="font-display text-4xl font-semibold leading-none text-cyan sm:text-5xl">{percent.format(progress)}</dd></div>
+    </dl>
+    <div role="progressbar" aria-label={m.race.progress} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)} className="race-progress">
+      <span style={{ transform: `scaleX(${progress})` }} />
+    </div>
+  </>;
 }
