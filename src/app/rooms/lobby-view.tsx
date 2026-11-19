@@ -1,5 +1,6 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useActionState, useEffect, useState } from "react";
 import { io, type Socket } from "socket.io-client";
 import { Banner } from "@/components/ui/banner";
@@ -18,8 +19,17 @@ export function LobbyView({ initialRooms }: { initialRooms: LobbyRoom[] }) {
   const { locale, m } = useI18n();
   const number = new Intl.NumberFormat(locale);
   const [rooms, setRooms] = useState(initialRooms);
-  const [language, setLanguage] = useState("");
-  const [complexity, setComplexity] = useState("");
+  const searchParams = useSearchParams();
+  const rawLanguage = searchParams.get("langue") ?? "";
+  const rawComplexity = searchParams.get("niveau") ?? "";
+  const language = ["FR", "EN"].includes(rawLanguage) ? rawLanguage : "";
+  const complexity = ["FACILE", "MOYEN", "DIFFICILE"].includes(rawComplexity) ? rawComplexity : "";
+  function setFilter(name: "langue" | "niveau", value: string) {
+    const url = new URL(window.location.href);
+    if (value) url.searchParams.set(name, value);
+    else url.searchParams.delete(name);
+    window.history.replaceState(null, "", url);
+  }
   useEffect(() => {
     const socket: Socket<ServerToClientEvents, ClientToServerEvents> = io();
     socket.on("connect", () => socket.emit("lobby:watch", setRooms));
@@ -28,18 +38,24 @@ export function LobbyView({ initialRooms }: { initialRooms: LobbyRoom[] }) {
   }, []);
   const filtered = rooms.filter((r) => (!language || r.textLanguage === language) && (!complexity || r.complexity === complexity));
   return <>
-    <div className="flex flex-col gap-3">
-      <div role="group" aria-label={m.room.configLabels.textLanguage} className="flex flex-wrap gap-2">
-        {(["", "FR", "EN"] as const).map((value) => <button key={value} type="button" className="dossier-tab" aria-pressed={language === value} onClick={() => setLanguage(value)}>
-          {value ? m.room.configOptions[value] : m.lobby.all}
-        </button>)}
-      </div>
-      <div role="group" aria-label={m.room.configLabels.complexity} className="flex flex-wrap gap-2">
-        {(["", "FACILE", "MOYEN", "DIFFICILE"] as const).map((value) => <button key={value} type="button" className="dossier-tab" aria-pressed={complexity === value} onClick={() => setComplexity(value)}>
-          {value ? m.room.configOptions[value] : m.lobby.all}
-        </button>)}
-      </div>
-    </div>
+    {rooms.length ? <div className="flex flex-col gap-3">
+      <fieldset className="min-w-0">
+        <legend className="mb-2 text-sm font-medium">{m.room.configLabels.textLanguage}</legend>
+        <div className="flex flex-wrap gap-2">
+          {(["", "FR", "EN"] as const).map((value) => <button key={value} type="button" className="filter-chip" aria-pressed={language === value} onClick={() => setFilter("langue", value)}>
+            {value ? m.room.configOptions[value] : m.lobby.all}
+          </button>)}
+        </div>
+      </fieldset>
+      <fieldset className="min-w-0">
+        <legend className="mb-2 text-sm font-medium">{m.room.configLabels.complexity}</legend>
+        <div className="flex flex-wrap gap-2">
+          {(["", "FACILE", "MOYEN", "DIFFICILE"] as const).map((value) => <button key={value} type="button" className="filter-chip" aria-pressed={complexity === value} onClick={() => setFilter("niveau", value)}>
+            {value ? m.room.configOptions[value] : m.lobby.all}
+          </button>)}
+        </div>
+      </fieldset>
+    </div> : null}
     <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2" aria-live="polite">
       {filtered.map((room, index) => <li key={room.code} className="flex min-w-0 flex-col gap-3">
         <PaperCard tilt={index % 2 === 0 ? -1 : 1} className="flex grow flex-col gap-3">
