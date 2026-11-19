@@ -7,7 +7,8 @@ On crée une salle, on invite des amis ou des bots, et tout le monde tape le mê
 montre la progression de chacun en direct, des bonus aident les retardataires, et les résultats
 (podium, graphiques, records) sont conservés dans l'historique.
 
-**Production :** https://typing-race-production-4a76.up.railway.app
+**URL Railway configurée** : https://typing-race-production-4a76.up.railway.app
+(indisponible lors de la vérification du 13 novembre 2026).
 
 **Comptes de démonstration** (créés par le seed, partagés, sans privilège) :
 
@@ -41,7 +42,7 @@ montre la progression de chacun en direct, des bonus aident les retardataires, e
   complexité, ponctuation, chiffres, majuscules, accents, caractères imposés ou exclus, temps
   maximal, mode d'erreur, bonus, bots (cinq niveaux).
 - **Course** : décompte synchronisé, zone de frappe avec retour immédiat (coller désactivé), MPM et
-  précision en direct, piste interpolée, abandon confirmé, reprise après rechargement, bonus de
+  précision en direct, piste en canvas, abandon confirmé, reprise après rechargement, bonus de
   remontée (−3 mots, +3 mots au meneur, brouillard). Le serveur valide chaque frappe.
 - **Résultats** : podium, tableau complet, évolution du MPM de tous les participants, clavier des
   touches manquées, record personnel ; historique paginé et page de profil avec statistiques.
@@ -119,12 +120,30 @@ En production, le serveur refuse de démarrer si `DATABASE_URL`, `AUTH_SECRET` o
 | `npm run build` puis `npm run test:e2e` | tests de bout en bout Playwright : parcours complets, course contre un bot, résultats, profil, audits d'accessibilité axe dans les deux thèmes |
 
 Les tests de bout en bout démarrent eux-mêmes le serveur de production sur le port 3100 ; ils
-demandent une base migrée (`DATABASE_URL`) et `AUTH_SECRET`. Ils utilisent la connexion par nom
+utilisent une base de test migrée et initialisée par le seed, ainsi que `DATABASE_URL` et
+`AUTH_SECRET`. Ils utilisent la connexion par nom
 d'utilisateur et mot de passe (pas d'OAuth). Contre un site en ligne :
 `E2E_BASE_URL=https://typing-race-production-4a76.up.railway.app npm run test:e2e`.
 
 La CI (GitHub Actions) lance lint, types, tests unitaires, build et tests de bout en bout avec un
 PostgreSQL jetable sur chaque pull request.
+
+## Déploiement
+
+Sur Railway, le service utilise `railway.json`. Renseigner `DATABASE_URL` pour le build et
+l’exécution, un `AUTH_SECRET` propre à la production et `AUTH_URL` avec l’adresse HTTPS publique.
+Configurer les identifiants OAuth et enregistrer les URL de retour
+`/api/auth/callback/github` et `/api/auth/callback/discord` sur ce même domaine.
+Railway applique les migrations et le seed au démarrage.
+
+Sur un VPS, utiliser Node.js 24, PostgreSQL et un proxy HTTPS qui transmet les connexions
+WebSocket sur `/socket.io/`. Exécuter `npm ci`, `npm run build`,
+`npm run db:migrate:deploy` et `npm run db:seed`, puis lancer `npm start` sous un
+gestionnaire de services. Fournir les mêmes variables d’environnement et utiliser une seule
+instance de l’application puisque les manches actives sont conservées en mémoire.
+
+Vérifier `/api/health`, les connexions GitHub et Discord, puis terminer une course à deux
+joueurs et vérifier son enregistrement dans l’historique sur le domaine public.
 
 ## Autres commandes
 
