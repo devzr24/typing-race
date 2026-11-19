@@ -1,5 +1,6 @@
 "use client";
 
+import { racePath } from "@/lib/routes";
 import Link from "next/link";
 import { useId, useState, type ReactNode } from "react";
 import { Avatar } from "@/components/avatar";
@@ -57,7 +58,7 @@ export function RaceResults({ results, selfId, selectable = false, canOpen = fal
     </dl> : null}
     {actions ? <div className="flex flex-wrap gap-3">{actions}</div> : null}
     {local?.isPersonalBest ? <p role="status" className="font-semibold text-neon">{m.results.personalBest}</p> : null}
-    {canOpen && local?.raceId ? <Link href={`/races/${local.raceId}`} className="text-cyan underline">{m.results.permalink}</Link> : null}
+    {canOpen && local?.raceId ? <Link href={racePath(local.raceId)} className="text-cyan underline">{m.results.permalink}</Link> : null}
 
     <section aria-labelledby={`${uid}-podium`}>
       <Subheading id={`${uid}-podium`} className="mb-3 text-lg font-medium">{m.results.podium}</Subheading>

@@ -1,3 +1,4 @@
+import { homePath, registerPath } from "@/lib/routes";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -19,7 +20,7 @@ export default async function LoginPage({
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   const { error } = await searchParams;
-  if (error === undefined && await auth()) redirect("/");
+  if (error === undefined && await auth()) redirect(homePath());
   const m = await getMessages();
   const providers = [
     { id: "github", label: m.login.github },
@@ -50,7 +51,7 @@ export default async function LoginPage({
         <PasswordLoginForm />
         <p className="text-sm">
           {m.login.noAccount}{" "}
-          <Link href="/register" className="underline">
+          <Link href={registerPath()} className="underline">
             {m.login.createAccount}
           </Link>
         </p>

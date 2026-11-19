@@ -1,5 +1,6 @@
 "use client";
 
+import { loginPath } from "@/lib/routes";
 import Link from "next/link";
 import { useActionState } from "react";
 import { buttonClass, FormError, FormField, inputClass, primaryButtonClass } from "@/components/form-field";
@@ -21,7 +22,7 @@ function LoginHint({ state }: { state: RoomFormState }) {
   const { m } = useI18n();
   if (state.error !== "loginRequired" && state.error !== "guestCannotCreateRoom") return null;
   return (
-    <Link href="/login" className="text-sm underline">
+    <Link href={loginPath()} className="text-sm underline">
       {m.home.goToLogin}
     </Link>
   );
@@ -33,7 +34,7 @@ export function CreateRoomForm({ canCreate }: { canCreate: boolean }) {
   if (!canCreate) {
     return (
       <p className="text-sm text-mist">
-        {m.home.accountRequired} <Link href="/login" className="underline">{m.home.goToLogin}</Link>
+        {m.home.accountRequired} <Link href={loginPath()} className="underline">{m.home.goToLogin}</Link>
       </p>
     );
   }

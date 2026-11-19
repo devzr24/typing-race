@@ -1,5 +1,6 @@
 "use server";
 
+import { homePath, roomPath } from "@/lib/routes";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { auth } from "@/auth";
@@ -41,7 +42,7 @@ export async function createRoomAction(_prev: RoomFormState, formData: FormData)
     return { error: "alreadyInRoom", currentCode: error.currentCode ?? undefined };
   }
   await publishRoom(code);
-  redirect(`/room/${code}`);
+  redirect(roomPath(code));
 }
 
 export async function joinRoomAction(_prev: RoomFormState, formData: FormData): Promise<RoomFormState> {
@@ -57,7 +58,7 @@ export async function joinRoomAction(_prev: RoomFormState, formData: FormData): 
   const result = await joinRoom(roomStore, parsed.data, identity, joinOptions(formData));
   if (!result.ok) return { error: result.error, currentCode: result.currentCode, values };
   await publishRoom(result.code);
-  redirect(`/room/${result.code}`);
+  redirect(roomPath(result.code));
 }
 
 export async function quickJoinAction(_prev: RoomFormState, formData: FormData): Promise<RoomFormState> {
@@ -66,7 +67,7 @@ export async function quickJoinAction(_prev: RoomFormState, formData: FormData):
   const result = await quickJoin(roomStore, identity, joinOptions(formData));
   if (!result.ok) return result;
   await publishRoom(result.code);
-  redirect(`/room/${result.code}`);
+  redirect(roomPath(result.code));
 }
 
 export async function joinInviteAction(_prev: RoomFormState, formData: FormData): Promise<RoomFormState> {
@@ -77,7 +78,7 @@ export async function joinInviteAction(_prev: RoomFormState, formData: FormData)
   const result = await joinInvite(roomStore, token.data, identity, clientIp(await headers()), joinOptions(formData));
   if (!result.ok) return result;
   await publishRoom(result.code);
-  redirect(`/room/${result.code}`);
+  redirect(roomPath(result.code));
 }
 
 export async function leaveRoomAction(formData: FormData): Promise<void> {
@@ -87,5 +88,5 @@ export async function leaveRoomAction(formData: FormData): Promise<void> {
     const code = parsed.data;
     if ((await leaveRoom(roomStore, code, identity.key, await connectedRoomKeys(code))) !== "not-in-room") await publishDeparture(code, identity.key);
   }
-  redirect("/");
+  redirect(homePath());
 }

@@ -1,3 +1,4 @@
+import { roomPath } from "@/lib/routes";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
@@ -18,7 +19,7 @@ export default async function InvitePage({ params }: PageProps<"/invite/[token]"
     : { ok: false as const, error: "loginRequired" as const };
   if (result.ok) {
     await publishRoom(result.code);
-    redirect(`/room/${result.code}`);
+    redirect(roomPath(result.code));
   }
   return <main id="contenu" tabIndex={-1} className="mx-auto flex w-full max-w-sm flex-col gap-6 px-4 py-10">
     <h1 className="text-2xl font-semibold">{m.room.invites}</h1>
