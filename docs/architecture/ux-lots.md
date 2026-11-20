@@ -19,7 +19,7 @@ Règles communes :
 | Lot | Branche | Objectif | Taille | ADR | Statut |
 |---|---|---|---|---|---|
 | 1 | `fix/auth-invite-parcours` | Débloquer l'invité (connexion, inscription, partie rapide) | Petit | — | À faire |
-| 2 | `feat/room-fin-de-course` | Une course ne peut plus rester bloquée par un absent | Moyen | 0024 | À faire |
+| 2 | `feat/room-fin-de-course` | Une course ne peut plus rester bloquée par un absent | Moyen | 0024 | Prêt (PR à ouvrir) |
 | 3 | `fix/room-zone-de-frappe` | La zone de frappe montre ce que l'on tape | Petit | — | À faire |
 | 4 | `feat/ui-resultats-pages` | Résultats découpés en pages, même visuel | Moyen | 0025 | À faire |
 | 5 | `feat/auth-formulaires` | Afficher/masquer le mot de passe, mots de passe courants refusés | Petit | — | À faire |
