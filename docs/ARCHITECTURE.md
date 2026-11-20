@@ -20,8 +20,8 @@ flowchart LR
 ```
 
 - **Un seul processus, un seul port** : `server.ts` sert Next.js et intercepte `/socket.io/`
-  ([ADR 0002](adr/0002-temps-reel-socketio.md)). Hébergé sur Railway, HTTPS automatique
-  ([ADR 0001](adr/0001-hebergement-railway.md)) ; migrations et corpus appliqués au démarrage
+  ([ADR 0002](adr/0002-temps-reel-socketio.md)). Hébergé sur un VPS derrière Caddy (HTTPS)
+  ([ADR 0026](adr/0026-hebergement-vps.md), remplace l'ADR 0001) ; migrations et corpus appliqués au démarrage
   ([ADR 0008](adr/0008-migrations-au-demarrage.md), [ADR 0013](adr/0013-seed-au-demarrage.md)).
 - **Identité** : Auth.js (GitHub, Discord, nom d'utilisateur + mot de passe, invité), session JWT
   dans un cookie chiffré ([ADR 0004](adr/0004-authentification-authjs.md)). Socket.IO relit ce même
@@ -190,7 +190,7 @@ sequenceDiagram
 
 | ADR | Sujet |
 |---|---|
-| [0001](adr/0001-hebergement-railway.md) | Hébergement Railway |
+| [0001](adr/0001-hebergement-railway.md) | Hébergement Railway (remplacé par l'ADR 0026) |
 | [0002](adr/0002-temps-reel-socketio.md) | Temps réel fait maison avec Socket.IO |
 | [0003](adr/0003-prisma-postgresql.md) | Prisma et PostgreSQL |
 | [0004](adr/0004-authentification-authjs.md) | Authentification Auth.js |
@@ -209,3 +209,4 @@ sequenceDiagram
 | [0017](adr/0017-acces-aux-salles.md) | Accès aux salles : visibilité, invitations, expulsion, partie rapide |
 | [0018](adr/0018-moteur-de-course-serveur.md) | Moteur de course côté serveur |
 | [0019](adr/0019-photos-de-profil-et-pseudonyme.md) | Photos de profil et pseudonyme d'affichage |
+| [0026](adr/0026-hebergement-vps.md) | Hébergement sur un VPS (remplace l'ADR 0001) |

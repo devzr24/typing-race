@@ -35,10 +35,10 @@ Non retenu pour ce lot : un index dédié au record (tri des courses terminées 
 | TECH-02 | complet | `tsconfig.json`, `eslint.config.ts` | CI : `npm run lint`, `npm run typecheck` | Aucun fichier `.js`/`.jsx` suivi par Git ; `strict: true`. `no-explicit-any` et `ban-ts-comment` sont en erreur par héritage de `eslint-config-next/typescript` (recommandé de typescript-eslint) ; aucun `any`, `@ts-ignore` ni `@ts-expect-error` dans le code écrit à la main. Le client Prisma généré (`src/generated/`, ignoré par Git et par ESLint) en contient. |
 | TECH-03 | complet | `src/app/globals.css` | — | Tailwind CSS 4. |
 | TECH-04 | complet | `prisma/schema.prisma`, `prisma/migrations/`, `prisma/seed.ts`, `prisma/corpus/` | `src/server/migrate.test.ts`, `src/server/corpus.test.ts`, `src/server/seed.test.ts` | PostgreSQL + Prisma 7, migrations versionnées et appliquées au démarrage (ADR 0008). Seed idempotent (`npm run db:seed`, lancé au démarrage sur Railway, ADR 0013) : 20 extraits du domaine public et environ 1000 mots par langue, comptes de démonstration `demo` et `demo2`. Historique de démonstration : 12 courses terminées de `demo` et `demo2` contre des bots sur 30 jours (valeurs à graine, records cohérents), créé une seule fois et jamais si un compte de démonstration a déjà des résultats. |
-| TECH-05 | partiel | `railway.json`, `server.ts`, `README.md` | `/api/health` | La configuration Railway existe. L’URL publique renvoie 404 « Application not found » le 13 novembre 2026. L’énoncé demande un VPS. Déploiement public, conformité de l’hébergement et parcours OAuth à confirmer. |
+| TECH-05 | partiel | `deploy/`, `.github/workflows/deploy.yml`, `server.ts`, `src/server/env.ts`, `src/server/migrate.ts` | `src/server/env.test.ts`, `src/server/migrate.test.ts`, `/api/health` | VPS Ubuntu 24.04 (ADR 0026, remplace ADR 0001) : Caddy (HTTPS Let's Encrypt), systemd, PostgreSQL en conteneur dédié. En ligne sur https://keyclue.duckdns.org le 20 novembre 2026 (`/api/health` : base et migrations OK, WebSocket vérifié). **Manque** : connexions OAuth en production et premier déploiement automatique à vérifier. |
 | TECH-06 | complet | `server.ts`, `src/server/room-socket.ts`, `src/server/realtime.ts`, `src/server/race-runtime.ts` | `e2e/room.spec.ts`, `src/server/race-runtime.test.ts` | Socket.IO sur le serveur Node (ADR 0002), participants et progression de course diffusés ; événements de course typés et entrées validées par Zod. |
 | TECH-07 | complet | `src/lib/auth/schemas.ts`, `src/lib/rooms/schemas.ts`, `src/i18n/schemas.ts` | `src/lib/auth/schemas.test.ts`, `src/lib/rooms/schemas.test.ts`, `src/i18n/schemas.test.ts` | Zod 4 sur toutes les entrées actuelles : actions serveur (authentification, salles, langue et thème), `authorize` des fournisseurs `credentials` et `guest`, message Socket.IO `room:watch`, code de salle dans l'URL (`/rooms/[code]`). Paramètre `next` de `/login` et `/register` validé par `safeNextPath` (`src/lib/routes.ts`, testé dans `src/lib/routes.test.ts`, ADR 0023). Les schémas renvoient des codes `ErrorCode`. Seule route API maison : `/api/health`, sans entrée. Chaque nouvelle entrée devra avoir son schéma. |
-| TECH-08 | complet | — | — | Aucun service externe payant. GitHub et Discord OAuth sont gratuits ; les frais Railway sont à la charge de l'étudiant. |
+| TECH-08 | complet | — | — | Aucun service externe payant. GitHub et Discord OAuth, DuckDNS et Let's Encrypt sont gratuits ; le VPS est à la charge de l'étudiant. |
 | TECH-09 | complet | `.github/workflows/ci.yml` | exécutions vertes sur GitHub Actions | Chaque push sur `master` et chaque PR : lint, `tsc --noEmit`, tests unitaires, build, tests de bout en bout. |
 | TECH-10 | complet | `.env.example`, `.gitignore` | `src/server/env.test.ts` | `.env` n'est jamais commité ; le serveur s'arrête si une variable obligatoire manque en production. |
 
@@ -202,7 +202,7 @@ Non retenu pour ce lot : un index dédié au record (tri des courses terminées 
 | Livrable | Statut | Notes |
 |---|---|---|
 | Dépôt GitHub et historique régulier | partiel | https://github.com/devzr24/typing-race : une branche et une pull request par feature, commits Conventional Commits, fusions par commit de fusion. **Manque** : accès de l'enseignant à confirmer. |
-| URL de production | partiel | L’adresse Railway renvoie 404. Le démarrage en mode production et le diagnostic de santé ont été vérifiés localement. Déployer sur un hébergement validé. |
+| URL de production | partiel | https://keyclue.duckdns.org (VPS, ADR 0026). Accueil, `/api/health` et Socket.IO vérifiés. Connexions OAuth en production à confirmer. |
 | `README.md` | complet | Présentation, captures d'écran (`docs/captures/`), technologies, installation avec PostgreSQL via Docker Compose, variables d'environnement, commandes de tests, comptes de démonstration. |
 | `docs/ARCHITECTURE.md` | complet | Version finale : vue d'ensemble, modèle de données, machine à états, événements et flux temps réel d'une course, gestion des bots, liste des ADR (temps réel : ADR 0002 ; bots : ADR 0015 et 0018). |
 | `docs/EXIGENCES.md` | complet | Ce fichier. |
@@ -211,6 +211,6 @@ Non retenu pour ce lot : un index dédié au record (tri des courses terminées 
 
 ## Choix documentés (ambiguïtés, section 2.2)
 
-- **Hébergement (TECH-05)** : Railway plutôt qu'un VPS (ADR 0001). HTTPS et déploiement à chaque push sont automatiques. Écart à faire valider.
+- **Hébergement (TECH-05)** : VPS comme le demande l'énoncé (ADR 0026, remplace l'ADR 0001 sur Railway). Sous-domaine gratuit DuckDNS, HTTPS par Caddy, déploiement automatique après une CI réussie sur `master`.
 - **Temps réel (TECH-06)** : Socket.IO sur le même serveur Node que Next.js, sans service externe (ADR 0002).
 - **Transfert d’hôte (SALLE-08)** : à l’humain connecté présent depuis le plus longtemps (participant ou spectateur, jamais un bot), après un délai de grâce de 30 s en cas de déconnexion (ADR 0006).
