@@ -42,7 +42,8 @@ export async function prepareRace(page: Page, { wordCount = 10, capacity, botLev
   await page.getByLabel("Bonus activés", { exact: true }).setChecked(bonusesEnabled);
   await page.getByRole("button", { name: "Enregistrer la configuration" }).click();
   await expect(page.getByLabel("Nombre de mots")).toHaveValue(String(wordCount));
-  await expect(page.getByRole("button", { name: "Lancer l'affaire" })).toBeEnabled();
+  // Sans bot, le lancement attend un second participant.
+  if (botLevels.length) await expect(page.getByRole("button", { name: "Lancer l'affaire" })).toBeEnabled();
 }
 
 export async function launchRace(page: Page) {

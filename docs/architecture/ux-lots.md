@@ -18,9 +18,9 @@ Règles communes :
 
 | Lot | Branche | Objectif | Taille | ADR | Statut |
 |---|---|---|---|---|---|
-| 1 | `fix/auth-invite-parcours` | Débloquer l'invité (connexion, inscription, partie rapide) | Petit | — | Terminé, à fusionner |
-| 2 | `feat/room-fin-de-course` | Une course ne peut plus rester bloquée par un absent | Moyen | 0024 | À faire |
-| 3 | `fix/room-zone-de-frappe` | La zone de frappe montre ce que l'on tape | Petit | — | Fait (PR à ouvrir) |
+| 1 | `fix/auth-invite-parcours` | Débloquer l'invité (connexion, inscription, partie rapide) | Petit | — | Fusionné (PR #48) |
+| 2 | `feat/room-fin-de-course` | Une course ne peut plus rester bloquée par un absent | Moyen | 0024 | Fusionné (PR #49) |
+| 3 | `fix/room-zone-de-frappe` | La zone de frappe montre ce que l'on tape | Petit | — | Fusionné (PR #47) |
 | 4 | `feat/ui-resultats-pages` | Résultats découpés en pages, même visuel | Moyen | 0025 | À faire |
 | 5 | `feat/auth-formulaires` | Afficher/masquer le mot de passe, mots de passe courants refusés | Petit | — | À faire |
 | 6 | `feat/room-clarte` | Salle et liste des salles : états, hôte, fermeture, vocabulaire | Moyen | 0026 (vocabulaire) | À faire |

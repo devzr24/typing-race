@@ -23,8 +23,6 @@ test("course complète avec un bot et arrivée du joueur", async ({ page }) => {
   expect(text.split(/\s+/)).toHaveLength(10);
   await page.getByLabel("Zone de frappe", { exact: true }).focus();
   await page.keyboard.type(text, { delay: 40 });
-  await expect(track.getByRole("listitem").filter({ has: page.getByText("vous", { exact: true }) }).getByText("Arrivé", { exact: true })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Résultat provisoire" })).toContainText("Arrivé");
   await expect(page.getByRole("heading", { name: "Rapport d'enquête" })).toBeVisible({ timeout: 30000 });
   const podium = page.getByRole("region", { name: "Podium", exact: true });
   const standings = page.getByRole("table", { name: "Classement complet" });
@@ -76,8 +74,57 @@ test("COURSE-08 — reprendre après rechargement conserve la progression et per
   expect(Date.now() - disconnectedAt).toBeLessThan(30000);
   await input.focus();
   await page.keyboard.type(text.slice(position), { delay: 50 });
-  await expect(self.getByText("Arrivé", { exact: true })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Résultat provisoire" })).toContainText("Arrivé");
+  await expect(page.getByRole("heading", { name: "Rapport d'enquête" })).toBeVisible({ timeout: 10000 });
+});
+
+test("le joueur arrivé voit les résultats sans attendre le bot Novice", async ({ page }) => {
+  test.setTimeout(60000);
+  await prepareRace(page, { botLevels: ["NOOB"] });
+  await launchRace(page);
+  const text = await page.getByRole("region", { name: "Texte de la course" }).innerText();
+  await page.getByLabel("Zone de frappe", { exact: true }).focus();
+  await page.keyboard.type(text, { delay: 40 });
+  await expect(page.getByRole("heading", { name: "Rapport d'enquête" })).toBeVisible({ timeout: 10000 });
+  await expect(page.getByRole("table", { name: "Classement complet" }).getByRole("row")).toHaveCount(3);
+});
+
+test("le premier arrivé attend le second humain avant le rapport d'enquête", async ({ page: host, browser }) => {
+  test.setTimeout(60000);
+  const context = await browser.newContext();
+  try {
+    await prepareRace(host, { botLevels: [], bonusesEnabled: false });
+    const code = host.url().split("/rooms/")[1];
+    const player = await context.newPage();
+    await player.goto("/login");
+    await player.getByRole("tab", { name: "Invité", exact: true }).click();
+    await player.getByLabel("Pseudo temporaire").fill("second-e2e");
+    await player.getByRole("button", { name: "Continuer en invité" }).click();
+    await expect(player).toHaveURL("/");
+    await player.getByLabel("Rejoindre avec un code").fill(code);
+    await player.getByRole("button", { name: "Rejoindre", exact: true }).click();
+    await expect(player).toHaveURL(`/rooms/${code}`);
+    await expect(host.getByRole("heading", { name: "Participants (2)" })).toBeVisible();
+    await expect(player.getByText("En direct", { exact: true })).toBeVisible();
+    await launchRace(host);
+    const playerInput = player.getByLabel("Zone de frappe", { exact: true });
+    await expect(playerInput).toBeEnabled({ timeout: 10000 });
+    const text = await host.getByRole("region", { name: "Texte de la course" }).innerText();
+    await host.getByLabel("Zone de frappe", { exact: true }).focus();
+    await host.keyboard.type(text, { delay: 40 });
+    const result = host.getByRole("region", { name: "Tu as terminé 1er", exact: true });
+    await expect(result.getByRole("heading", { name: "Tu as terminé 1er", exact: true })).toBeVisible();
+    await expect(result).toContainText(/En attente de : second-e2e \(0\s*%\)/);
+    await expect(host.getByRole("heading", { name: "Rapport d'enquête" })).toHaveCount(0);
+    await expect(player.getByRole("heading", { name: "Rapport d'enquête" })).toHaveCount(0);
+    await expect(playerInput).toBeEnabled();
+    await player.getByRole("button", { name: "Abandonner", exact: true }).click();
+    await player.getByRole("dialog").getByRole("button", { name: "Abandonner", exact: true }).click();
+    for (const page of [host, player]) {
+      await expect(page.getByRole("heading", { name: "Rapport d'enquête" })).toBeVisible({ timeout: 10000 });
+    }
+  } finally {
+    await context.close();
+  }
 });
 
 test("BONUS-03 — annonce du bonus au joueur retardataire", async ({ page }) => {
@@ -125,7 +172,7 @@ test("coller et déposer ne font pas progresser le joueur", async ({ page }) => 
   await expect(page.getByRole("region", { name: "Texte de la course" }).locator("span").first()).toHaveClass(/text-cyan/);
 });
 
-test("abandon avec confirmation puis résultats quand le bot Impossible finit", async ({ page }) => {
+test("abandon avec confirmation puis résultats immédiats", async ({ page }) => {
   test.setTimeout(60000);
   await startShortRace(page);
   const abandon = page.getByRole("button", { name: "Abandonner", exact: true });
@@ -137,10 +184,11 @@ test("abandon avec confirmation puis résultats quand le bot Impossible finit", 
   await expect(page.getByLabel("Zone de frappe", { exact: true })).toBeEnabled();
   await abandon.click();
   await dialog.getByRole("button", { name: "Abandonner", exact: true }).click();
-  await expect(page.getByRole("region", { name: "Résultat provisoire" })).toContainText("Abandon");
+  await expect(page.getByRole("heading", { name: "Rapport d'enquête" })).toBeVisible({ timeout: 10000 });
+  await expect(page.getByRole("table", { name: "Classement complet" })).toContainText("Abandon");
   await expect(page.getByLabel("Zone de frappe", { exact: true })).toHaveCount(0);
   await page.reload();
-  await expect(page.getByRole("region", { name: "Résultat provisoire" })).toContainText("Abandon");
+  await expect(page.getByRole("table", { name: "Classement complet" })).toContainText("Abandon");
   await expect(page.getByLabel("Zone de frappe", { exact: true })).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Rapport d'enquête" })).toBeVisible({ timeout: 30000 });
 });
