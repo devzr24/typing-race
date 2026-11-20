@@ -22,13 +22,13 @@ export async function SiteHeader({ theme }: { theme: Theme | null }) {
         <Image src="/characters/kei-icone.webp" width={40} height={40} alt="" />
         <span>{m.app.name.slice(0, 3)}<span className="text-cyan">{m.app.name.slice(3)}</span></span>
       </Link>
-      {!user ? <Link href={loginPath()} className={`${buttonClass} order-1 ml-auto xl:hidden`}>
+      {!user ? <Link href={loginPath()} className={`${buttonClass} order-1 ml-auto md:hidden`}>
         {m.header.login}
       </Link> : null}
       <HeaderNavigation label={m.header.navigation} menuLabel={m.header.menu}>
         <NavigationLink href={roomsPath()} matchChildren>{m.header.play}</NavigationLink>
         {user && !user.isGuest ? <NavigationLink href={profilePath()} matchChildren>{m.header.file}</NavigationLink> : null}
-        <div className="flex w-full min-w-0 flex-wrap items-center gap-2 xl:ml-auto xl:w-auto">
+        <div className="flex w-full min-w-0 flex-wrap items-center gap-2 md:ml-auto md:w-auto">
           <LanguageSelect />
           <Gadgets theme={theme} />
           {user ? (
@@ -42,7 +42,7 @@ export async function SiteHeader({ theme }: { theme: Theme | null }) {
                 </button>
               </form>
             </div>
-          ) : <Link href={loginPath()} className={`${buttonClass} max-xl:hidden`}>{m.header.login}</Link>}
+          ) : <Link href={loginPath()} className={`${buttonClass} max-md:hidden`}>{m.header.login}</Link>}
         </div>
       </HeaderNavigation>
     </header>

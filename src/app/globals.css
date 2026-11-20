@@ -37,6 +37,9 @@
 :root.dark { color-scheme: dark; }
 
 @layer base {
+a, button, input, select, textarea, label, [role="button"] {
+  touch-action: manipulation;
+}
 body {
   background: var(--color-night);
   color: var(--color-ink);
@@ -293,6 +296,22 @@ html.fx-off .race-fog {
 }
 .icon-frame:disabled {
   opacity: 0.5;
+}
+.filter-chip {
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-mist);
+  border-radius: 9999px;
+  color: var(--color-ink);
+  background: transparent;
+  font-size: 0.875rem;
+}
+.filter-chip:hover { border-color: var(--color-cyan); }
+.filter-chip[aria-pressed="true"] {
+  border-color: var(--color-cyan);
+  color: var(--color-night);
+  background: var(--color-cyan);
+  font-weight: 600;
 }
 .icon-frame select {
   background: transparent;

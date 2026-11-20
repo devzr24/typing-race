@@ -1,4 +1,6 @@
-import type { Metadata } from "next";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import type { Metadata, Viewport } from "next";
 import { Barlow, Barlow_Condensed, JetBrains_Mono } from "next/font/google";
 import { FeedbackProvider } from "@/components/gadgets";
 import { SiteHeader } from "@/components/site-header";
@@ -12,6 +14,24 @@ const logo = Barlow_Condensed({ weight: "800", style: "italic", subsets: ["latin
 const barlow = Barlow({ weight: ["400", "500", "600"], subsets: ["latin", "latin-ext"], variable: "--font-barlow" });
 const jetbrainsMono = JetBrains_Mono({ subsets: ["latin", "latin-ext"], variable: "--font-jetbrains-mono", preload: false });
 const fontVariables = [display, logo, barlow, jetbrainsMono].map((f) => f.variable).join(" ");
+
+// Même source que le CSS : aucune couleur dupliquée pour les métadonnées.
+const night = readFileSync(join(process.cwd(), "src/app/globals.css"), "utf8")
+  .match(/--color-night:\s*light-dark\(\s*([^,]+),\s*([^)]+)\)/);
+if (!night) throw new Error("Jeton night introuvable dans globals.css.");
+
+const nightColor = { light: night[1].trim(), dark: night[2].trim() };
+
+// Thème choisi dans les Gadgets (cookie) en priorité, sinon celui du système.
+export async function generateViewport(): Promise<Viewport> {
+  const theme = await getTheme();
+  return {
+    themeColor: theme ? nightColor[theme] : [
+      { media: "(prefers-color-scheme: light)", color: nightColor.light },
+      { media: "(prefers-color-scheme: dark)", color: nightColor.dark },
+    ],
+  };
+}
 
 export async function generateMetadata(): Promise<Metadata> {
   const m = await getMessages();

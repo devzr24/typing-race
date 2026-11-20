@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { auth } from "@/auth";
 import { Panel } from "@/components/ui/panel";
 import { Banner } from "@/components/ui/banner";
@@ -29,7 +30,7 @@ export default async function RoomsPage({ searchParams }: PageProps<"/rooms">) {
       </Panel>
       <section className="flex min-w-0 flex-col gap-5">
         <h2 className="text-2xl font-semibold">{m.lobby.title}</h2>
-        <LobbyView initialRooms={rooms} />
+        <Suspense><LobbyView initialRooms={rooms} /></Suspense>
       </section>
     </div>
   </main>;

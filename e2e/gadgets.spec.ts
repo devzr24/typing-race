@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-for (const width of [360, 1280]) {
+for (const width of [360, 768, 1280]) {
   test(`panneau Gadgets au clavier et effets persistants à ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 740 });
     await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -16,7 +16,12 @@ for (const width of [360, 1280]) {
     await expect(panel).toBeVisible();
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await expect(panel.getByLabel("Thème")).toBeVisible();
-    await expect(panel.getByRole("button", { name: /^Son/ })).toBeVisible();
+    const sound = panel.getByRole("button", { name: /^Son/ });
+    await expect(sound).toHaveText("Son : coupé");
+    await expect(sound).toHaveAttribute("aria-pressed", "false");
+    await sound.click();
+    await expect(sound).toHaveText("Son : activé");
+    await expect(sound).toHaveAttribute("aria-pressed", "true");
     await page.keyboard.press("Tab");
     await page.keyboard.press("Escape");
     await expect(panel).toBeHidden();
@@ -26,8 +31,10 @@ for (const width of [360, 1280]) {
     await gadgets.click();
     const effects = panel.getByRole("button", { name: /^Effets/ });
     await expect(effects).toHaveAttribute("aria-pressed", "true");
+    await expect(effects).toHaveText("Effets : activés");
     await effects.click();
     await expect(effects).toHaveAttribute("aria-pressed", "false");
+    await expect(effects).toHaveText("Effets : désactivés");
     await expect(page.locator("html")).toHaveClass(/\bfx-off\b/);
     await page.getByRole("heading", { level: 1 }).click();
     await expect(panel).toBeHidden();
@@ -52,4 +59,5 @@ test("les mouvements réduits désactivent les effets", async ({ page }) => {
   const effects = page.getByRole("button", { name: /^Effets/ });
   await expect(effects).toBeDisabled();
   await expect(effects).toHaveAttribute("aria-pressed", "false");
+  await expect(effects).toHaveText("Effets : désactivés");
 });

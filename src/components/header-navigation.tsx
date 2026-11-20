@@ -35,10 +35,10 @@ export function HeaderNavigation({ label, menuLabel, children }: {
       aria-controls="site-navigation"
       aria-expanded={expanded}
       onClick={() => setExpanded(!expanded)}
-      className="icon-frame order-2 xl:hidden"
+      className="icon-frame order-2 md:hidden"
     >
       <Icon size={18} aria-hidden="true" />
-      {menuLabel}
+      <span className="sr-only sm:not-sr-only">{menuLabel}</span>
     </button>
     <nav
       id="site-navigation"
@@ -52,7 +52,7 @@ export function HeaderNavigation({ label, menuLabel, children }: {
         setExpanded(false);
         toggle.current.focus();
       }}
-      className={`${expanded ? "flex" : "hidden"} order-3 w-full flex-wrap items-center gap-2 border-t border-line pt-3 xl:order-2 xl:ml-4 xl:flex xl:w-auto xl:flex-1 xl:border-0 xl:pt-0`}
+      className={`${expanded ? "flex" : "hidden"} order-3 w-full flex-wrap items-center gap-2 border-t border-line pt-3 md:order-2 md:ml-4 md:flex md:w-auto md:flex-1 md:border-0 md:pt-0`}
     >
       {children}
     </nav>

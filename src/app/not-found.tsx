@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { primaryButtonClass } from "@/components/form-field";
 import { KeiBubble } from "@/components/ui/kei-bubble";
@@ -15,7 +14,6 @@ export default async function NotFound() {
       <h1 className="text-4xl font-semibold">{m.fallback.notFoundTitle}</h1>
       <p>{m.fallback.notFoundDescription}</p>
     </PaperCard>
-    <Image src="/characters/kei-reflexion.webp" alt="" width={256} height={256} className="mx-auto h-auto w-48 max-w-full" />
     <KeiBubble label={m.home.kei}>{m.fallback.notFoundHint}</KeiBubble>
     <Link href={homePath()} className={primaryButtonClass}>{m.room.backHome}</Link>
   </main>;

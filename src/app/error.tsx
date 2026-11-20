@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { KeiBubble } from "@/components/ui/kei-bubble";
@@ -18,7 +17,6 @@ export default function ErrorPage({ retry }: { error: unknown; retry: () => void
       <h1 className="text-4xl font-semibold">{m.fallback.errorTitle}</h1>
       <p role="alert">{m.fallback.errorDescription}</p>
     </PaperCard>
-    <Image src="/characters/kei-surpris.webp" alt="" width={256} height={256} className="mx-auto h-auto w-48 max-w-full" />
     <KeiBubble label={m.home.kei}>{m.fallback.errorHint}</KeiBubble>
     <Button variant="primary" onClick={() => retry()}>{m.fallback.retry}</Button>
     <Link href={homePath()} className="min-h-11 py-2 text-center underline">{m.room.backHome}</Link>

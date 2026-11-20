@@ -68,7 +68,9 @@ for (const locale of ["fr-FR", "en-US"]) {
       const french = locale === "fr-FR";
       await page.goto("/page-inconnue-e2e");
       await expect(page.getByRole("heading", { level: 1, name: french ? "Cette page a disparu" : "This page has disappeared" })).toBeVisible();
-      await expect(page.getByRole("main").locator('img[src*="kei-reflexion"]')).toBeVisible();
+      // Kei une seule fois : l'icône de sa bulle, plus de buste en doublon.
+      await expect(page.getByRole("main").locator('img[src*="kei-icone"]')).toHaveCount(1);
+      await expect(page.getByRole("main").locator('img[src*="kei-reflexion"]')).toHaveCount(0);
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       await page.getByRole("link", { name: french ? "Retour à l'accueil" : "Back to home", exact: true }).click();
       await expect(page).toHaveURL("/");
