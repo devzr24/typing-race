@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { launchRace, prepareRace, startShortRace } from "./helpers/race";
 
 // Chaque test simule un client distinct : la limite de 5 inscriptions par IP et par heure (SEC-03)
@@ -8,6 +8,12 @@ test.beforeEach(async ({ page }) => {
   await page.setExtraHTTPHeaders({ "x-forwarded-for": `10.${octet()}.${octet()}.${octet()}` });
 });
 
+
+// Les résultats s'ouvrent sur la Révélation (ADR 0025) : le rapport est à l'étape 2.
+async function openReport(page: Page) {
+  await page.getByRole("navigation", { name: "Étapes des résultats" }).getByRole("link", { name: "2 Rapport", exact: true }).click({ timeout: 10000 });
+  await expect(page.getByRole("heading", { name: "Rapport d'enquête" })).toBeVisible();
+}
 
 test("course complète avec un bot et arrivée du joueur", async ({ page }) => {
   test.setTimeout(60000);
@@ -135,7 +141,7 @@ test("COURSE-08 — reprendre après rechargement conserve la progression et per
   expect(Date.now() - disconnectedAt).toBeLessThan(30000);
   await input.focus();
   await page.keyboard.type(text.slice(position), { delay: 50 });
-  await expect(page.getByRole("heading", { name: "Rapport d'enquête" })).toBeVisible({ timeout: 10000 });
+  await openReport(page);
 });
 
 test("le joueur arrivé voit les résultats sans attendre le bot Novice", async ({ page }) => {
@@ -145,7 +151,7 @@ test("le joueur arrivé voit les résultats sans attendre le bot Novice", async 
   const text = await page.getByRole("region", { name: "Texte de la course" }).innerText();
   await page.getByLabel("Zone de frappe", { exact: true }).focus();
   await page.keyboard.type(text, { delay: 40 });
-  await expect(page.getByRole("heading", { name: "Rapport d'enquête" })).toBeVisible({ timeout: 10000 });
+  await openReport(page);
   await expect(page.getByRole("table", { name: "Classement complet" }).getByRole("row")).toHaveCount(3);
 });
 
@@ -181,7 +187,7 @@ test("le premier arrivé attend le second humain avant le rapport d'enquête", a
     await player.getByRole("button", { name: "Abandonner", exact: true }).click();
     await player.getByRole("dialog").getByRole("button", { name: "Abandonner", exact: true }).click();
     for (const page of [host, player]) {
-      await expect(page.getByRole("heading", { name: "Rapport d'enquête" })).toBeVisible({ timeout: 10000 });
+      await openReport(page);
     }
   } finally {
     await context.close();
@@ -245,12 +251,10 @@ test("abandon avec confirmation puis résultats immédiats", async ({ page }) =>
   await expect(page.getByLabel("Zone de frappe", { exact: true })).toBeEnabled();
   await abandon.click();
   await dialog.getByRole("button", { name: "Abandonner", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Rapport d'enquête" })).toBeVisible({ timeout: 10000 });
+  await openReport(page);
   await expect(page.getByRole("table", { name: "Classement complet" })).toContainText("Abandon");
   await expect(page.getByLabel("Zone de frappe", { exact: true })).toHaveCount(0);
   await page.reload();
   await expect(page.getByRole("table", { name: "Classement complet" })).toContainText("Abandon");
   await expect(page.getByLabel("Zone de frappe", { exact: true })).toHaveCount(0);
-  await page.getByRole("navigation", { name: "Étapes des résultats" }).getByRole("link", { name: "2 Rapport", exact: true }).click({ timeout: 30000 });
-  await expect(page.getByRole("heading", { name: "Rapport d'enquête" })).toBeVisible({ timeout: 30000 });
 });
