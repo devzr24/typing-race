@@ -126,7 +126,6 @@ export function SoundToggle() {
     <button
       type="button"
       className="icon-frame"
-      aria-label={m.header.soundLabel}
       title={label}
       aria-pressed={sound}
       onClick={() => setSound(!sound)}
@@ -150,8 +149,7 @@ export function EffectsToggle() {
     <button
       type="button"
       className="icon-frame"
-      // Nom = début du texte visible (WCAG 2.5.3) ; l'état passe par aria-pressed, la raison par title.
-      aria-label={m.header.effectsLabel}
+      // Nom = texte visible (WCAG 2.5.3) ; raison des mouvements réduits dans title.
       title={label}
       aria-pressed={active}
       disabled={reducedMotion}
