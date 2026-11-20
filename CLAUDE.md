@@ -41,7 +41,7 @@ explicitement demandée par le checkpoint, on ne la code pas, même partiellemen
   `errorText()`, lecture des cookies `lang`/`theme`.
 - `src/app/globals.css` — SEUL endroit des couleurs, polices, durées et effets visuels (ADR 0021 et 0022).
 - `src/components/ui/` — composants de base : bouton (principal, secondaire, discret, danger), fiche,
-  tampon, onglets, carte de joueur, champ, champ de code, bulle de Kei, bandeau.
+  tampon, onglets, barre d'étapes en liens, carte de joueur, champ, champ de code, bulle de Kei, bandeau.
 - `src/components/gadgets.tsx` — panneau Gadgets (thème, Son, Effets) et contexte des sons et effets.
 - `public/characters/`, `public/decors/` — images WebP des personnages (icônes 128 px, bustes 512 px) et décors.
 - `.claude/` — travail multi-agents : règles d'orchestration (`workflow/`), pont vers Codex

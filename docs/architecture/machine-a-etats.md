@@ -75,7 +75,7 @@ stateDiagram-v2
 | `EN_ATTENTE` | Briefing : dossier de l'affaire, équipe, sélecteur d'adversaire | Hôte : « Lancer l'affaire » ; autres : « En attente du chef d'enquête » |
 | `DECOMPTE` | Face-à-face : Agence contre Cercle, « VS », 3, 2, 1 | Sans bot du Cercle : Monsieur Corbeau seul ; effets coupés : décompte simple |
 | `EN_COURSE` | Poursuite : piste, zone de frappe, trois chiffres | Observateur : piste en grand, sans zone de frappe ; coureur arrivé : résultat provisoire |
-| `RESULTATS` | Révélation : planche manga puis rapport d'enquête | Arrivée pendant les résultats : « Vous arrivez après l'affaire » ; non-hôte : « En attente du chef d'enquête » |
+| `RESULTATS` | Révélation en quatre pages (`?etape=`) : planche manga, rapport, analyse, prochaine course ; barre d'actions collée en bas (ADR 0025) | Arrivée pendant les résultats : « Vous arrivez après l'affaire » (page Rapport) ; hôte : « Nouvelle course » ; non-hôte : « Tu restes dans la salle ; l'hôte lancera la prochaine course » ; tous : « Quitter la salle » |
 | `FERMEE` | Aucune : retour sur Jouer | Message en bandeau (expulsion, départ, fermeture) |
 
 - Pendant les 30 s de grâce après une déconnexion, toute scène affiche « Reconnexion… ».
