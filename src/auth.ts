@@ -115,6 +115,9 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
       },
     }),
     Discord({
+      // Discord renvoie `iss=https://discord.com` au retour (RFC 9207) : sans émetteur déclaré,
+      // Auth.js le compare à « https://authjs.dev » et refuse la connexion (OAUTH_INVALID_RESPONSE).
+      issuer: "https://discord.com",
       authorization: { params: { scope: "identify" } },
       profile(profile) {
         const image = profile.avatar
