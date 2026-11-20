@@ -4,11 +4,28 @@ import type { RaceInputResponse } from "@/lib/rooms/events";
 
 type ErrorMode = RaceConfig["errorMode"];
 
-export function committedInput(value: string, composing: boolean, inputType: string): string | null {
+export function committedInput(value: string, composing: boolean, inputType: string, word = ""): string | null {
   if (composing) return null;
-  return inputType === "insertFromPaste" || inputType === "insertFromDrop" ? "" : value;
+  return inputType === "insertFromPaste" || inputType === "insertFromDrop" || !value.startsWith(word) ? "" : value.slice(word.length);
 }
 export type Prediction = RaceSelf;
+
+export function initialWord({ text, position }: Prediction): string {
+  return position === 0 ? "" : text.slice(text.lastIndexOf(" ", position - 1) + 1, position);
+}
+
+export function predictWord(word: string, keys: string, prediction: Prediction, mode: ErrorMode): string {
+  let position = prediction.position;
+  for (let i = 0; i < keys.length && position < prediction.text.length; i++) {
+    const correct = keys[i] === prediction.text[position];
+    if (correct || mode === "LIBRE") {
+      word = correct && keys[i] === " " ? "" : word + keys[i];
+      position++;
+    }
+  }
+  return word;
+}
+
 export type TypingState = { base: Prediction; pending: string; acknowledged: number };
 export type TypingAction =
   | { type: "keys"; keys: string }
