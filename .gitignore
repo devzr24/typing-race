@@ -29,6 +29,7 @@ pnpm-debug.log*
 # Environment files
 .env*
 !.env.example
+.deploy-env
 
 # Vercel
 .vercel

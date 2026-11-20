@@ -98,7 +98,7 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
   },
   // Les connexions par mot de passe imposent des sessions JWT (cookie chiffré).
   session: { strategy: "jwt" },
-  // Railway place l'application derrière un proxy : on fait confiance à l'en-tête Host transmis.
+  // L'application tourne derrière un proxy (Caddy) : on fait confiance à l'en-tête Host transmis.
   trustHost: true,
   pages: { signIn: loginPath(), error: loginPath() },
   providers: [
@@ -115,6 +115,9 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
       },
     }),
     Discord({
+      // Discord renvoie `iss=https://discord.com` au retour (RFC 9207) : sans émetteur déclaré,
+      // Auth.js le compare à « https://authjs.dev » et refuse la connexion (OAUTH_INVALID_RESPONSE).
+      issuer: "https://discord.com",
       authorization: { params: { scope: "identify" } },
       profile(profile) {
         const image = profile.avatar

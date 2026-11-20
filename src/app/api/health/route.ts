@@ -9,7 +9,7 @@ type MigrationRow = { migration_name: string; finished_at: Date | null; rolled_b
  */
 export async function GET() {
   await connection();
-  const commit = process.env.RAILWAY_GIT_COMMIT_SHA?.slice(0, 7) ?? "local";
+  const commit = process.env.GIT_COMMIT?.slice(0, 7) || "local";
   try {
     const migrations = await prisma.$queryRaw<MigrationRow[]>`
       SELECT migration_name, finished_at, rolled_back_at

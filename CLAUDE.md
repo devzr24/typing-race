@@ -17,7 +17,8 @@ explicitement demandée par le checkpoint, on ne la code pas, même partiellemen
   quand une version `.ts` est possible (`next.config.ts`, `eslint.config.ts`, `prisma.config.ts`…).
 - **Tailwind CSS** pour le style.
 - **PostgreSQL + Prisma** (Prisma 7, adaptateur `@prisma/adapter-pg`).
-- **Hébergement Railway** (HTTPS automatique, déploiement à chaque push).
+- **Hébergement sur VPS** (ADR 0026, remplace Railway) : Caddy pour HTTPS, service systemd,
+  déploiement à chaque push sur `master` par une action GitHub.
 - **Temps réel fait maison** : Socket.IO sur le serveur Node personnalisé `server.ts`,
   qui sert aussi Next.js sur le même port. **Aucun service temps réel externe**
   (pas de Pusher, Ably, Supabase Realtime, etc.).
@@ -90,7 +91,7 @@ explicitement demandée par le checkpoint, on ne la code pas, même partiellemen
 
 - `npm run dev` — serveur de développement (`tsx server.ts`).
 - `npm run build` — `prisma generate` puis `next build`.
-- `npm start` — production (`NODE_ENV=production tsx server.ts`), utilisé par Railway.
+- `npm start` — production (`NODE_ENV=production tsx server.ts`), utilisé par le service systemd du VPS.
 - `npm run db:migrate:deploy` — applique les migrations (`prisma migrate deploy`).
 - `npm run lint` — ESLint.
 - `npm run typecheck` — types des routes Next puis `tsc --noEmit`.
@@ -100,21 +101,26 @@ explicitement demandée par le checkpoint, on ne la code pas, même partiellemen
   `… delegate.ts sol-review <brief.md> --diff <commit>` fait relire par Sol le code écrit par Sonnet ;
   `… delegate.ts quota` affiche le quota Codex restant.
 
-## Déploiement (Railway)
+## Déploiement (VPS, ADR 0026)
 
-Production : https://typing-race-production-4a76.up.railway.app (redéployé à chaque fusion dans `master`).
+Production : https://keyclue.duckdns.org (redéployé à chaque push sur `master`).
 
-Configuré dans `railway.json` : build `npm run build`, puis `npm start`. Au démarrage sur
-Railway, `server.ts` applique les migrations (`prisma migrate deploy`) avant d'écouter (ADR 0008).
-Healthcheck : `/api/health` (version, accès base, état des migrations).
-Node fixé par `engines` (24.x). Le serveur écoute sur `0.0.0.0` et le `PORT` fourni par Railway.
+- VPS Ubuntu 24.04 partagé avec un autre projet : **ne jamais toucher** à ses services
+  (`wsb-*`, conteneur `wsb-db-1`, bloc `169-58-142-183.sslip.io` du Caddyfile).
+- Caddy (`/etc/caddy/Caddyfile`, bloc `keyclue.duckdns.org`) : HTTPS automatique, relais vers `127.0.0.1:3000`.
+  Modification par ajout seulement, après sauvegarde et `caddy validate`.
+- Base : conteneur Docker `keyclue-db` (PostgreSQL 16) sur `127.0.0.1:5433`.
+- Application : utilisateur `keyclue`, dépôt `/home/keyclue/app`, service systemd `keyclue`,
+  secrets dans `/home/keyclue/app/.env` (droits 600), lecture du dépôt par clé de déploiement en lecture seule.
+- Mise à jour : `.github/workflows/deploy.yml` lance `deploy/deploy.sh` par SSH ; procédure complète dans `deploy/README.md`.
+- `DEPLOYED=1` : migrations et seed au démarrage (ADR 0008, 0013) et `AUTH_URL` exigée.
+- Healthcheck : `/api/health` (version, accès base, état des migrations). Node fixé par `engines` (24.x).
 
 Au démarrage en production, `server.ts` s'arrête (code 1, message explicite) si `DATABASE_URL`
-ou `AUTH_SECRET` manque, ainsi que `AUTH_URL` sur Railway (`src/server/env.ts`).
+ou `AUTH_SECRET` manque, ainsi que `AUTH_URL` quand `DEPLOYED=1` (`src/server/env.ts`).
 
-`AUTH_URL` (production seulement) : définie dans Railway avec l'URL de production. Derrière le
-proxy Railway, l'application reçoit `localhost:8080` comme hôte ; sans `AUTH_URL`, Auth.js
-enverrait cette adresse comme retour OAuth. Ne pas la définir en local.
+`AUTH_URL` (production seulement) : `https://keyclue.duckdns.org`. Derrière Caddy, sans elle,
+Auth.js pourrait construire ses adresses de retour OAuth avec l'hôte interne. Ne pas la définir en local.
 
 ## Variables d'environnement
 
@@ -140,4 +146,4 @@ En local, le serveur doit tourner sur le port 3000 : c'est l'adresse de retour O
 - Sur demande : push de la branche, puis pull request vers `master` (la CI tourne sur la PR).
   Fusion seulement sur demande et CI verte, en **commit de fusion** (pas de squash : l'historique
   régulier est évalué), puis suppression de la branche.
-- La fusion dans `master` déclenche le déploiement Railway.
+- La fusion dans `master` déclenche le déploiement sur le VPS.
