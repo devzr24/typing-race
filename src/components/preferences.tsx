@@ -18,7 +18,7 @@ export function LanguageSelect() {
   const { locale, m } = useI18n();
   const [pending, startTransition] = useTransition();
   return (
-    <label className="icon-frame" title={m.header.language}>
+    <label className="icon-frame border-0" title={m.header.language}>
       <Languages size={ICON_SIZE} aria-hidden="true" />
       <span className="sr-only">{m.header.language}</span>
       <select
@@ -31,7 +31,7 @@ export function LanguageSelect() {
       >
         {LOCALES.map((l) => (
           <option key={l} value={l} lang={l} aria-label={m.header.languages[l]}>
-            {m.header.languageCodes[l]}
+            {m.header.languages[l]}
           </option>
         ))}
       </select>
@@ -47,10 +47,11 @@ export function ThemeSelect({ theme }: { theme: Theme | null }) {
   const [, startTransition] = useTransition();
   const Icon = THEME_ICONS[value];
   return (
-    <label className="icon-frame" title={m.header.theme}>
+    <label className="icon-frame justify-start gap-2 border-0" title={m.header.theme}>
       <Icon size={ICON_SIZE} aria-hidden="true" />
       <span>{m.header.theme}</span>
       <select
+        className="ml-auto min-h-11 px-1"
         value={value}
         onChange={(event) => {
           const next = event.target.value as keyof typeof THEME_ICONS;
