@@ -261,6 +261,8 @@ export const fr = {
     mpm: "MPM", netMpm: "MPM net", accuracy: "Précision",
     keyboardRecommended: "Clavier physique recommandé",
     provisional: "Résultat provisoire", abandon: "Abandonner", cancel: "Annuler",
+    finishedRank: "Tu as terminé {rank}", waitingFor: "En attente de : {racers}", waitingRacer: "{name} ({progress})",
+    ordinals: { zero: "{rank}e", one: "{rank}er", two: "{rank}e", few: "{rank}e", many: "{rank}e", other: "{rank}e" },
     confirmAbandon: "Abandonner cette course ? Ta progression sera figée.",
     statuses: { racing: "En course", finished: "Arrivé", abandoned: "Abandon", timeout: "Temps écoulé" },
     bonuses: { minus3: "−3 mots", plus3: "+3 mots pour le meneur", fog: "Brouillard" },

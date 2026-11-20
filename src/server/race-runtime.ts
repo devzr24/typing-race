@@ -1,8 +1,8 @@
 import { createBotRunner } from "@/lib/bots/engine";
 import type { BotLevel } from "@/lib/bots/levels";
 import {
-  abandon, applyKeys, createRaceState, isOver, raceSelf, raceSnapshot, sampleSeries, timeoutRemaining,
-  type KeysResult, type RaceSelf,
+  abandon, abandonInactive, advanceBot, applyKeys, createRaceState, isOver, raceSelf, raceSnapshot, replayBots, sampleSeries, timeoutRemaining,
+  type BotPlayback, type KeysResult, type RaceSelf,
 } from "@/lib/race/engine";
 import { activeRaces, type ActiveRace } from "@/lib/rooms/race-memory";
 import { finishRace } from "@/lib/rooms/service";
@@ -39,6 +39,7 @@ export function startRaceRuntime(store: RoomStore, room: Room, race: ActiveRace,
   let dirty = true;
   let lastSnapshot = "";
   const timers = new Set<ReturnType<typeof setTimeout>>();
+  const bots: BotPlayback[] = [];
   const limitAt = state.config.timeLimitSec === null ? Infinity : state.startsAt + state.config.timeLimitSec * 1000;
   const current = () => !stopped && activeRaces.get(room.code) === race;
 
@@ -69,7 +70,13 @@ export function startRaceRuntime(store: RoomStore, room: Room, race: ActiveRace,
     }
   }
   function finish() {
-    if (!current() || finishing || !isOver(state)) return;
+    if (!current() || finishing) return;
+    if (!state.racers.some((r) => !r.isBot && r.status === "racing")) {
+      for (const timer of timers) clearTimeout(timer);
+      timers.clear();
+      replayBots(state, bots);
+    }
+    if (!isOver(state)) return;
     finishing = true;
     void finishRace(store, room.code).then((result) => {
       if (!result.ok) finishing = false;
@@ -111,10 +118,11 @@ export function startRaceRuntime(store: RoomStore, room: Room, race: ActiveRace,
     dirty = false;
   }, 100);
   const sampling = setInterval(() => {
-    if (!current() || expire()) return;
-    if (isOver(state)) { finish(); return; }
+    if (!current() || finishing || expire()) return;
+    abandonInactive(state, Date.now());
     sampleSeries(state, Date.now());
     dirty = true;
+    finish();
   }, 1000);
   race.runtime = {
     input,
@@ -139,17 +147,25 @@ export function startRaceRuntime(store: RoomStore, room: Room, race: ActiveRace,
       seed: botSeed(state.seed, bot.id), errorMode: state.config.errorMode === "CORRECTION" ? "correction" : "libre",
     });
     const racer = state.racers.find((r) => r.id === bot.id)!;
+    const next = runner.next(racer.text, racer.position);
+    const playback: BotPlayback = { id: bot.id, runner, next, nextAt: state.startsAt + (next?.delayMs ?? 0) };
+    bots.push(playback);
     const schedule = () => {
-      if (!current() || finishing || racer.status !== "racing") return;
-      const stroke = runner.next(racer.text, racer.position);
-      if (!stroke) return;
+      if (!current() || finishing || racer.status !== "racing" || !playback.next) return;
       const timer = setTimeout(() => {
         timers.delete(timer);
-        if (!current()) return;
-        const expected = racer.text[racer.position];
-        input(bot.id, stroke.correct ? expected : expected === "x" ? "y" : "x");
+        if (!current() || finishing || expire()) return;
+        const result = advanceBot(state, playback);
+        if (result.ok) {
+          dirty = true;
+          for (const grant of result.bonuses) {
+            transport()?.room(room.code, "race:bonus", grant);
+            sendSelf(grant.targetId);
+          }
+          finish();
+        }
         schedule();
-      }, stroke.delayMs);
+      }, Math.max(0, Math.ceil(playback.nextAt - Date.now())));
       timers.add(timer);
     };
     schedule();
