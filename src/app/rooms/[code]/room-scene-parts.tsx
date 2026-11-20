@@ -32,7 +32,7 @@ export function RoomTeam({ room, selfId, isHost, commandsDisabled, command, bust
   const { locale, m } = useI18n();
   const characters = botCharacters(room.bots);
   return <section aria-labelledby="participants-title" className="flex min-w-0 flex-col gap-3">
-    <h2 id="participants-title" className="text-xl font-semibold">{format(m.room.participants, { count: new Intl.NumberFormat(locale).format(room.participants.length) })}</h2>
+    <h2 id="participants-title" className="text-xl font-semibold">{format(m.room.participants, { count: new Intl.NumberFormat(locale).format(room.participants.length + (room.status !== "EN_COURSE" ? room.bots.length : 0)) })}</h2>
     <ul className="grid gap-3 sm:grid-cols-2">
       {room.participants.map((p) => <li key={p.id} className="participant-card min-w-0">
         <PlayerCard camp="agence" campLabel={m.characters.camps.agence} name={p.displayName} icon={characterImage("recrue", "icone")}>

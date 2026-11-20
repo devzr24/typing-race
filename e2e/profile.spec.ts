@@ -68,6 +68,7 @@ test("profil modifié sans reconnexion puis historique d’une course", async ({
   const text = await page.getByRole("region", { name: "Texte de la course" }).innerText();
   await page.getByLabel("Zone de frappe", { exact: true }).focus();
   await page.keyboard.type(text, { delay: 40 });
+  await page.getByRole("navigation", { name: "Étapes des résultats" }).getByRole("link", { name: "2 Rapport", exact: true }).click({ timeout: 30000 });
   const persisted = page.getByRole("link", { name: "Ouvrir les résultats enregistrés" });
   await expect(persisted).toBeVisible({ timeout: 30000 });
   const resultUrl = await persisted.getAttribute("href");

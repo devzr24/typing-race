@@ -220,6 +220,11 @@ export const fr = {
     faceOff: "Face-à-face",
     versus: "VS",
     sidekickNumber: "{name} — n° {number}",
+    revealSteps: {
+      revelation: "Révélation", rapport: "Rapport", analyse: "Analyse", suite: "Prochaine course",
+      label: "Étapes des résultats", previous: "Précédent", next: "Suivant",
+      waitingForHost: "Tu restes dans la salle ; l'hôte lancera la prochaine course",
+    },
     reveal: {
       title: "Révélation", solved: "Affaire résolue !", escaped: "Le Cercle s'échappe !",
       unsolved: "Affaire classée sans suite", localWin: "Bien joué, détective",
