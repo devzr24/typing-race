@@ -40,6 +40,7 @@ test.describe("DES-06 — mobile tactile", () => {
     await expect(page.getByRole("heading", { name: "Salles publiques", exact: true })).toBeVisible();
     await expectNoHorizontalScroll(page);
     await prepareRace(page, { wordCount: 40, botLevels: ["NOOB"] });
+    await expect(page.getByRole("heading", { name: "Participants (2)", exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Lancer l'affaire", exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Quitter la salle", exact: true })).toBeVisible();
     await expectNoHorizontalScroll(page);

@@ -17,26 +17,26 @@ const strokes = ["", "8 4", "2 4", "12 4 2 4", "5 3 1 3", "14 5"];
 // Les tirets distincts (courbes et légende) identifient aussi chaque participant sans couleur.
 const colors = ["text-cyan", "text-cercle", "text-ink", "text-mist"];
 
-export function RaceResults({ results, selfId, selectable = false, canOpen = false, actions, caseNumber, botIcons }: {
+type ResultsProps = {
   results: ResultRow[]; selfId?: string; selectable?: boolean; canOpen?: boolean; actions?: ReactNode;
-  caseNumber?: string; botIcons?: Record<string, string>;
-}) {
+  caseNumber?: string; botIcons?: Record<string, string>; idPrefix?: string; headingLevel?: 2 | 3;
+};
+
+function useResultsData({ results, selfId, idPrefix }: ResultsProps) {
   const { locale, m } = useI18n();
-  const uid = useId();
-  const [selectedId, setSelectedId] = useState(selfId ?? results[0]?.id);
-  const selected = results.find((r) => r.id === (selectable ? selectedId : selfId));
+  const generatedId = useId();
+  const uid = idPrefix ?? generatedId;
   const local = results.find((r) => r.id === selfId);
   const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
   const integer = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
   const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1 });
   const seconds = new Intl.NumberFormat(locale, { style: "unit", unit: "second", maximumFractionDigits: 1 });
   const duration = (ms: number | undefined) => ms === undefined ? m.results.unavailable : seconds.format(ms / 1000);
-  const scales = chartScales(results);
-  const misses = keyboardMisses(selected?.missedKeys ?? {}, locale);
-  const maxMisses = Math.max(0, ...Object.values(misses));
-  const rows = keyboardRows(locale);
-  const knownKeys = new Set([...rows.flat(), " "]);
-  const extras = Object.keys(misses).filter((key) => !knownKeys.has(key));
+  return { locale, m, uid, local, number, integer, percent, duration };
+}
+
+export function RaceReport({ results, selfId, selectable = false, canOpen = false, caseNumber, botIcons, idPrefix }: ResultsProps) {
+  const { m, uid, local, number, integer, percent, duration } = useResultsData({ results, selfId, idPrefix });
   const caseId = caseNumber ?? local?.raceId ?? results[0]?.raceId;
 
   function portrait(racer: ResultRow) {
@@ -45,20 +45,9 @@ export function RaceResults({ results, selfId, selectable = false, canOpen = fal
     return icon ? <Image src={icon} alt="" width={32} height={32} className="size-8 shrink-0 rounded-full" /> : <Bot size={32} aria-hidden="true" className="shrink-0" />;
   }
 
-  function keycap(key: string) {
-    const label = key === " " ? m.results.space : key;
-    const count = misses[key] ?? 0;
-    const errors = format(m.results.keyErrors[count === 1 ? "one" : "other"], { count: integer.format(count) });
-    return <li key={key} title={`${label}${errors}`} className="relative min-w-7 overflow-hidden rounded border border-line px-1 py-2 text-center font-mono text-sm">
-      <span aria-hidden className="absolute inset-0 bg-alert" style={{ opacity: keyIntensity(count, maxMisses) * 0.65 }} />
-      <span className="relative">{label}<span className="sr-only">{errors}</span></span>
-    </li>;
-  }
-
   const Heading = selectable ? "h1" : "h2";
   const Subheading = selectable ? "h2" : "h3";
-  return <section className="flex min-w-0 flex-col gap-4" aria-labelledby={`${uid}-title`}>
-    <PaperCard tilt={0} className="investigation-report flex flex-col gap-6 sm:p-6">
+  return <>
     <header className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-paper-ink pb-5">
       <div className="min-w-0">
         <Heading id={`${uid}-title`} className="text-3xl font-semibold">{m.results.report}</Heading>
@@ -112,6 +101,32 @@ export function RaceResults({ results, selfId, selectable = false, canOpen = fal
       </table>
     </div>
 
+  </>;
+}
+
+export function RaceAnalysis({ results, selfId, selectable = false, idPrefix, headingLevel = 2 }: ResultsProps) {
+  const { locale, m, uid, number, integer, duration } = useResultsData({ results, selfId, idPrefix });
+  const [selectedId, setSelectedId] = useState(selfId ?? results[0]?.id);
+  const selected = results.find((r) => r.id === (selectable ? selectedId : selfId));
+  const scales = chartScales(results);
+  const misses = keyboardMisses(selected?.missedKeys ?? {}, locale);
+  const maxMisses = Math.max(0, ...Object.values(misses));
+  const rows = keyboardRows(locale);
+  const knownKeys = new Set([...rows.flat(), " "]);
+  const extras = Object.keys(misses).filter((key) => !knownKeys.has(key));
+
+  function keycap(key: string) {
+    const label = key === " " ? m.results.space : key;
+    const count = misses[key] ?? 0;
+    const errors = format(m.results.keyErrors[count === 1 ? "one" : "other"], { count: integer.format(count) });
+    return <li key={key} title={`${label}${errors}`} className="relative min-w-7 overflow-hidden rounded border border-line px-1 py-2 text-center font-mono text-sm">
+      <span aria-hidden className="absolute inset-0 bg-alert" style={{ opacity: keyIntensity(count, maxMisses) * 0.65 }} />
+      <span className="relative">{label}<span className="sr-only">{errors}</span></span>
+    </li>;
+  }
+
+  const Subheading = headingLevel === 2 ? "h2" : "h3";
+  return <>
     <figure className="report-panel min-w-0 rounded-xl border border-line bg-card p-3 text-ink sm:p-5" aria-labelledby={`${uid}-chart`}>
       <figcaption id={`${uid}-chart`} className="text-lg font-medium">{m.results.chart}</figcaption>
       <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={m.results.chart}>
@@ -152,6 +167,15 @@ export function RaceResults({ results, selfId, selectable = false, canOpen = fal
         <ul className="flex gap-1">{[" ", ...extras].map(keycap)}</ul>
       </div></div>
     </section> : null}
+  </>;
+}
+
+export function RaceResults({ actions, ...props }: ResultsProps) {
+  const uid = useId();
+  return <section className="flex min-w-0 flex-col gap-4" aria-labelledby={`${uid}-title`}>
+    <PaperCard tilt={0} className="investigation-report flex flex-col gap-6 sm:p-6">
+      <RaceReport {...props} idPrefix={uid} />
+      <RaceAnalysis {...props} idPrefix={uid} headingLevel={props.selectable ? 2 : 3} />
     </PaperCard>
     {actions ? <div className="flex flex-wrap gap-3">{actions}</div> : null}
   </section>;

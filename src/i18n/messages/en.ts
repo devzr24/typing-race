@@ -216,6 +216,11 @@ export const en: Messages = {
     faceOff: "Face-off",
     versus: "VS",
     sidekickNumber: "{name} — no. {number}",
+    revealSteps: {
+      revelation: "Reveal", rapport: "Report", analyse: "Analysis", suite: "Next race",
+      label: "Results steps", previous: "Previous", next: "Next",
+      waitingForHost: "You stay in the room; the host will start the next race",
+    },
     reveal: {
       title: "Reveal", solved: "Case solved!", escaped: "The Circle escapes!",
       unsolved: "Case closed without resolution", localWin: "Well done, detective",

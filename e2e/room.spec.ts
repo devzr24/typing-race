@@ -184,8 +184,11 @@ test("deux joueurs terminent la même course et l’hôte la retrouve dans son h
       const text = await page.getByRole("region", { name: "Texte de la course" }).innerText();
       await input.focus();
       await page.keyboard.type(text, { delay: 55 });
+      await page.getByRole("navigation", { name: "Étapes des résultats" }).getByRole("link", { name: "2 Rapport", exact: true }).click({ timeout: 30000 });
       await expect(page.getByRole("heading", { name: "Rapport d'enquête" })).toBeVisible();
     }));
+    await expect(player.getByText("Tu restes dans la salle ; l'hôte lancera la prochaine course", { exact: true })).toBeVisible();
+    await expect(player.getByRole("button", { name: "Nouvelle course", exact: true })).toHaveCount(0);
     const saved = host.getByRole("link", { name: "Ouvrir les résultats enregistrés" });
     await expect(saved).toBeVisible();
     const resultUrl = await saved.getAttribute("href");

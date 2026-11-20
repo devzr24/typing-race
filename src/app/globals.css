@@ -57,6 +57,14 @@ h3 {
 }
 
 @layer components {
+html:has(.reveal-scene) {
+  scroll-padding-bottom: calc(var(--reveal-actions-height, 8rem) + 1rem);
+}
+.reveal-page { animation: reveal-page-fade var(--duration-quick) var(--ease); }
+@keyframes reveal-page-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
 .briefing-desk {
   background: linear-gradient(var(--color-night), color-mix(in oklab, var(--color-card) 90%, transparent)), url("/decors/decor-bureau-nuit.webp") center / cover;
 }
