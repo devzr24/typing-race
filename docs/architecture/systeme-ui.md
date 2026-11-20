@@ -30,7 +30,7 @@ Règles communes :
 | 7 | A | idem | Pipeline UI dans l'orchestrateur, CLAUDE.md | 1, 4, 5 | Fusionné (PR #38) |
 | 2a | B | `test/ui-garde-fous` | Test Vitest : aucune couleur hors de `globals.css` | PR #37 | Fusionné (PR #39) |
 | 2b | B | `test/ui-garde-fous` | axe avec le tag `wcag22aa` | PR #37 | Fusionné (PR #39, 0 violation) |
-| 3 | B | `feat/ui-catalogue` | Page catalogue `/dev/ui` (développement seulement) | 2a, 2b, lots 7 et 8 fusionnés | À faire |
+| 3 | B | `feat/ui-catalogue` | Page catalogue `/dev/ui` (développement seulement) | 2a, 2b, lots 7 et 8 fusionnés | Fait, à fusionner |
 | 2c | B | `test/ui-captures-reference` | Captures de référence Playwright + ADR | 3 | À faire |
 
 Ordre du groupe B : 2a et 2b en parallèle, puis 3, puis 2c. Les lots 7 et 8 ayant démarré le

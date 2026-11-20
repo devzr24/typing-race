@@ -2,6 +2,25 @@
 // Les {variables} sont remplacées par format() ; elles doivent être les mêmes dans en.ts.
 
 export const fr = {
+  devUi: {
+    title: "Catalogue des composants UI",
+    description: "Planche de développement : les variantes principales sont répétées pour comparaison. Focus : aperçu de l’anneau, sans déplacer le focus clavier. Survol : utiliser la souris ; les onglets restent utilisables au clavier. Les composants statiques sont présentés au repos, les champs dans un panneau.",
+    themes: { light: "Thème clair", dark: "Thème sombre" },
+    surfaces: { night: "Fond nuit", card: "Fond panneau", paper: "Fond papier" },
+    rest: "Repos", focus: "Focus (aperçu)", disabled: "Désactivé", error: "Erreur",
+    buttons: { primary: "Bouton principal", hero: "Bouton héros", secondary: "Bouton secondaire", discreet: "Bouton discret", danger: "Bouton danger" },
+    action: "Action exemple", paperCard: "Fiche papier", panel: "Panneau", stamp: "Tampon",
+    tabs: "Onglets", playerCard: "Carte de joueur", field: "Champ", codeField: "Champ de code",
+    keiBubble: "Bulle de Kei", banner: "Bandeau",
+    paperText: "Dossier d’exemple : retrouver les indices de l’affaire.",
+    panelText: "Zone d’action de l’agence.", stampText: "Classé",
+    tabBrief: "Mission", tabReport: "Rapport", reportText: "Tous les indices sont réunis.",
+    agency: "Agence", circle: "Cercle", playerName: "Détective exemple", opponentName: "Monsieur Corbeau",
+    fieldLabel: "Nom de détective", codeLabel: "Code de salle", codeExample: "ABCDEF",
+    hint: "Saisis une valeur d’exemple.", errorText: "Cette valeur d’exemple est invalide.",
+    keiLabel: "Kei, le guide", keiText: "Observe les indices avant de commencer.",
+    infoText: "Le dossier d’exemple est prêt.",
+  },
   app: {
     // Nom du site (direction artistique).
     name: "Keyclue",

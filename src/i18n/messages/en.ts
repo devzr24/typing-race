@@ -3,6 +3,25 @@ import type { Messages } from "./fr";
 // Interface texts in English. Same keys and {variables} as fr.ts (checked by the type and a test).
 
 export const en: Messages = {
+  devUi: {
+    title: "UI component catalogue",
+    description: "Development sheet: primary variants are repeated for comparison. Focus: outline preview without moving keyboard focus. Hover: use the mouse; tabs remain keyboard accessible. Static components are shown at rest, fields inside a panel.",
+    themes: { light: "Light theme", dark: "Dark theme" },
+    surfaces: { night: "Night background", card: "Panel background", paper: "Paper background" },
+    rest: "Rest", focus: "Focus (preview)", disabled: "Disabled", error: "Error",
+    buttons: { primary: "Primary button", hero: "Hero button", secondary: "Secondary button", discreet: "Discreet button", danger: "Danger button" },
+    action: "Example action", paperCard: "Paper card", panel: "Panel", stamp: "Stamp",
+    tabs: "Tabs", playerCard: "Player card", field: "Field", codeField: "Code field",
+    keiBubble: "Kei bubble", banner: "Banner",
+    paperText: "Example file: find the clues to the case.",
+    panelText: "Agency action area.", stampText: "Filed",
+    tabBrief: "Mission", tabReport: "Report", reportText: "All clues have been collected.",
+    agency: "Agency", circle: "Circle", playerName: "Example detective", opponentName: "Mister Raven",
+    fieldLabel: "Detective name", codeLabel: "Room code", codeExample: "ABCDEF",
+    hint: "Enter an example value.", errorText: "This example value is invalid.",
+    keiLabel: "Kei, the guide", keiText: "Observe the clues before you begin.",
+    infoText: "The example file is ready.",
+  },
   app: {
     name: "Keyclue",
     tagline: "Real-time multiplayer typing races.",
