@@ -1,0 +1,17 @@
+[Unit]
+Description=Keyclue (typing-race)
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+User=keyclue
+Group=keyclue
+WorkingDirectory=/home/keyclue/app
+EnvironmentFile=/home/keyclue/app/.env
+EnvironmentFile=-/home/keyclue/app/.deploy-env
+ExecStart=/usr/bin/npm start
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
