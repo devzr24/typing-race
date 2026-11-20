@@ -11,6 +11,7 @@ import type { RealtimeServer } from "./realtime";
 import * as realtime from "./realtime";
 import { identityFromCookieHeader } from "./socket-identity";
 import { persistRace } from "@/lib/race/persist";
+import { simulateBot } from "@/lib/bots/engine";
 
 vi.mock("@/lib/race/persist", () => ({ persistRace: vi.fn() }));
 
@@ -94,6 +95,67 @@ function sockets() {
 }
 
 describe("minuteries de course", () => {
+  it.each(["arrivée", "abandon"])("publie les résultats dès l'%s du dernier humain, sans attendre le bot", async (ending) => {
+    const room = store.rooms.get(code)!;
+    room.participants[1].isSpectator = true;
+    room.bots = [{ id: "bot", name: "Bot", level: "NOOB" }];
+    const race = await start("a".repeat(200));
+    await vi.advanceTimersByTimeAsync(10_000);
+    const bot = race.state!.racers.find((r) => r.isBot)!;
+    expect(bot.status).toBe("racing");
+    const now = Date.now();
+    const human = race.state!.racers.find((r) => !r.isBot)!;
+    if (ending === "arrivée") {
+      while (human.status === "racing") expect(race.runtime!.input(human.id, "a".repeat(20)).ok).toBe(true);
+    } else expect(race.runtime!.abandon(human.id)).toBe(true);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(Date.now()).toBe(now);
+    expect(bot.status).toBe("finished");
+    expect(bot.finishMs).toBeGreaterThan(now - race.startsAt);
+    expect(send.mock.calls.filter(([, event]) => event === "race:results")).toHaveLength(1);
+    expect((await store.findRoom(code))!.status).toBe("RESULTATS");
+    expect(vi.getTimerCount()).toBe(0);
+  });
+  it("abandonne l'humain inactif à 60 s puis publie immédiatement les résultats du bot", async () => {
+    const room = store.rooms.get(code)!;
+    room.participants[1].isSpectator = true;
+    room.bots = [{ id: "bot", name: "Bot", level: "NOOB" }];
+    const race = await start("a".repeat(1000));
+    await vi.advanceTimersByTimeAsync(59_000);
+    expect(race.state!.racers.every((r) => r.status === "racing")).toBe(true);
+    expect(send.mock.calls.some(([, event]) => event === "race:results")).toBe(false);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(Date.now()).toBe(race.startsAt + 60_000);
+    expect(race.results!.find((r) => !r.isBot)).toMatchObject({ status: "abandoned", elapsedMs: 60_000 });
+    expect(race.results!.find((r) => r.isBot)).toMatchObject({ status: "finished" });
+    expect(send.mock.calls.filter(([, event]) => event === "race:results")).toHaveLength(1);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+  it("le Fantôme conserve les échéances de simulateBot malgré le retard de chaque timer", async () => {
+    const room = store.rooms.get(code)!;
+    room.bots = [{ id: "phantom", name: "Phantom", level: "IMPOSSIBLE" }];
+    const text = "the investigation follows a trail of clues ".repeat(30);
+    const race = await start(text);
+    let seed = race.state!.seed;
+    for (const character of "phantom") seed = Math.imul(seed ^ character.charCodeAt(0), 16777619);
+    const simulation = simulateBot({ text, level: "impossible", seed: seed >>> 0, errorMode: "correction" });
+    const schedule = globalThis.setTimeout;
+    vi.spyOn(globalThis, "setTimeout").mockImplementation((callback, delay, ...args) => schedule(callback, (delay ?? 0) + 7, ...args));
+    const bot = race.state!.racers.find((r) => r.isBot)!;
+    for (let elapsed = 0; elapsed < Math.ceil(simulation.totalMs) + 8;) {
+      const step = Math.min(20_000, Math.ceil(simulation.totalMs) + 8 - elapsed);
+      await vi.advanceTimersByTimeAsync(step);
+      elapsed += step;
+      for (const human of race.state!.racers.filter((r) => !r.isBot)) expect(race.runtime!.input(human.id, "x").ok).toBe(true);
+    }
+    expect(bot.status).toBe("finished");
+    expect(bot.finishMs).toBeCloseTo(simulation.totalMs, 8);
+    expect(bot.elapsedMs).toBe(Math.ceil(simulation.totalMs));
+    expect(bot.totalKeystrokes).toBe(simulation.typedChars);
+    expect(bot.correctKeystrokes).toBe(simulation.correctChars);
+    expect(bot.finishMs! / 1000).toBeGreaterThan(60);
+    expect(Date.now() - race.startsAt).toBeLessThanOrEqual(simulation.totalMs + 9);
+  });
   it("diffuse immédiatement puis enrichit les résultats après une seule persistance, sans clé de session", async () => {
     const race = await start("ab");
     let resolve!: (value: Awaited<ReturnType<typeof persistRace>>) => void;
@@ -230,7 +292,8 @@ describe("minuteries de course", () => {
     const race: ActiveRace = { text: "a short race", startsAt: Date.now(), seed: 42 };
     activeRaces.set(code, race);
     startRaceRuntime(store, structuredClone(room), race, publish);
-    await vi.advanceTimersByTimeAsync(20_000);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(Date.now()).toBe(race.startsAt);
     expect((await store.findRoom(code))!.status).toBe("RESULTATS");
     expect(race.results).toHaveLength(2);
     expect(race.results!.every((r) => r.status === "finished")).toBe(true);

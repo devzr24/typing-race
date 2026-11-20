@@ -145,7 +145,7 @@ describe("cycle de course et minuteries serveur", () => {
     await joinRoom(store, code, other);
     expect(await finishRace(store, code)).toEqual({ ok: false, error: "roomInvalidTransition" });
     await command({ type: "start" });
-    await vi.advanceTimersByTimeAsync(603000);
+    await vi.advanceTimersByTimeAsync(3000 + 59_000); // sous le seuil d'inactivité (ADR 0024)
     expect((await store.findRoom(code))!.status).toBe("EN_COURSE");
     expect(await finishRace(store, code, publish)).toEqual({ ok: true });
     expect((await store.findRoom(code))!.status).toBe("RESULTATS");
