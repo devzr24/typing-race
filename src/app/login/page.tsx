@@ -26,7 +26,8 @@ export default async function LoginPage({
 }) {
   const { error, next: rawNext } = await searchParams;
   const next = safeNextPath(rawNext);
-  if (error === undefined && await auth()) redirect(next);
+  const session = await auth();
+  if (error === undefined && session && !session.user.isGuest) redirect(next);
   const m = await getMessages();
   const providers = [
     { id: "github", label: m.login.github },

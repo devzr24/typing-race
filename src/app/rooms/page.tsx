@@ -17,7 +17,7 @@ export default async function RoomsPage({ searchParams }: PageProps<"/rooms">) {
       <Panel className="flex flex-col gap-6 self-start">
         <section className="flex flex-col gap-3">
           <h2 className="text-xl font-semibold">{m.lobby.quickTitle}</h2>
-          <QuickRaceForm canCreate={session?.user?.isGuest === false} />
+          <QuickRaceForm canCreate={session?.user?.isGuest === false} isGuest={session?.user?.isGuest === true} />
         </section>
         <section className="flex flex-col gap-3">
           <h2 className="text-xl font-semibold">{m.home.joinLabel}</h2>
@@ -25,7 +25,7 @@ export default async function RoomsPage({ searchParams }: PageProps<"/rooms">) {
         </section>
         <section className="flex flex-col gap-3">
           <h2 className="text-xl font-semibold">{m.home.createRoom}</h2>
-          <CreateRoomForm canCreate={session?.user?.isGuest === false} />
+          <CreateRoomForm canCreate={session?.user?.isGuest === false} isGuest={session?.user?.isGuest === true} />
         </section>
       </Panel>
       <section className="flex min-w-0 flex-col gap-5">
