@@ -66,6 +66,10 @@ export const fr = {
     desk: "Guichet de l’Agence", preview: "Aperçu de ta carte",
   },
   home: {
+    guestHint: "Tu joues en invité. Crée un compte pour ouvrir une salle.",
+    createAccount: "Créer un compte",
+    logIn: "Se connecter",
+    welcomeNew: "Bienvenue, {name}.",
     agency: "Le bureau de l’Agence",
     kei: "Kei, ton guide",
     headline: "Une affaire t’attend.",

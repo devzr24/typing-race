@@ -1,9 +1,9 @@
 "use client";
 
-import { invitePath, loginPath, roomPath, roomsPath } from "@/lib/routes";
+import { invitePath, loginPath, registerPath, roomPath, roomsPath } from "@/lib/routes";
 import Link from "next/link";
 import { useActionState } from "react";
-import { buttonClass } from "@/components/form-field";
+import { buttonClass, primaryButtonClass } from "@/components/form-field";
 import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
 import { CodeField } from "@/components/ui/code-field";
@@ -21,9 +21,19 @@ function LeaveAndJoin({ state, pending }: { state: RoomFormState; pending: boole
   </Button> : null;
 }
 
+function GuestAccountLinks() {
+  const { m } = useI18n();
+  return <div className="flex flex-col items-start gap-3">
+    <p className="text-sm text-mist">{m.home.guestHint}</p>
+    <Link href={registerPath(roomsPath())} className={primaryButtonClass}>{m.home.createAccount}</Link>
+    <Link href={loginPath(roomsPath())} className={buttonClass}>{m.home.logIn}</Link>
+  </div>;
+}
+
 function LoginHint({ state, next = roomsPath() }: { state: RoomFormState; next?: string }) {
   const { m } = useI18n();
-  if (state.error !== "loginRequired" && state.error !== "guestCannotCreateRoom") return null;
+  if (state.error === "guestCannotCreateRoom") return <GuestAccountLinks />;
+  if (state.error !== "loginRequired") return null;
   return (
     <Link href={loginPath(next)} className="text-sm underline">
       {m.home.goToLogin}
@@ -31,10 +41,11 @@ function LoginHint({ state, next = roomsPath() }: { state: RoomFormState; next?:
   );
 }
 
-export function CreateRoomForm({ canCreate }: { canCreate: boolean }) {
+export function CreateRoomForm({ canCreate, isGuest = false }: { canCreate: boolean; isGuest?: boolean }) {
   const { m } = useI18n();
   const [state, action, pending] = useActionState(createRoomAction, initialState);
   if (!canCreate) {
+    if (isGuest) return <GuestAccountLinks />;
     return (
       <div className="flex flex-col items-start gap-3">
         <p className="text-sm text-mist">{m.home.accountRequired}</p>
@@ -91,7 +102,7 @@ export function JoinRoomForm({ code, initialState: state = initialState }: { cod
   );
 }
 
-export function QuickRaceForm({ canCreate }: { canCreate: boolean }) {
+export function QuickRaceForm({ canCreate, isGuest = false }: { canCreate: boolean; isGuest?: boolean }) {
   const { m } = useI18n();
   const [state, action, pending] = useActionState(quickJoinAction, initialState);
   const [createState, createAction, creating] = useActionState(createRoomAction, initialState);
@@ -102,6 +113,7 @@ export function QuickRaceForm({ canCreate }: { canCreate: boolean }) {
       <LeaveAndJoin state={state} pending={pending} />
       <Button type="submit" variant="hero" disabled={pending}>{m.lobby.quickRace}</Button>
     </form>
+    {state.error === "noPublicRoom" && isGuest ? <GuestAccountLinks /> : null}
     {state.error === "noPublicRoom" && canCreate ? <form action={createAction} className="flex flex-col gap-3">
       <input type="hidden" name="role" value="participant" />
       {createState.error ? <Banner variant="error">{errorText(m, createState.error)}</Banner> : null}

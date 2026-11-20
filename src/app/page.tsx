@@ -25,13 +25,19 @@ export default async function Home() {
     console.error("Lecture du record de l'accueil impossible", error);
     return [];
   }) : [];
+  const hasRaced = canCreate && session.user.id ? await prisma.raceResult.findFirst({
+    where: { userId: session.user.id }, select: { id: true },
+  }).then((result) => result !== null).catch((error: unknown) => {
+    console.error("Lecture des courses de l'accueil impossible", error);
+    return true;
+  }) : false;
   return (
     <main id="contenu" tabIndex={-1} className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-4 sm:gap-6 sm:px-6 sm:py-8 lg:py-12">
       <div className="grid overflow-hidden rounded-xl border border-line bg-card md:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]">
         <div className="relative z-10 flex min-w-0 flex-col justify-center gap-3 p-4 sm:gap-4 sm:p-6 lg:p-10">
           <p className="text-sm font-semibold uppercase tracking-widest text-cyan">{m.home.agency}</p>
           <h1 className="break-words text-4xl leading-none tracking-tight sm:text-6xl">
-            <span className="block">{canCreate ? format(m.home.welcome, { name: session.user.name ?? m.home.detective }) : m.home.headline}</span>
+            <span className="block">{canCreate ? format(hasRaced ? m.home.welcome : m.home.welcomeNew, { name: session.user.name ?? m.home.detective }) : m.home.headline}</span>
             <span className="mt-1 block text-cyan">{m.home.headlineAccent}</span>
           </h1>
           <div className="text-sm sm:text-base">
@@ -39,7 +45,7 @@ export default async function Home() {
           </div>
           <div className="flex flex-wrap items-start gap-x-4 gap-y-1 sm:mt-2">
             <div className="min-w-0 grow sm:grow-0">
-              <QuickRaceForm canCreate={canCreate} />
+              <QuickRaceForm canCreate={canCreate} isGuest={session?.user?.isGuest === true} />
             </div>
           </div>
         </div>
@@ -65,7 +71,7 @@ export default async function Home() {
             <Plus aria-hidden="true" size={20} className="shrink-0" />
             {m.home.createTitle}
           </h2>
-          <CreateRoomForm canCreate={canCreate} />
+          <CreateRoomForm canCreate={canCreate} isGuest={session?.user?.isGuest === true} />
         </Panel>
       </div>
     </main>

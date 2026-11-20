@@ -1,7 +1,45 @@
 import { describe, expect, it } from "vitest";
-import { characterState, committedInput, initialTypingState, predictKeys, reduceTyping, textSegments } from "./typing-state";
+import { characterState, committedInput, initialTypingState, initialWord, predictKeys, predictWord, reduceTyping, textSegments } from "./typing-state";
 
 const self = { text: "abc def", position: 0, errors: 0, fogUntil: 0, wrongPositions: [], currentError: false };
+
+describe("mot affiché dans le champ", () => {
+  it.each(["CORRECTION", "LIBRE"] as const)("ajoute les frappes acceptées et efface à l'espace validé en %s", (mode) => {
+    const prediction = predictKeys(self, "a", mode);
+    expect(predictWord("a", "bc", prediction, mode)).toBe("abc");
+    expect(predictWord("a", "bc ", prediction, mode)).toBe("");
+    expect(predictWord("a", "bc de", prediction, mode)).toBe("de");
+  });
+
+  it("refuse la faute et l'espace prématuré en correction sans les retirer des touches envoyées", () => {
+    const prediction = predictKeys(self, "a", "CORRECTION");
+    const keys = committedInput("ax", false, "insertText", "a");
+    expect(keys).toBe("x");
+    expect(predictWord("a", keys!, prediction, "CORRECTION")).toBe("a");
+    expect(predictWord("a", " ", prediction, "CORRECTION")).toBe("a");
+    expect(predictWord("a", "xb", prediction, "CORRECTION")).toBe("ab");
+  });
+
+  it("conserve les caractères faux en libre et n'efface qu'à l'espace correct", () => {
+    expect(predictWord("", "axc", self, "LIBRE")).toBe("axc");
+    expect(predictWord("", "axc ", self, "LIBRE")).toBe("");
+    expect(predictWord("", "a cx", self, "LIBRE")).toBe("a cx");
+  });
+
+  it.each([[0, ""], [2, "ab"], [3, "abc"], [4, ""], [5, "d"], [7, "def"]] as const)("reprend le préfixe du mot à la position %i", (position, word) => {
+    expect(initialWord({ ...self, position })).toBe(word);
+  });
+
+  it("ignore les remplacements, les suppressions et le collage, et attend la composition", () => {
+    expect(committedInput("abc", false, "insertText", "ab")).toBe("c");
+    expect(committedInput("axb", false, "insertText", "ab")).toBe("");
+    expect(committedInput("a", false, "deleteContentBackward", "ab")).toBe("");
+    expect(committedInput("abc", false, "insertFromPaste", "ab")).toBe("");
+    expect(committedInput("abc", false, "insertFromDrop", "ab")).toBe("");
+    expect(committedInput("abé", true, "insertCompositionText", "ab")).toBeNull();
+    expect(committedInput("abé", false, "insertFromComposition", "ab")).toBe("é");
+  });
+});
 
 describe("découpage du texte en segments", () => {
   it("regroupe le préfixe validé et sépare le curseur du brouillard", () => {
