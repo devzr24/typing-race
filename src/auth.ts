@@ -98,7 +98,7 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
   },
   // Les connexions par mot de passe imposent des sessions JWT (cookie chiffré).
   session: { strategy: "jwt" },
-  // Railway place l'application derrière un proxy : on fait confiance à l'en-tête Host transmis.
+  // L'application tourne derrière un proxy (Caddy) : on fait confiance à l'en-tête Host transmis.
   trustHost: true,
   pages: { signIn: loginPath(), error: loginPath() },
   providers: [
