@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Generated Prisma client:
     "src/generated/**",
+    // Worktrees des sessions parallèles (copies du dépôt) :
+    ".claude/worktrees/**",
   ]),
 ]);
 

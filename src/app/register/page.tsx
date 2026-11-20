@@ -17,7 +17,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function RegisterPage({ searchParams }: PageProps<"/register">) {
   const next = safeNextPath((await searchParams).next);
-  if (await auth()) redirect(next);
+  const session = await auth();
+  if (session && !session.user.isGuest) redirect(next);
   const m = await getMessages();
   return (
     <main id="contenu" tabIndex={-1} className="mx-auto flex w-full max-w-lg flex-col gap-6 px-4 py-10">

@@ -66,6 +66,10 @@ export const en: Messages = {
     desk: "Agency service desk", preview: "Your card preview",
   },
   home: {
+    guestHint: "You're playing as a guest. Create an account to open a room.",
+    createAccount: "Create an account",
+    logIn: "Log in",
+    welcomeNew: "Welcome, {name}.",
     agency: "The Agency office",
     kei: "Kei, your guide",
     headline: "A case is waiting.",
