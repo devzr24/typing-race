@@ -6,7 +6,7 @@ import { useI18n } from "@/i18n/client";
 import { format } from "@/i18n/format";
 import { botCharacters, botImageId, characterImage } from "@/lib/bots/characters";
 import { RaceCountdown } from "./room-configuration";
-import { botDisplayName, RoomExit, type RoomSceneProps } from "./room-scene-parts";
+import { botDisplayName, type RoomSceneProps } from "./room-scene-parts";
 import { mangaFont } from "./manga-font";
 
 export function FaceOffScene(props: RoomSceneProps) {
@@ -52,6 +52,5 @@ export function FaceOffScene(props: RoomSceneProps) {
         {room.race ? <RaceCountdown key={room.race.startsAt} startsAt={room.race.startsAt} serverNow={room.serverNow} /> : null}
       </div>
     </div>
-    <RoomExit {...props} />
   </div>;
 }

@@ -81,6 +81,7 @@ test.describe("Jouer", () => {
       } finally {
         if (created) {
           await host.getByRole("button", { name: "Fermer la salle", exact: true }).click();
+          await host.getByRole("dialog", { name: "Fermer la salle ?", exact: true }).getByRole("button", { name: "Fermer la salle", exact: true }).click();
           await expect(host.getByRole("main").getByRole("alert")).toHaveText("Cette salle a été fermée.");
         }
         await playerContext.close();

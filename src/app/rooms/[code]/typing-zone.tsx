@@ -4,6 +4,7 @@ import { memo, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { CircleAlert } from "lucide-react";
 import type { Socket } from "socket.io-client";
 import { inputClass } from "@/components/form-field";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/client";
 import { errorText } from "@/i18n/format";
@@ -26,7 +27,7 @@ export const TypingZone = memo(function TypingZone({ self, selfId, code, startsA
   const [notice, setNotice] = useState<{ type: "minus3" | "plus3" | "fog"; id: number } | null>(null);
   const [abandoning, setAbandoning] = useState(false);
   const [abandoned, setAbandoned] = useState(false);
-  const dialog = useRef<HTMLDialogElement>(null);
+  const [confirmAbandon, setConfirmAbandon] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const composing = useRef(false);
   const batcher = useRef<ReturnType<typeof createInputBatcher> | null>(null);
@@ -151,15 +152,13 @@ export const TypingZone = memo(function TypingZone({ self, selfId, code, startsA
       <p aria-live="polite">{notice ? <span key={notice.id}>{m.race.bonuses[notice.type]}</span> : null}</p>
       {error ? <p role="alert" className="flex items-start gap-2 text-alert"><CircleAlert size={18} className="shrink-0" aria-hidden="true" />{errorText(m, error)}</p> : null}
     </div>
-    <Button variant="danger" className="self-start" disabled={frozen} onClick={() => dialog.current?.showModal()}>{m.race.abandon}</Button>
-    <dialog ref={dialog} aria-label={m.race.confirmAbandon} onClose={() => input.current?.focus()} className="m-auto max-w-md rounded border border-line bg-card p-4 text-ink">
-      <form method="dialog" className="flex flex-col gap-3" onSubmit={(event) => {
-        const submitter = (event.nativeEvent as SubmitEvent).submitter;
-        if (!(submitter instanceof HTMLButtonElement) || submitter.value !== "abandon") return;
-        if (!connected || !socket.connected) {
-          event.preventDefault();
-          return;
-        }
+    <Button variant="danger" className="self-start" disabled={frozen} onClick={() => setConfirmAbandon(true)}>{m.race.abandon}</Button>
+    <ConfirmDialog open={confirmAbandon} onCancel={() => setConfirmAbandon(false)} onClose={() => input.current?.focus()}
+      title={m.race.confirmAbandonTitle} description={m.race.abandonDescription}
+      confirmLabel={m.race.abandon} cancelLabel={m.race.cancel} confirmDisabled={frozen}
+      onConfirm={() => {
+        if (!connected || !socket.connected) return;
+        setConfirmAbandon(false);
         batcher.current?.dispose();
         setAbandoning(true);
         socket.timeout(10000).emit("race:abandon", { code }, (timeout, response) => {
@@ -172,14 +171,7 @@ export const TypingZone = memo(function TypingZone({ self, selfId, code, startsA
             socket.disconnect().connect();
           } else setAbandoned(true);
         });
-      }}>
-        <p>{m.race.confirmAbandon}</p>
-        <div className="flex flex-wrap gap-3">
-          <Button type="submit" value="cancel" autoFocus>{m.race.cancel}</Button>
-          <Button type="submit" variant="danger" value="abandon" disabled={frozen}>{m.race.abandon}</Button>
-        </div>
-      </form>
-    </dialog>
+      }} />
   </>;
 });
 
