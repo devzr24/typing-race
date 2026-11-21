@@ -17,5 +17,9 @@ Chacun a été constaté dans Keyclue. Ne jamais les reproduire ; les signaler e
 | **Couleur seule pour un état** | invisible aux daltoniens et lecteurs d'écran | icône + texte |
 | **Personnage affiché en double** (Kei dans l'en-tête et le contenu sur la 404) | répétition sans information | une seule apparition par écran |
 | **Effets coupés brutalement** (`animation: none` sur tout) | ADR 0022 prévoit des fondus de 120 ms | remplacer par un fondu court, garder l'information |
+| **Lien souligné isolé** (« Créer un compte » soulignés) | daté, se lit comme du texte | `TextLink` |
+| **Action destructrice sans confirmation** (« Fermer la salle » renvoie tout le monde) | clic accidentel irréversible | `ConfirmDialog` |
+| **Bouton `danger` qui ressemble à une erreur** (icône `CircleAlert`, pas de survol) | ne se lit pas comme un bouton | contour incliné, survol, appui, pas d'icône d'erreur |
+| **Double contour au focus d'un champ** (bordure `mist` + anneau décalé) | liseré clair autour de l'anneau | bordure `cyan`, `outline-offset: 0` |
 | **Couleur, durée ou police en dur** | contourne les thèmes et les ADR | jetons de `globals.css` uniquement |
 | **Texte en dur dans un composant** | casse l'anglais | `src/i18n/messages/` (FR et EN) |

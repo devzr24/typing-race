@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { TextLink } from "@/components/ui/text-link";
 import { useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 import { CircleAlert } from "lucide-react";
@@ -33,9 +33,9 @@ export function RoomView({ initialRoom, selfId }: { initialRoom: PublicRoom; sel
       <>
         <h1 className="text-2xl font-semibold">{format(m.room.title, { code })}</h1>
         <p role="alert" className="flex items-start gap-2 text-alert"><CircleAlert size={18} className="shrink-0" aria-hidden="true" />{errorText(m, error ?? "roomClosed")}</p>
-        <Link href={roomsPath()} className="underline">
+        <TextLink href={roomsPath()}>
           {m.room.backHome}
-        </Link>
+        </TextLink>
       </>
     );
   }

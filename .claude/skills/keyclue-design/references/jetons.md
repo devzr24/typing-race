@@ -15,7 +15,7 @@ thèmes, la classe `light`/`dark` sur `<html>` (cookie `theme`, ADR 0009) force 
 | `mist` | #9BA4C0 | #555D78 | texte secondaire, bordures de champs, placeholders |
 | `cyan` | #2DD4E6 | #00788C | l'Agence, bouton principal, focus, progression |
 | `cercle` | #F0418F | #B0154F | bots du Cercle, Monsieur Corbeau |
-| `alert` | #FF8A3D | #B83A07 | erreurs seulement, toujours icône + texte |
+| `alert` | #FF8A3D | #B83A07 | erreurs (toujours icône + texte) et actions destructrices (`danger`, `ConfirmDialog`) |
 | `paper` | #F1EADB | #FFFCF5 | fiches, rapports, archives (lecture) |
 | `paper-ink` | #1C2030 | #1C2030 | texte et focus sur papier, ombre nette du papier |
 | `stamp` | #B3123F | #B3123F | tampons |

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { TextLink } from "@/components/ui/text-link";
 import { Button } from "@/components/ui/button";
 import { KeiBubble } from "@/components/ui/kei-bubble";
 import { PaperCard } from "@/components/ui/paper-card";
@@ -19,6 +19,6 @@ export default function ErrorPage({ retry }: { error: unknown; retry: () => void
     </PaperCard>
     <KeiBubble label={m.home.kei}>{m.fallback.errorHint}</KeiBubble>
     <Button variant="primary" onClick={() => retry()}>{m.fallback.retry}</Button>
-    <Link href={homePath()} className="min-h-11 py-2 text-center underline">{m.room.backHome}</Link>
+    <TextLink href={homePath()}>{m.room.backHome}</TextLink>
   </main>;
 }

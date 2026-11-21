@@ -43,7 +43,15 @@ for (const theme of ["light", "dark"]) {
 
     test("salle, frappe, dialogue, résultats, profil et historique", async ({ page }) => {
       test.setTimeout(120000);
-      await startShortRace(page, () => audit(page));
+      await startShortRace(page, async () => {
+        await audit(page);
+        await page.getByRole("button", { name: "Fermer la salle", exact: true }).click();
+        const dialog = page.getByRole("dialog", { name: "Fermer la salle ?", exact: true });
+        await expect(dialog.getByRole("button", { name: "Annuler", exact: true })).toBeFocused();
+        expect((await axe(page).analyze()).violations).toEqual([]);
+        await page.keyboard.press("Escape");
+        await expect(dialog).not.toBeVisible();
+      });
       const input = page.getByLabel("Zone de frappe", { exact: true });
       await expect(input).toBeFocused();
       await audit(page);
@@ -52,7 +60,7 @@ for (const theme of ["light", "dark"]) {
       await page.keyboard.press("Tab");
       await expect(page.getByRole("button", { name: "Abandonner", exact: true })).toBeFocused();
       await page.keyboard.press("Enter");
-      const dialog = page.getByRole("dialog");
+      const dialog = page.getByRole("dialog", { name: "Abandonner la course ?", exact: true });
       const cancel = dialog.getByRole("button", { name: "Annuler", exact: true });
       await expect(cancel).toBeFocused();
       await page.keyboard.press("Tab");

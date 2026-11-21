@@ -185,7 +185,7 @@ test("le premier arrivé attend le second humain avant le rapport d'enquête", a
     await expect(player.getByRole("heading", { name: "Rapport d'enquête" })).toHaveCount(0);
     await expect(playerInput).toBeEnabled();
     await player.getByRole("button", { name: "Abandonner", exact: true }).click();
-    await player.getByRole("dialog").getByRole("button", { name: "Abandonner", exact: true }).click();
+    await player.getByRole("dialog", { name: "Abandonner la course ?", exact: true }).getByRole("button", { name: "Abandonner", exact: true }).click();
     for (const page of [host, player]) {
       await openReport(page);
     }
@@ -244,11 +244,14 @@ test("abandon avec confirmation puis résultats immédiats", async ({ page }) =>
   await startShortRace(page);
   const abandon = page.getByRole("button", { name: "Abandonner", exact: true });
   await abandon.click();
-  const dialog = page.getByRole("dialog");
+  const dialog = page.getByRole("dialog", { name: "Abandonner la course ?", exact: true });
   await expect(dialog).toBeVisible();
+  await expect(dialog).toHaveAccessibleDescription("Ta progression sera figée.");
+  await expect(dialog.getByRole("button", { name: "Annuler", exact: true })).toBeFocused();
   await dialog.getByRole("button", { name: "Annuler", exact: true }).click();
   await expect(dialog).not.toBeVisible();
   await expect(page.getByLabel("Zone de frappe", { exact: true })).toBeEnabled();
+  await expect(page.getByLabel("Zone de frappe", { exact: true })).toBeFocused();
   await abandon.click();
   await dialog.getByRole("button", { name: "Abandonner", exact: true }).click();
   await openReport(page);

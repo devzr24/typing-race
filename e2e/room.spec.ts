@@ -56,6 +56,38 @@ test("accueil → inscription → créer une salle → le code s'affiche → l'h
   await expect(remove).toBeDisabled();
 });
 
+test("fermer la salle demande confirmation et restaure le focus après annulation", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.setExtraHTTPHeaders({ "x-forwarded-for": `10.24.${Math.floor(Math.random() * 254) + 1}.${Math.floor(Math.random() * 254) + 1}` });
+  await registerHost(page);
+  const code = await createRoom(page);
+  const close = page.getByRole("button", { name: "Fermer la salle", exact: true });
+  const dialog = page.getByRole("dialog", { name: "Fermer la salle ?", exact: true });
+  const cancel = dialog.getByRole("button", { name: "Annuler", exact: true });
+  await close.click();
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toHaveAccessibleDescription("Tous les joueurs seront renvoyés à la liste des salles.");
+  await expect(cancel).toBeFocused();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await cancel.click();
+  await expect(dialog).not.toBeVisible();
+  await expect(close).toBeFocused();
+  await expect(page).toHaveURL(`/rooms/${code}`);
+  await expect(page.getByRole("heading", { name: "Participants (1)" })).toBeVisible();
+  await close.click();
+  await page.keyboard.press("Escape");
+  await expect(dialog).not.toBeVisible();
+  await expect(close).toBeFocused();
+  await expect(page.getByRole("heading", { name: "Participants (1)" })).toBeVisible();
+  await close.click();
+  await page.mouse.click(1, 1);
+  await expect(dialog).not.toBeVisible();
+  await expect(close).toBeFocused();
+  await close.click();
+  await dialog.getByRole("button", { name: "Fermer la salle", exact: true }).click();
+  await expect(page.getByRole("main").getByRole("alert")).toHaveText("Cette salle a été fermée.");
+});
+
 test("une invitation ouverte déconnecté mène à la salle après connexion en invité", async ({ page: host, browser }) => {
   const context = await browser.newContext();
   try {
@@ -166,6 +198,7 @@ test("configuration et décompte synchronisés dans deux navigateurs", async ({ 
       await host.getByRole("region", { name: "Texte de la course" }).innerText(),
     );
     await host.getByRole("button", { name: "Fermer la salle" }).click();
+    await host.getByRole("dialog", { name: "Fermer la salle ?", exact: true }).getByRole("button", { name: "Fermer la salle", exact: true }).click();
     await expect(player.getByRole("main").getByRole("alert")).toHaveText("Cette salle a été fermée.");
   } finally {
     await hostContext.close();
@@ -254,7 +287,17 @@ test("explorateur en direct : une salle publique créée est rejointe par la par
     await player.getByRole("button", { name: "Faire une course", exact: true }).click();
     await expect(player).toHaveURL(`/rooms/${code}`);
     await expect(host.getByRole("heading", { name: "Participants (2)" })).toBeVisible();
+    const kickDialog = host.getByRole("dialog", { name: /^Expulser .+ \?$/ });
+    await host.getByRole("button", { name: "Expulser", exact: true }).click();
+    await expect(kickDialog).toBeVisible();
+    await kickDialog.getByRole("button", { name: "Annuler", exact: true }).click();
+    await expect(kickDialog).not.toBeVisible();
+    await expect(host.getByRole("heading", { name: "Participants (2)" })).toBeVisible();
+    await host.getByRole("button", { name: "Expulser", exact: true }).click();
+    await kickDialog.getByRole("button", { name: /^Expulser / }).click();
+    await expect(host.getByRole("heading", { name: "Participants (1)" })).toBeVisible();
     await host.getByRole("button", { name: "Fermer la salle", exact: true }).click();
+    await host.getByRole("dialog", { name: "Fermer la salle ?", exact: true }).getByRole("button", { name: "Fermer la salle", exact: true }).click();
   } finally {
     await hostContext.close();
     await playerContext.close();

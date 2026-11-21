@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { buttonClass } from "@/components/form-field";
 import { PaperCard } from "@/components/ui/paper-card";
+import { TextLink } from "@/components/ui/text-link";
 import { Stamp } from "@/components/ui/stamp";
 import { format } from "@/i18n/format";
 import { getLocale, getMessages } from "@/i18n/server";
@@ -49,7 +50,7 @@ export default async function HistoryPage({ searchParams }: PageProps<"/dossier/
         <tbody>{results.map((r, index) => <tr key={r.id}>
           <th scope="row" className="border-b border-paper-ink/30 p-3">
             <span className="mb-1 block whitespace-nowrap font-mono font-normal">{format(m.dossier.caseNumber, { number: String(count - pagination.skip - index).padStart(4, "0") })}</span>
-            <Link href={racePath(r.raceId)} className="text-paper-ink underline">{date.format(r.race.endedAt)}</Link>
+            <TextLink href={racePath(r.raceId)} tone="paper">{date.format(r.race.endedAt)}</TextLink>
           </th>
           <td className="border-b border-paper-ink/30 p-3">{number.format(r.wpm)}</td>
           <td className="border-b border-paper-ink/30 p-3">{percent.format(r.accuracy / 100)}</td>

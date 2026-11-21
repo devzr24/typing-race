@@ -15,6 +15,8 @@ Réutiliser avant d'écrire du balisage. Un nouveau besoin récurrent → nouvea
 | `CodeField` | `code-field.tsx` | champ mono | code de salle (majuscules, pas de correction) |
 | `KeiBubble` | `kei-bubble.tsx` | nuit | conseil ou explication de Kei, le guide |
 | `Banner` | `banner.tsx` | nuit | message `info` (`role="status"`) ou `error` (`role="alert"`) |
+| `ConfirmDialog` | `confirm-dialog.tsx` | nuit (`Panel`, bord haut `alert`, voile `night`) | confirmer une action irréversible ou qui touche les autres : question en titre, conséquence, « Annuler » (focus) + verbe |
+| `TextLink` | `text-link.tsx` | néon (`cyan` sur nuit, `paper-ink` sur papier : `tone`) | lien d'action isolé, sans soulignement, flèche qui avance au survol |
 
 ## Variantes de `Button`
 
@@ -23,8 +25,9 @@ Réutiliser avant d'écrire du balisage. Un nouveau besoin récurrent → nouvea
 | `hero` | `heroButtonClass` | l'action unique d'une page d'accueil ou d'un écran clé (plus grand) |
 | `primary` | `primaryButtonClass` | l'action principale de l'écran — **une seule** par écran |
 | `secondary` | `buttonClass` | actions secondaires (contour incliné `cyan`) |
-| `discreet` | — | action de faible poids (lien-bouton souligné au survol) |
-| `danger` | — | action destructive : bordure et texte `alert` + icône |
+| `discreet` | — | action de faible poids (fond teinté au survol, jamais souligné) |
+| `danger` | `button-danger` | action destructive : contour incliné `alert`, rempli à 15 % au survol |
+| `dangerSolid` | `button-danger-solid` | **seulement** le bouton de confirmation de `ConfirmDialog` (fond `alert`, texte `night`) |
 
 `hero` et `primary` ne coexistent pas sur un même écran. Pour un lien qui ressemble à un bouton,
 appliquer la classe (`primaryButtonClass`, `buttonClass`) sur `<Link>`, pas un `<button>` dans un lien.
@@ -42,5 +45,7 @@ Texte sur `cyan` : `text-night` (déjà dans la classe).
 - Lire ou agir ? Lire → `PaperCard` ; agir → `Panel` + `Button`.
 - Changer de vue (Connexion / Inscription / Invité) → `Tabs`. **Filtrer une liste** → pastilles
   de filtre (`aria-pressed`) ou `<select>`, pas `Tabs` ni `dossier-tab`.
+- Lien isolé (« Créer un compte », « Retour aux salles ») → `TextLink`, jamais `underline`.
+- Action irréversible ou qui touche les autres → `Button variant="danger"` qui ouvre un `ConfirmDialog`.
 - Erreur de champ → prop `error` du `Field` ; erreur de page → `Banner variant="error"`.
 - Un personnage parle → `KeiBubble` ; un participant → `PlayerCard`.

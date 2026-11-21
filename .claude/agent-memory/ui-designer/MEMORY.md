@@ -1,0 +1,1 @@
+- [Pièges de capture](captures-pieges.md) — hydratation dev sur localhost, chemins Windows, focus clavier
