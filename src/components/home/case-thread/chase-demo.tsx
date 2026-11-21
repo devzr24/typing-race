@@ -11,6 +11,7 @@ import { useI18n } from "@/i18n/client";
 import { format } from "@/i18n/format";
 import { botPosition, chaseOutcome, chaseStats, chaseTick, chaseType, createChase, createChaseBot } from "@/lib/home/chase-demo";
 import { characterState, type Prediction } from "@/lib/race/typing-state";
+import { useInView } from "./use-in-view";
 
 const CIPHER_GLYPHS = "⌁◇∆≡⊕∴";
 // Mêmes styles de lettres que la vraie course (typing-zone.tsx).
@@ -43,12 +44,14 @@ function Lanes({ me, bot }: { me: number; bot: number }) {
 
 const Passage = memo(function Passage({ prediction, clues }: { prediction: Prediction; clues: { start: number; end: number }[] }) {
   const { text, position } = prediction;
+  const { ref, inView } = useInView<HTMLParagraphElement>(0, "350px");
   // Le mot courant et les deux suivants restent lisibles ; la suite est chiffrée (comme en course).
   const upcoming = [...text.slice(position).matchAll(/\S+/g)].slice(0, 3);
   const last = upcoming.at(-1);
   const clearThrough = last ? position + last.index + last[0].length : text.length;
-  return <p aria-hidden="true" className="home-passage">
-    {text.split("").map((letter, index) => {
+  // Le texte réserve la place dès le rendu serveur. Les éléments par caractère ne sont utiles qu’à proximité de la scène.
+  return <p ref={ref} aria-hidden="true" className="home-passage">
+    {inView || position > 0 || prediction.currentError ? text.split("").map((letter, index) => {
       const visible = /\S/.test(letter);
       return <span key={index} data-encrypted={visible && index >= clearThrough}
         data-cipher={visible ? CIPHER_GLYPHS[(index * 7 + 3) % CIPHER_GLYPHS.length] : undefined}
@@ -56,7 +59,7 @@ const Passage = memo(function Passage({ prediction, clues }: { prediction: Predi
         className={`race-letter ${LETTER_CLASSES[characterState(index, prediction)]}`}>
         <span className="race-letter-clear">{letter}</span>
       </span>;
-    })}
+    }) : text}
   </p>;
 });
 
