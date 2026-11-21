@@ -5,9 +5,10 @@ import { format } from "@/i18n/format";
 import { Eye } from "lucide-react";
 import { PaperCard } from "@/components/ui/paper-card";
 import { accuracy } from "@/lib/race/metrics";
+import { botCharacters } from "@/lib/bots/characters";
 import { RaceTrack } from "./race-track";
 import { TypingZone } from "./typing-zone";
-import { RoomExit, RoomTeam, type RoomSceneProps } from "./room-scene-parts";
+import { botDisplayName, RoomExit, RoomTeam, type RoomSceneProps } from "./room-scene-parts";
 import type { useRoomConnection } from "./use-room-connection";
 
 type RaceConnection = ReturnType<typeof useRoomConnection>;
@@ -25,8 +26,12 @@ export function ChaseScene(props: RoomSceneProps & Pick<RaceConnection, "raceSel
   const resultTitle = selfRacer?.status === "finished"
     ? format(m.race.finishedRank, { rank: format(m.race.ordinals[ordinal], { rank: number.format(rank) }) })
     : m.race.provisional;
+  const characters = botCharacters(room.bots);
   const waiting = snapshot?.racers.filter((racer) => racer.status === "racing")
-    .map((racer) => format(m.race.waitingRacer, { name: racer.name, progress: percent.format(racer.progress) })) ?? [];
+    .map((racer) => {
+      const bot = racer.isBot ? characters.get(racer.id) : undefined;
+      return format(m.race.waitingRacer, { name: bot ? botDisplayName(m, bot, locale) : racer.name, progress: percent.format(racer.progress) });
+    }) ?? [];
   const isSpectator = room.participants.some((p) => p.id === selfId && p.isSpectator);
   const correct = raceSelf ? room.config.errorMode === "CORRECTION" ? raceSelf.position : Math.max(0, raceSelf.position - raceSelf.errors) : 0;
   return <>

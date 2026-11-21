@@ -24,11 +24,11 @@ export async function prepareRace(page: Page, { wordCount = 10, capacity, botLev
     await openRoomRules(page);
     await page.getByLabel("Capacité", { exact: true }).fill(String(capacity));
     await page.getByRole("button", { name: "Enregistrer l’accès" }).click();
-    await expect(page.getByRole("button", { name: /bot Novice/ })).toBeEnabled();
+    await expect(page.getByRole("button", { name: /Ajouter .*bot Novice/ })).toBeEnabled();
     await expect(page.getByLabel("Capacité", { exact: true })).toHaveValue(String(capacity));
   }
   for (const [index, level] of botLevels.entries()) {
-    await page.getByRole("button", { name: new RegExp(`bot ${botLevelLabels[level]}`) }).click();
+    await page.getByRole("button", { name: new RegExp(`Ajouter .*bot ${botLevelLabels[level]}`) }).click();
     await expect(page.getByText("bot", { exact: true })).toHaveCount(index + 1);
   }
   await openRoomRules(page);
