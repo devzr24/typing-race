@@ -1,6 +1,6 @@
 # ADR 0027 — Accueil : la vitrine de l'affaire
 
-- **Statut :** proposé (à valider par l'utilisatrice avant le code du lot UI 7)
+- **Statut :** accepté (validé par l'utilisatrice le 2026-11-20)
 - **Date :** 2026-11-20
 - **Complète :** ADR 0021 (direction artistique) et ADR 0022 (animations), sans les remplacer
 
@@ -28,7 +28,17 @@ Un ADR accepté ne se modifie pas : ces ajouts passent par celui-ci.
   - suspects : les personnages, camps et niveaux de `src/lib/bots/characters.ts` ; présentations dans
     les messages FR et EN ;
   - décrets : les vraies règles du jeu (salle par code, la mauvaise lettre bloque, bots du Cercle qui
-    comblent les places vides).
+    comblent les places vides) ;
+  - carte de détective : le **vrai profil** de la personne connectée (photo, record, précision, affaires
+    résolues, grade) ; une carte marquée « Exemple » pour un visiteur ou un invité.
+- **Le fil de l'affaire montre les vraies scènes**, jouées en démonstration sans serveur ni salle :
+  - briefing : fiches distribuées et tampon « En cours » ;
+  - face-à-face : les vrais composants du face-à-face (camps, « VS », 3, 2, 1), avec « Rejouer la scène » ;
+  - **poursuite jouable** : une démo de frappe côté navigateur sur un vrai texte de la banque du jeu
+    (`src/lib/text`), lettres qui se déchiffrent, éclair d'indice, course contre un bot du Cercle animé
+    localement ; mêmes règles que la vraie course (la mauvaise lettre bloque), aucun résultat enregistré ;
+  - révélation : les vraies cases manga et le tampon « Affaire résolue ! », avec « Rejouer les cases ».
+  Les scènes réutilisent les composants des lots UI 2 à 6 ; elles ne s'animent qu'en entrant à l'écran.
 - **Animations ajoutées au catalogue de l'ADR 0022, pour l'accueil seulement** :
   - logotype « KEYCLUE » pleine largeur qui se déchiffre une fois au chargement (décoratif,
     `aria-hidden` ; le vrai titre reste un `h1`) ;
@@ -38,6 +48,9 @@ Un ADR accepté ne se modifie pas : ces ajouts passent par celui-ci.
     navigateur la prend en charge, sinon fil fixe) ;
   - changement de suspect : balayage lumineux et nom qui se déchiffre ;
   - reflet qui passe sur le bouton principal du héros ;
+  - carte de détective qui s'incline vers la souris avec un reflet et grade frappé au tampon
+    (`motion/react`, comme au Dossier ; coupée au toucher) ;
+  - point « en ligne » des compteurs qui pulse (anneau en `transform`/`opacity`, comme l'ADR 0028) ;
   - **écran d'ouverture « Dossier ouvert »** : à la première visite seulement (cookie), 1,2 s au plus,
     bouton « Passer », superposé à une page déjà rendue côté serveur (il ne retarde pas le contenu).
 - **Règles inchangées de l'ADR 0022** : `transform` et `opacity` seulement, jetons de durée, bouton
@@ -52,7 +65,9 @@ Un ADR accepté ne se modifie pas : ces ajouts passent par celui-ci.
 - Le lot UI 7 « Accueil » remplace le lot UX 7 de `docs/architecture/ux-lots.md`.
 - Nouveaux composants d'accueil et une lecture serveur pour les compteurs et les dépêches ; aucune
   migration Prisma, aucune écriture en base, aucun changement de Socket.IO.
-- Tests : Vitest sur la sélection des dépêches (invités et bots exclus, pas de code de salle) ;
+- Le lot UI 7 vient après les lots 3, 4 et 6, dont il réutilise les composants de scène et la carte.
+- Tests : Vitest sur la sélection des dépêches (invités et bots exclus, pas de code de salle) et sur
+  la démo de frappe (une mauvaise lettre bloque, aucun appel serveur) ;
   Playwright sur l'accueil (sections visibles, écran d'ouverture à la première visite seulement,
   rien n'anime en `fx-off`), et `e2e/perf.spec.ts` toujours vert.
 - Le décor du héros est préchargé ; le score Lighthouse de l'accueil est vérifié au lot 10.
