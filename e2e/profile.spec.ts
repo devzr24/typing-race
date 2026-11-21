@@ -13,7 +13,6 @@ test("profil modifié sans reconnexion puis historique d’une course", async ({
   await page.goto("/register");
   await page.getByLabel("Nom d'utilisateur", { exact: true }).fill(`profil-${crypto.randomUUID().slice(0, 18)}`);
   await page.getByLabel("Mot de passe", { exact: true }).fill("Password-e2e-123");
-  await page.getByLabel("Confirmer le mot de passe").fill("Password-e2e-123");
   await page.getByRole("button", { name: "Créer mon compte" }).click();
   await expect(page).toHaveURL("/");
   await expect(page.getByText("Termine une première course pour ouvrir ton dossier de records.", { exact: true })).toBeVisible();

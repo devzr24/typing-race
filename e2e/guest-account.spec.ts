@@ -18,7 +18,6 @@ async function registerAccount(page: Page) {
   const password = "Keyclue-e2e-9!R7vQ2";
   await page.getByLabel("Nom d'utilisateur", { exact: true }).fill(username);
   await page.getByLabel("Mot de passe", { exact: true }).fill(password);
-  await page.getByLabel("Confirmer le mot de passe", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Créer mon compte", exact: true }).click();
   return username;
 }

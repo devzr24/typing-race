@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
+import { PasswordField } from "@/components/ui/password-field";
 import { useI18n } from "@/i18n/client";
 import { errorText, format } from "@/i18n/format";
 import { register, type FormState } from "@/lib/auth/actions";
@@ -34,23 +35,14 @@ export function RegisterForm({ next }: { next: string }) {
         defaultValue={state.values?.username}
         error={fieldError("username")}
       />
-      <Field
+      <PasswordField
         id="password"
         label={m.register.password}
-        type="password"
         autoComplete="new-password"
         required
         maxLength={PASSWORD_MAX_LENGTH}
         hint={format(m.register.passwordHint)}
         error={fieldError("password")}
-      />
-      <Field
-        id="confirm"
-        label={m.register.confirm}
-        type="password"
-        autoComplete="new-password"
-        required
-        error={fieldError("confirm")}
       />
       <Button type="submit" variant="primary" disabled={pending}>
         {pending ? m.register.submitting : m.register.submit}

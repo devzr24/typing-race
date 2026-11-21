@@ -1,4 +1,4 @@
-import { hasPendingInvitation, homePath, safeNextPath, loginPath } from "@/lib/routes";
+import { hasPendingInvitation, safeNextPath, loginPath } from "@/lib/routes";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -26,7 +26,7 @@ export default async function RegisterPage({ searchParams }: PageProps<"/registe
         <div><Stamp>{m.register.file}</Stamp></div>
         <h1 className="text-4xl font-semibold">{m.register.title}</h1>
         <p className="text-sm">{m.register.noEmail}</p>
-        {hasPendingInvitation(next) ? <Banner>{m.login.nextHint}</Banner> : next !== homePath() ? <Banner>{m.login.returnHint}</Banner> : null}
+        {hasPendingInvitation(next) ? <Banner>{m.login.nextHint}</Banner> : null}
         <RegisterForm next={next} />
       </Panel>
       <p className="text-sm">

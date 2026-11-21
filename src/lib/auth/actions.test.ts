@@ -22,8 +22,7 @@ vi.mock("./password", async (importOriginal) => ({
 function form() {
   const data = new FormData();
   data.set("username", "alice");
-  data.set("password", "motdepasse");
-  data.set("confirm", "motdepasse");
+  data.set("password", "lampe-orbite-47-tulipe");
   return data;
 }
 

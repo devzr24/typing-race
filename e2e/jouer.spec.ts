@@ -17,7 +17,6 @@ async function createRoom(page: Page) {
   await page.goto("/register");
   await page.getByLabel("Nom d'utilisateur", { exact: true }).fill(`jouer-${crypto.randomUUID().slice(0, 18)}`);
   await page.getByLabel("Mot de passe", { exact: true }).fill("Password-e2e-123");
-  await page.getByLabel("Confirmer le mot de passe").fill("Password-e2e-123");
   await page.getByRole("button", { name: "Créer mon compte", exact: true }).click();
   await expect(page).toHaveURL("/");
   await page.goto("/rooms");

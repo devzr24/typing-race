@@ -24,12 +24,28 @@ describe("schémas d'authentification", () => {
     expect(guestSchema.safeParse(value).success).toBe(false);
   });
 
-  it("vérifie les identifiants, la confirmation et le fournisseur", () => {
+  it("vérifie les identifiants et le fournisseur", () => {
     expect(credentialsSchema.safeParse({ username: 123, password: "password" }).success).toBe(false);
     expect(credentialsSchema.safeParse({ username: "alice", password: "court" }).success).toBe(false);
-    const result = registerSchema.safeParse({ username: "alice", password: "password", confirm: "autre" });
-    expect(result.success).toBe(false);
-    if (!result.success) expect(result.error.issues[0]).toMatchObject({ path: ["confirm"], message: "passwordMismatch" });
     expect(providerSchema.safeParse("inconnu").success).toBe(false);
   });
+
+  it.each(["password", "PASSWORD", "12345678"])("refuse %s uniquement à l'inscription", (password) => {
+    const result = registerSchema.safeParse({ username: "alice", password });
+    expect(result.success).toBe(false);
+    if (!result.success) expect(result.error.issues[0]).toMatchObject({ path: ["password"], message: "passwordTooCommon" });
+    expect(credentialsSchema.safeParse({ username: "alice", password }).success).toBe(true);
+  });
+
+  it("accepte un mot de passe long et rare sans confirmation", () => {
+    expect(registerSchema.safeParse({ username: "alice", password: "lampe-orbite-47-tulipe" }).success).toBe(true);
+  });
+
+  it.each([["", "required"], ["1234567", "passwordTooShort"], ["x".repeat(129), "passwordTooLong"]])(
+    "contrôle la longueur avant la liste pour %j", (password, message) => {
+      const result = registerSchema.safeParse({ username: "alice", password });
+      expect(result.success).toBe(false);
+      if (!result.success) expect(result.error.issues[0].message).toBe(message);
+    },
+  );
 });
