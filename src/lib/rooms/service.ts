@@ -161,7 +161,10 @@ export async function joinInvite(store: RoomStore, token: string, identity: Iden
 }
 
 export async function listLobbyRooms(store: RoomStore): Promise<LobbyRoom[]> {
-  return (await store.listRooms()).filter((r) => r.visibility === "PUBLIQUE" && r.status !== "FERMEE").map((r) => ({
+  const rooms = (await store.listRooms()).filter((r) => r.visibility === "PUBLIQUE" && r.status !== "FERMEE");
+  rooms.sort((a, b) => Number(isJoinable(b)) - Number(isJoinable(a))
+    || a.createdAt.getTime() - b.createdAt.getTime() || a.code.localeCompare(b.code));
+  return rooms.map((r) => ({
     code: r.code, status: r.status, capacity: r.capacity, count: participantCount(r),
     textLanguage: r.config.textLanguage, complexity: r.config.complexity,
     wordCount: r.config.wordCount, timeLimitSec: r.config.timeLimitSec,

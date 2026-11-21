@@ -243,6 +243,7 @@ export const fr = {
     participants: "Participants ({count})",
     connecting: "Connexion…",
     live: "En direct",
+    nowHost: "Tu es maintenant l’hôte",
     reconnecting: "Reconnexion…",
     you: "(toi)",
     guest: "(invité)",
@@ -342,6 +343,9 @@ export const fr = {
     all: "Toutes",
     places: "{count} / {capacity}",
     host: "Hôte : {name}",
+    joinAtResults: "Tu pourras entrer aux résultats",
+    guestCreateHint: "Crée un compte pour ouvrir ta propre salle.",
+    visitorCreateHint: "Connecte-toi avec un compte pour ouvrir une salle.",
     states: { EN_ATTENTE: "En attente", DECOMPTE: "Décompte", EN_COURSE: "En course", RESULTATS: "Résultats", FERMEE: "Fermée" },
   },
   errors: {
@@ -397,7 +401,7 @@ export const fr = {
     roomCodeInvalid:
       "Code invalide : il fait {codeLength} caractères, lettres et chiffres, sans 0, O, 1, I ni L.",
     roomNotFound: "Aucune salle ne correspond à ce code.",
-    roomNotWaiting: "Cette salle n'accepte plus de nouveaux participants.",
+    roomNotWaiting: "Une course est en cours dans cette salle, réessaie dans un moment.",
     roomClosed: "Cette salle a été fermée.",
     notInRoom: "Tu ne fais pas partie de cette salle. Rejoins-la avec son code depuis l'accueil.",
     noLongerInRoom: "Tu ne fais plus partie de cette salle.",

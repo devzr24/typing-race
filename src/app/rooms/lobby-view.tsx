@@ -58,14 +58,21 @@ export function LobbyView({ initialRooms }: { initialRooms: LobbyRoom[] }) {
     </div> : null}
     <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2" aria-live="polite">
       {filtered.map((room, index) => <li key={room.code} className="flex min-w-0 flex-col gap-3">
-        <PaperCard tilt={index % 2 === 0 ? -1 : 1} className="flex grow flex-col gap-3">
-          <h3 className="text-xl"><span className="font-mono">{room.code}</span></h3>
-          <div><Stamp>{m.lobby.states[room.status]}</Stamp></div>
-          <p>{format(m.lobby.places, { count: number.format(room.count), capacity: number.format(room.capacity) })}</p>
-          <p>{m.room.configOptions[room.textLanguage]} · {m.room.configOptions[room.complexity]}</p>
-          <p>{format(m.lobby.wordCount, { count: number.format(room.wordCount) })} · {room.timeLimitSec === null ? m.lobby.noTimeLimit : format(m.lobby.timeLimit, { seconds: number.format(room.timeLimitSec) })}</p>
-          {room.botLevels.length ? <p>{format(m.lobby.bots, { levels: room.botLevels.map((level) => m.room.botLevels[level]).join(", ") })}</p> : null}
+        <PaperCard tilt={index % 2 === 0 ? -1 : 1} className={`flex grow flex-col gap-2 ${isJoinable(room) ? "" : "opacity-60"}`}>
+          <div className="flex flex-wrap items-center gap-3">
+            <h3 className="text-xl"><span className="font-mono">{room.code}</span></h3>
+            <Stamp>{m.lobby.states[room.status]}</Stamp>
+          </div>
+          <p>{[
+            format(m.lobby.places, { count: number.format(room.count), capacity: number.format(room.capacity) }),
+            m.room.configOptions[room.textLanguage],
+            m.room.configOptions[room.complexity],
+            format(m.lobby.wordCount, { count: number.format(room.wordCount) }),
+            room.timeLimitSec === null ? m.lobby.noTimeLimit : format(m.lobby.timeLimit, { seconds: number.format(room.timeLimitSec) }),
+          ].join(" · ")}</p>
+          {room.botLevels.length ? <p>{format(m.lobby.bots, { levels: [...new Set(room.botLevels)].map((level) => m.room.botLevels[level]).join(", ") })}</p> : null}
           <p>{format(m.lobby.host, { name: room.hostName })}</p>
+          {isJoinable(room) ? null : <p className="text-sm">{m.lobby.joinAtResults}</p>}
         </PaperCard>
         {isJoinable(room) ? <LobbyJoin room={room} /> : null}
       </li>)}
@@ -83,7 +90,7 @@ function LobbyJoin({ room }: { room: LobbyRoom }) {
     {state.currentCode ? <Button type="submit" variant="secondary" name="leaveCurrent" value="true" disabled={pending}>
       {format(m.home.leaveAndJoin, { code: state.currentCode })}
     </Button> : null}
-    <label className="flex min-h-11 items-center gap-2"><input className="accent-cyan" name="spectator" value="true" type="checkbox" defaultChecked={room.count >= room.capacity} />{m.room.joinSpectator}</label>
+    {room.count >= room.capacity ? <label className="flex min-h-11 items-center gap-2"><input className="accent-cyan" name="spectator" value="true" type="checkbox" defaultChecked />{m.room.joinSpectator}</label> : null}
     <Button type="submit" variant="secondary" disabled={pending}>{m.home.join}</Button>
   </form>;
 }
