@@ -68,7 +68,7 @@ test.describe("DES-06 — mobile tactile", () => {
     await menu.focus();
     await page.keyboard.press("Enter");
     await expect(menu).toHaveAttribute("aria-expanded", "true");
-    const profile = page.getByRole("navigation", { name: "Navigation principale" }).getByRole("link", { name: "Mon dossier" });
+    const profile = page.getByRole("dialog", { name: "Menu" }).getByRole("link", { name: "Mon dossier" });
     await profile.focus();
     await page.keyboard.press("Escape");
     await expect(menu).toHaveAttribute("aria-expanded", "false");

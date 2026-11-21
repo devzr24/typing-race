@@ -68,8 +68,17 @@ test("profil modifié sans reconnexion puis historique d’une course", async ({
   await expect(page.getByText(/^Bienvenue, /)).toBeVisible();
 
   const header = page.getByRole("banner");
-  await header.getByRole("link", { name: "Mon dossier", exact: true }).click();
-  await expect(header.getByRole("link", { name: "Mon dossier", exact: true })).toHaveAttribute("aria-current", "page");
+  const menu = header.getByRole("button", { name: "Menu", exact: true });
+  const drawer = page.getByRole("dialog", { name: "Menu", exact: true });
+  const profile = drawer.getByRole("link", { name: "Mon dossier", exact: true });
+  await menu.click();
+  await profile.click();
+  await expect(page).toHaveURL("/dossier");
+  await expect(drawer).toBeHidden();
+  await menu.click();
+  await expect(profile).toHaveAttribute("aria-current", "page");
+  await page.keyboard.press("Escape");
+  await expect(drawer).toBeHidden();
   const card = page.getByRole("article", { name: "Carte de détective" });
   const edit = card.getByRole("button", { name: "Modifier ma carte" });
   await expect(edit).toBeVisible();
@@ -137,7 +146,8 @@ test("profil modifié sans reconnexion puis historique d’une course", async ({
   const persisted = page.getByRole("link", { name: "Ouvrir les résultats enregistrés" });
   await expect(persisted).toBeVisible({ timeout: 30000 });
   const resultUrl = await persisted.getAttribute("href");
-  await header.getByRole("link", { name: "Mon dossier", exact: true }).click();
+  await menu.click();
+  await profile.click();
   await tabs.getByRole("link", { name: "Archives", exact: true }).click();
   const rows = page.getByRole("table", { name: "Historique", exact: true }).locator("tbody tr");
   await expect(rows).toHaveCount(1);

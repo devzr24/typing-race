@@ -1,5 +1,4 @@
 import { cookies } from "next/headers";
-import { auth } from "@/auth";
 import { HomeCaseThread } from "@/components/home/case-thread";
 import type { HomeViewer } from "@/components/home/cta";
 import { DispatchTicker } from "@/components/home/dispatch-ticker";
@@ -11,6 +10,7 @@ import { OpeningScreen } from "@/components/home/opening-screen";
 import { SuspectsFile } from "@/components/home/suspects-file";
 import { format } from "@/i18n/format";
 import { getMessages } from "@/i18n/server";
+import { getRenderSession } from "@/lib/auth/render-session";
 import { readCounters } from "@/lib/home/counters";
 import { OPENING_COOKIE } from "@/lib/home/opening";
 import { readHomeCases } from "@/lib/home/read";
@@ -19,7 +19,7 @@ import { prisma } from "@/lib/prisma";
 
 export default async function Home() {
   const [m, session, store, counters, { caseNumber, dispatches }] = await Promise.all([
-    getMessages(), auth(), cookies(), readCounters(), readHomeCases(),
+    getMessages(), getRenderSession(), cookies(), readCounters(), readHomeCases(),
   ]);
   const viewer: HomeViewer = !session?.user ? "visitor" : session.user.isGuest ? "guest" : "member";
   // Premier accueil du membre ou non : base indisponible → mot d'accueil sans « bon retour ».

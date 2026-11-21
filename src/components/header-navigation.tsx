@@ -13,7 +13,7 @@ import type { Theme } from "@/i18n/config";
 import { logout } from "@/lib/auth/actions";
 import { loginPath, profilePath, roomsPath } from "@/lib/routes";
 
-export function NavigationLink({ href, children, matchChildren = false, className = "header-tab", onNavigate }: {
+export function NavigationLink({ href, children, matchChildren = false, className, onNavigate }: {
   href: string;
   children: ReactNode;
   matchChildren?: boolean;
@@ -65,61 +65,58 @@ export function HeaderNavigation({ account, theme }: { account: Account | null; 
 
   useEffect(() => {
     const desktop = matchMedia("(min-width: 48rem)");
-    const closeInactivePanel = () => {
-      if (desktop.matches) drawer.current?.close();
-      else popover.current?.hidePopover();
+    const closeMobileHiddenPopover = () => {
+      if (!desktop.matches) popover.current?.hidePopover();
     };
-    desktop.addEventListener("change", closeInactivePanel);
-    return () => desktop.removeEventListener("change", closeInactivePanel);
+    desktop.addEventListener("change", closeMobileHiddenPopover);
+    return () => desktop.removeEventListener("change", closeMobileHiddenPopover);
   }, []);
 
   const closeDrawer = () => drawer.current?.close();
 
   return <>
-    <nav aria-label={m.header.navigation} className="hidden items-center gap-4 md:flex">
-      <NavigationLink href={roomsPath()} matchChildren>{m.header.play}</NavigationLink>
-      {canViewFile ? <NavigationLink href={profilePath()} matchChildren>{m.header.file}</NavigationLink> : null}
+    <nav aria-label={m.header.navigation} className="flex min-w-0 items-center gap-3">
+      <button type="button" className="icon-frame shrink-0 hover:bg-card" aria-label={m.header.menu}
+        aria-haspopup="dialog" aria-controls={drawerId} aria-expanded={drawerOpen} onClick={(event) => {
+          // Certains navigateurs ne focalisent pas les boutons au clic.
+          event.currentTarget.focus();
+          drawer.current?.showModal();
+          setDrawerOpen(true);
+        }}
+      >
+        {account ? <span className="md:hidden"><Avatar name={account.name} image={account.image} /></span> : null}
+        <span className={account ? "hidden items-center gap-2 md:inline-flex" : "inline-flex items-center gap-2"}>
+          <Menu size={20} aria-hidden="true" />{m.header.menu}
+        </span>
+      </button>
+      <div className="hidden min-w-0 md:block">
+        {account ? <>
+          <button type="button" popoverTarget={popoverId} className="icon-frame max-w-full gap-2 hover:bg-card">
+            <Avatar name={account.name} image={account.image} />
+            <span className="truncate text-sm font-semibold">{account.name}</span>
+            <ChevronDown size={16} aria-hidden="true" className="shrink-0" />
+          </button>
+          <div ref={popover} id={popoverId} popover="auto" tabIndex={-1} className="header-popover"
+            role="region" aria-label={m.header.accountMenu} onToggle={(event) => {
+              if (event.target === event.currentTarget && event.currentTarget.matches(":popover-open")) {
+                event.currentTarget.focus();
+              }
+            }}
+          >
+            <Panel className="flex flex-col gap-3 sm:p-4">
+              <AccountCard account={account} />
+              {canViewFile ? (
+                <NavigationLink href={profilePath()} matchChildren className={rowClass} onNavigate={() => popover.current?.hidePopover()}>
+                  <FolderOpen size={20} aria-hidden="true" />{m.header.file}
+                </NavigationLink>
+              ) : null}
+              <Gadgets theme={theme} />
+              <SignOut />
+            </Panel>
+          </div>
+        </> : <Link href={loginPath()} className={buttonClass}>{m.header.login}</Link>}
+      </div>
     </nav>
-    <div className="hidden min-w-0 max-w-full justify-self-end md:block">
-      {account ? <>
-        <button type="button" popoverTarget={popoverId} className="icon-frame max-w-full gap-2 hover:bg-card">
-          <Avatar name={account.name} image={account.image} />
-          <span className="truncate text-sm font-semibold">{account.name}</span>
-          <ChevronDown size={16} aria-hidden="true" className="shrink-0" />
-        </button>
-        <div ref={popover} id={popoverId} popover="auto" tabIndex={-1} className="header-popover"
-          role="region" aria-label={m.header.accountMenu} onToggle={(event) => {
-            if (event.target === event.currentTarget && event.currentTarget.matches(":popover-open")) {
-              event.currentTarget.focus();
-            }
-          }}
-        >
-          <Panel className="flex flex-col gap-3 sm:p-4">
-            <AccountCard account={account} />
-            {canViewFile ? (
-              <NavigationLink href={profilePath()} matchChildren className={rowClass} onNavigate={() => popover.current?.hidePopover()}>
-                <FolderOpen size={20} aria-hidden="true" />{m.header.file}
-              </NavigationLink>
-            ) : null}
-            <Gadgets theme={theme} />
-            <SignOut />
-          </Panel>
-        </div>
-      </> : <Link href={loginPath()} className={buttonClass}>{m.header.login}</Link>}
-    </div>
-
-    <button type="button" className="icon-frame gap-2 hover:bg-card md:hidden" aria-label={m.header.menu}
-      aria-haspopup="dialog" aria-controls={drawerId} aria-expanded={drawerOpen} onClick={(event) => {
-        // Certains navigateurs ne focalisent pas les boutons au clic.
-        event.currentTarget.focus();
-        drawer.current?.showModal();
-        setDrawerOpen(true);
-      }}
-    >
-      {account ? <Avatar name={account.name} image={account.image} /> : <>
-        <Menu size={20} aria-hidden="true" />{m.header.menu}
-      </>}
-    </button>
     <dialog ref={drawer} id={drawerId} aria-label={m.header.menu} className="header-drawer"
       onClose={() => setDrawerOpen(drawer.current?.open ?? false)} onClick={(event) => {
         if (event.target === event.currentTarget) closeDrawer();
@@ -133,7 +130,7 @@ export function HeaderNavigation({ account, theme }: { account: Account | null; 
           </button>
         </div>
         {account ? <AccountCard account={account} /> : null}
-        <nav aria-label={m.header.navigation}>
+        <nav aria-label={m.header.menu}>
           <NavigationLink href={roomsPath()} matchChildren className={rowClass} onNavigate={closeDrawer}>
             <Swords size={20} aria-hidden="true" />{m.header.play}
           </NavigationLink>
@@ -142,9 +139,9 @@ export function HeaderNavigation({ account, theme }: { account: Account | null; 
               <FolderOpen size={20} aria-hidden="true" />{m.header.file}
             </NavigationLink>
           ) : null}
-          {!account ? <Link href={loginPath()} className={rowClass} onNavigate={closeDrawer}>
+          {!account ? <NavigationLink href={loginPath()} className={rowClass} onNavigate={closeDrawer}>
             <LogIn size={20} aria-hidden="true" />{m.header.login}
-          </Link> : null}
+          </NavigationLink> : null}
         </nav>
         <Gadgets theme={theme} />
         {account ? <SignOut className="mt-auto" onSubmit={closeDrawer} /> : null}

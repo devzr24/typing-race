@@ -1,7 +1,7 @@
-import { auth } from "@/auth";
 import { DetectiveCard, type DetectiveCardData } from "@/components/detective-card";
 import { TextLink } from "@/components/ui/text-link";
 import { getLocale, getMessages } from "@/i18n/server";
+import { getRenderSession } from "@/lib/auth/render-session";
 import { prisma } from "@/lib/prisma";
 import { detectiveGrade, GRADES, type GradeId } from "@/lib/profile/grade";
 import { profileStats } from "@/lib/profile/stats";
@@ -9,7 +9,7 @@ import { profilePath } from "@/lib/routes";
 
 /** Vrai profil du membre connecté, calculé comme au Dossier ; null (carte « Exemple ») sinon ou si la base est indisponible. */
 async function memberCard(locale: string): Promise<DetectiveCardData | null> {
-  const session = await auth();
+  const session = await getRenderSession();
   if (!session?.user.id || session.user.isGuest) return null;
   try {
     const [user, results] = await Promise.all([
