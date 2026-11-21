@@ -18,24 +18,26 @@ export function OpeningScreen({ caseNumber }: { caseNumber: string | null }) {
   const { m } = useI18n();
   const [closed, setClosed] = useState(false);
   const percent = useRef<HTMLSpanElement>(null);
-  const bar = useRef<HTMLElement>(null);
   const step = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     document.cookie = `${OPENING_COOKIE}=1; path=/; max-age=${OPENING_COOKIE_MAX_AGE}; samesite=lax`;
     const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") setClosed(true); };
     document.addEventListener("keydown", onKey);
-    let raf = 0;
     const duration = tokenMs("--duration-impact");
     const start = performance.now();
-    const tick = (now: number) => {
-      const progress = Math.min(1, (now - start) / duration);
+    const tick = () => {
+      const progress = Math.min(1, (performance.now() - start) / duration);
       if (percent.current) percent.current.textContent = `${Math.round(progress * 100)} %`;
-      if (bar.current) bar.current.style.transform = `scaleX(${progress})`;
-      if (step.current) step.current.textContent = m.home.opening.steps[Math.min(m.home.opening.steps.length - 1, Math.floor(progress * m.home.opening.steps.length))];
-      if (progress < 1) raf = requestAnimationFrame(tick);
+      const label = m.home.opening.steps[Math.min(m.home.opening.steps.length - 1, Math.floor(progress * m.home.opening.steps.length))];
+      if (step.current && step.current.textContent !== label) step.current.textContent = label;
     };
-    raf = requestAnimationFrame(tick);
-    return () => { document.removeEventListener("keydown", onKey); cancelAnimationFrame(raf); };
+    const interval = window.setInterval(tick, 80);
+    const end = window.setTimeout(() => { window.clearInterval(interval); tick(); }, duration);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      window.clearInterval(interval);
+      window.clearTimeout(end);
+    };
   }, [m]);
   if (closed) return null;
   return <div role="status" className="home-opening" onAnimationEnd={(event) => { if (event.target === event.currentTarget) setClosed(true); }}>
@@ -46,7 +48,7 @@ export function OpeningScreen({ caseNumber }: { caseNumber: string | null }) {
       <Image src="/characters/kei-icone.webp" alt="" width={80} height={80} className="home-opening-kei" />
       {caseNumber ? <span className="font-mono text-sm uppercase tracking-widest text-mist">{format(m.home.opening.file, { number: caseNumber })}</span> : null}
       <span ref={percent} className="home-opening-percent">0 %</span>
-      <i className="home-opening-bar"><i ref={bar} /></i>
+      <i className="home-opening-bar"><i /></i>
       <span ref={step} className="text-mist">{m.home.opening.steps[0]}</span>
       <Stamp className="home-opening-stamp">{m.home.opening.stamp}</Stamp>
     </div>

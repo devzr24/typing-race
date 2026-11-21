@@ -49,7 +49,7 @@ export function HeroStage({ name, keiAlt, children }: { name: string; keiAlt: st
   const letters = [...name.toUpperCase()];
   return <section ref={stage} className="home-hero" aria-labelledby="home-title">
     <div className="home-hero-decor" aria-hidden="true">
-      <Image src="/decors/decor-bureau-nuit.webp" alt="" fill sizes="100vw" preload className="object-cover" />
+      <Image src="/decors/decor-bureau-nuit.webp" alt="" fill sizes="100vw" loading="eager" fetchPriority="high" className="object-cover" />
     </div>
     <div className="home-hero-veil" aria-hidden="true" />
     <div className="home-wordmark" aria-hidden="true">
@@ -57,7 +57,15 @@ export function HeroStage({ name, keiAlt, children }: { name: string; keiAlt: st
         <DecodedText text={letter} step={index} decorative />
       </span>)}
     </div>
-    <Image src="/characters/kei-neutre.webp" alt={keiAlt} width={512} height={512} preload className="home-hero-kei" />
+    <Image
+      src="/characters/kei-neutre.webp"
+      alt={keiAlt}
+      width={512}
+      height={512}
+      sizes="(max-width: 760px) 70vw, (max-width: 1113px) 46vw, 32rem"
+      preload
+      className="home-hero-kei"
+    />
     {children}
   </section>;
 }

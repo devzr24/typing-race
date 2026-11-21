@@ -1482,7 +1482,8 @@ html.fx-off .detective-grade[data-entered] {
   background: var(--color-line);
   clip-path: polygon(0.8rem 0, 100% 0, calc(100% - 0.8rem) 100%, 0 100%);
 }
-.home-opening-bar > i { display: block; height: 100%; background: var(--color-cyan); transform: scaleX(0); transform-origin: left; }
+.home-opening-bar > i { display: block; height: 100%; background: var(--color-cyan); transform-origin: left; animation: home-opening-progress var(--duration-impact) linear both; }
+@keyframes home-opening-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .home-opening-stamp {
   position: absolute;
   top: 50%;

@@ -6,6 +6,10 @@ Tests : `*.test.ts` = tests unitaires (Vitest) ; `e2e/…` = tests de bout en bo
 
 Mise à jour : 2026-11-21.
 
+Recette de l’accueil fusionné (`34753e3`) le 2026-11-21 : lint, types, build,
+734 tests Vitest et 97 tests Playwright réussis sur [GitHub Actions](https://github.com/devzr24/typing-race/actions/runs/44880415018).
+Le déploiement automatique a réussi et `/api/health` a confirmé ce commit, la base et les migrations.
+
 Lot UI 7 « Accueil » (ADR 0027), vérifié le 2026-11-21 : lint, types, 731 tests Vitest, build et
 94 tests Playwright réussis (base QA locale), dont l'accessibilité axe en clair et en sombre ; le test de
 performance de la piste, sensible à la charge de la machine (48 images/s lors du passage complet), a réussi
@@ -30,8 +34,8 @@ dans « En attente de » (COURSE-09), « toi » au lieu de « vous » sur la pis
 
 | Statut | Nombre |
 |---|---|
-| Complet | 84 |
-| Partiel | 6 |
+| Complet | 82 |
+| Partiel | 8 |
 | Non fait | 0 |
 | **Total** | **90** |
 
@@ -43,7 +47,7 @@ dans « En attente de » (COURSE-09), « toi » au lieu de « vous » sur la pis
 | TECH-02 | complet | `tsconfig.json`, `eslint.config.ts` | CI : `npm run lint`, `npm run typecheck` | Aucun fichier `.js`/`.jsx` suivi par Git ; `strict: true`. `no-explicit-any` et `ban-ts-comment` sont en erreur par héritage de `eslint-config-next/typescript` (recommandé de typescript-eslint) ; aucun `any`, `@ts-ignore` ni `@ts-expect-error` dans le code écrit à la main. Le client Prisma généré (`src/generated/`, ignoré par Git et par ESLint) en contient. |
 | TECH-03 | complet | `src/app/globals.css` | — | Tailwind CSS 4. |
 | TECH-04 | complet | `prisma/schema.prisma`, `prisma/migrations/`, `prisma/seed.ts`, `prisma/corpus/` | `src/server/migrate.test.ts`, `src/server/corpus.test.ts`, `src/server/seed.test.ts` | PostgreSQL + Prisma 7, migrations versionnées et appliquées au démarrage (ADR 0008). Seed idempotent (`npm run db:seed`, lancé au démarrage sur Railway, ADR 0013) : 20 extraits du domaine public et environ 1000 mots par langue, comptes de démonstration `demo` et `demo2`. Historique de démonstration : 12 courses terminées de `demo` et `demo2` contre des bots sur 30 jours (valeurs à graine, records cohérents), créé une seule fois et jamais si un compte de démonstration a déjà des résultats. |
-| TECH-05 | partiel | `deploy/`, `.github/workflows/deploy.yml`, `server.ts`, `src/server/env.ts`, `src/server/migrate.ts` | `src/server/env.test.ts`, `src/server/migrate.test.ts`, `/api/health` | VPS Ubuntu 24.04 (ADR 0026, remplace ADR 0001) : Caddy (HTTPS Let's Encrypt), systemd, PostgreSQL en conteneur dédié. En ligne sur https://keyclue.duckdns.org le 20 novembre 2026 (`/api/health` : base et migrations OK, WebSocket vérifié). Connexions GitHub et Discord vérifiées en production (Discord : émetteur `https://discord.com` déclaré dans `src/auth.ts`). **Manque** : premier déploiement automatique à vérifier. |
+| TECH-05 | complet | `deploy/`, `.github/workflows/deploy.yml`, `server.ts`, `src/server/env.ts`, `src/server/migrate.ts` | `src/server/env.test.ts`, `src/server/migrate.test.ts`, `/api/health` | VPS Ubuntu 24.04 (ADR 0026) avec Caddy, HTTPS Let's Encrypt, systemd et PostgreSQL. Connexions GitHub et Discord et WebSocket vérifiés le 20 novembre 2026. [Déploiement automatique de `34753e3`](https://github.com/devzr24/typing-race/actions/runs/44881016459) réussi le 21 novembre après la CI de `master`. `/api/health` a confirmé le commit, la base et les migrations. |
 | TECH-06 | complet | `server.ts`, `src/server/room-socket.ts`, `src/server/realtime.ts`, `src/server/race-runtime.ts` | `e2e/room.spec.ts`, `src/server/race-runtime.test.ts` | Socket.IO sur le serveur Node (ADR 0002), participants et progression de course diffusés ; événements de course typés et entrées validées par Zod. |
 | TECH-07 | complet | `src/lib/auth/schemas.ts`, `src/lib/rooms/schemas.ts`, `src/i18n/schemas.ts` | `src/lib/auth/schemas.test.ts`, `src/lib/rooms/schemas.test.ts`, `src/i18n/schemas.test.ts` | Zod 4 sur toutes les entrées actuelles : actions serveur (authentification, salles, langue et thème), `authorize` des fournisseurs `credentials` et `guest`, message Socket.IO `room:watch`, code de salle dans l'URL (`/rooms/[code]`). Paramètre `next` de `/login` et `/register` validé par `safeNextPath` (`src/lib/routes.ts`, testé dans `src/lib/routes.test.ts`, ADR 0023). Les schémas renvoient des codes `ErrorCode`. Seule route API maison : `/api/health`, sans entrée. Chaque nouvelle entrée devra avoir son schéma. |
 | TECH-08 | complet | — | — | Aucun service externe payant. GitHub et Discord OAuth, DuckDNS et Let's Encrypt sont gratuits ; le VPS est à la charge de l'étudiant. |
@@ -184,7 +188,7 @@ dans « En attente de » (COURSE-09), « toi » au lieu de « vous » sur la pis
 
 | ID | Statut | Fichiers principaux | Tests associés | Notes et choix |
 |---|---|---|---|---|
-| PERF-01 | partiel | `src/app/`, `docs/adr/0020-piste-en-canvas.md` | Lighthouse 13.6.0 (mesures locales du 13 novembre 2026) | Mesures antérieures à la refonte (lot 4 : anciens effets supprimés) ; à refaire au lot 10. Build Next.js 16.4.6 sur boucle locale. Trois passages mobiles et un passage bureau à 100 dans les quatre catégories. Les mesures antérieures sur une autre machine donnaient une médiane mobile de 88 à 89. Vérifier le seuil de 90 sur l’URL finale. |
+| PERF-01 | partiel | `src/app/layout.tsx`, `src/components/home/` | Lighthouse 13.6.0, Chrome, préréglages mobile et ordinateur | Mesures du 21 novembre 2026 sur l’accueil HTTPS (`34753e3`). Performance : 65 sur mobile et 82 sur ordinateur. Accessibilité, bonnes pratiques et SEO : 100 dans les deux préréglages. Les chargements de polices et d’images et les animations de démarrage ont été ajustés. Seuil de 90 à confirmer sur la version optimisée déployée. |
 | PERF-02 | complet | `src/server/race-runtime.ts`, `src/server/room-socket.ts`, `src/app/rooms/[code]/typing-zone.tsx`, `src/lib/race/input-batcher.ts` | `src/server/race-runtime.test.ts`, `src/lib/race/input-batcher.test.ts` | Tampon client : au plus un paquet de 20 caractères toutes les 100 ms, ordre et séquence croissante ; serveur inchangé. Tests à fausses minuteries. |
 | PERF-03 | complet | `src/app/rooms/[code]/race-track.tsx`, `src/app/rooms/[code]/track-canvas.ts`, `src/app/rooms/[code]/chase-scene.tsx`, `src/app/rooms/[code]/typing-zone.tsx`, `src/lib/race/typing-state.ts`, `src/app/globals.css`, `docs/adr/0020-piste-en-canvas.md` | `e2e/perf.spec.ts` (local, hors CI), `e2e/race.spec.ts` (canvas dessiné) | Mesure locale, build de production, 30 coureurs (29 bots), CPU ×4, piste à l'écran, souris en mouvement, composition GPU activée comme dans un navigateur ordinaire : **51,7–54,7 img/s, 20 passages sur 20 ≥ 50** (avant : 41–48). Sans GPU (Chromium headless par défaut) : 49–50 (avant : 35–41). Les points des coureurs sont dessinés dans **un seul canvas** une fois par état reçu (ADR 0020) ; lignes et textes restent en DOM (liste textuelle pour les lecteurs d'écran). Écartés après mesure : interpolation (−13 à −18 img/s), `OffscreenCanvas` dans un Worker, un canvas par barre. Acquis précédents : magasin externe des états de course, textes %/MPM à 2 Hz, lignes isolées (`contain`), effets figés pendant la course. Le test `e2e/perf.spec.ts` n'est plus en `fixme`. | La vérification locale du 13 novembre 2026 avec les repères et le damier a également passé le seuil de 50 images/s.
 
@@ -210,7 +214,7 @@ dans « En attente de » (COURSE-09), « toi » au lieu de « vous » sur la pis
 | Livrable | Statut | Notes |
 |---|---|---|
 | Dépôt GitHub et historique régulier | partiel | https://github.com/devzr24/typing-race : une branche et une pull request par feature, commits Conventional Commits, fusions par commit de fusion. **Manque** : accès de l'enseignant à confirmer. |
-| URL de production | partiel | https://keyclue.duckdns.org (VPS, ADR 0026). Accueil, `/api/health`, Socket.IO et connexions GitHub et Discord vérifiés le 20 novembre 2026. |
+| URL de production | complet | https://keyclue.duckdns.org (VPS, ADR 0026). Accueil HTTPS et `/api/health` vérifiés le 21 novembre 2026 sur `34753e3`. Socket.IO et connexions GitHub et Discord vérifiés le 20 novembre. |
 | `README.md` | complet | Présentation, captures d'écran (`docs/captures/`), technologies, installation avec PostgreSQL via Docker Compose, variables d'environnement, commandes de tests, comptes de démonstration. |
 | `docs/ARCHITECTURE.md` | complet | Version finale : vue d'ensemble, modèle de données, machine à états, événements et flux temps réel d'une course, gestion des bots, liste des ADR (temps réel : ADR 0002 ; bots : ADR 0015 et 0018). |
 | `docs/EXIGENCES.md` | complet | Ce fichier. |

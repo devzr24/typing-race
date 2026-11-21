@@ -36,6 +36,9 @@ test.describe("DES-06 — mobile tactile", () => {
     await page.goto("/rooms");
     await expect(page.getByRole("heading", { name: "Salles publiques", exact: true })).toBeVisible();
     await expectNoHorizontalScroll(page);
+    await page.goto("/page-inconnue-e2e");
+    await expect(page.getByRole("heading", { name: "Cette page a disparu", exact: true })).toBeVisible();
+    await expectNoHorizontalScroll(page);
     await prepareRace(page, { wordCount: 40, botLevels: ["NOOB"] });
     await expect(page.getByRole("heading", { name: "Participants (2)", exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Lancer l'affaire", exact: true })).toBeVisible();
@@ -99,6 +102,10 @@ test.describe("DES-06 — mobile tactile", () => {
     await expectNoHorizontalScroll(page);
     await page.getByRole("table").getByRole("link").first().click();
     await expect(page.getByRole("region", { name: "Classement complet" })).toBeVisible();
+    await expectNoHorizontalScroll(page);
+    await page.goto("/invite/invitation-invalide");
+    await expect(page.getByRole("heading", { name: "Convocation — invitation à une salle", exact: true })).toBeVisible();
+    await expect(page.getByText(/Ce lien d’invitation est invalide/)).toBeVisible();
     await expectNoHorizontalScroll(page);
   });
 });
