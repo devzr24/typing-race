@@ -9,10 +9,17 @@ async function continueAsGuest(page: Page, pseudo = "invite-e2e") {
   await page.getByLabel("Pseudo temporaire").fill(pseudo);
   await page.getByRole("button", { name: "Continuer en invité" }).click();
   await expect(page).toHaveURL("/");
-  await expect(page.getByRole("banner").getByText("(invité)")).toBeVisible();
+  await page.getByRole("banner").getByRole("button", { name: pseudo, exact: true }).click();
+  const account = page.getByRole("region", { name: "Menu de compte", exact: true });
+  await expect(account.getByText("(invité)", { exact: true })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(account).toBeHidden();
 }
 
 async function registerHost(page: Page) {
+  // Chaque hôte a sa propre adresse de test, y compris lors des relances.
+  const octet = () => Math.floor(Math.random() * 254) + 1;
+  await page.setExtraHTTPHeaders({ "x-forwarded-for": `10.25.${octet()}.${octet()}` });
   await page.goto("/register");
   await page.getByLabel("Nom d'utilisateur", { exact: true }).fill(`hote-${crypto.randomUUID().slice(0, 18)}`);
   await page.getByLabel("Mot de passe", { exact: true }).fill("Password-e2e-123");
@@ -305,16 +312,19 @@ test("explorateur en direct : une salle publique créée est rejointe par la par
 });
 
 test("langue et thème : choix appliqués et mémorisés", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("lang", "fr");
 
-  await page.getByLabel("Langue").selectOption("en");
-  await expect(page.getByText("Log in with an account to create a room.")).toBeVisible();
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
+  await page.getByRole("button", { name: "Langue Français" }).click();
+  await page.getByRole("group", { name: "Langue", exact: true }).getByRole("button", { name: "English" }).click();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
 
-  await page.getByRole("button", { name: "Settings", exact: true }).click();
-  await page.getByLabel("Theme").selectOption("dark");
+  await page.getByRole("button", { name: "Theme System" }).click();
+  await page.getByRole("group", { name: "Theme", exact: true }).getByRole("button", { name: "Dark", exact: true }).click();
   await expect(page.locator("html")).toHaveClass(/\bdark\b/);
+  await expect.poll(async () => (await page.context().cookies()).find(({ name }) => name === "theme")?.value).toBe("dark");
 
   // Après rechargement : la langue et le thème sont conservés, sans flash (classe rendue par le serveur).
   await page.reload();

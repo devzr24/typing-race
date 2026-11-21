@@ -83,6 +83,7 @@ test("profil modifié sans reconnexion puis historique d’une course", async ({
   await tabs.getByRole("link", { name: "Profil", exact: true }).click();
   await expect(tabs.getByRole("link", { name: "Profil", exact: true })).toHaveAttribute("aria-current", "page");
   const name = `joueur-${crypto.randomUUID().slice(0, 8)}`;
+  const accountButton = header.getByRole("button", { name, exact: true });
   await edit.click();
   const dialog = page.getByRole("dialog", { name: "Mettre à jour ma carte" });
   const nickname = dialog.getByLabel("Pseudonyme d’affichage", { exact: true });
@@ -104,14 +105,13 @@ test("profil modifié sans reconnexion puis historique d’une course", async ({
   await expect(dialog).not.toBeVisible();
   await expect(edit).toBeFocused();
   await expect(card.getByText(name, { exact: true })).toBeVisible();
-  await expect(header.getByText(name, { exact: true })).toBeVisible();
+  await expect(accountButton).toBeVisible();
   await expect(card.locator('img[src^="/api/avatars/"]')).toBeVisible();
-  // L'en-tête contient aussi le logo de Kei : on cible l'avatar par son adresse.
-  const avatar = header.locator('img[src*="/api/avatars/"]');
+  const avatar = accountButton.locator("img");
   await expect(avatar).toHaveAttribute("src", /(?:\/|%2F)api(?:\/|%2F)avatars(?:\/|%2F)/);
   await expect.poll(() => avatar.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
   await page.reload();
-  await expect(header.getByText(name, { exact: true })).toBeVisible();
+  await expect(accountButton).toBeVisible();
 
   // Configuration de course courte identique au helper startShortRace de race.spec.ts.
   await page.goto("/");

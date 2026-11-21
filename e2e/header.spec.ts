@@ -28,19 +28,13 @@ for (const locale of ["fr-FR", "en-US"]) {
           await expect(navigation).toBeHidden();
           await expect(menu).toBeVisible();
           await expect(menu).toHaveAccessibleName("Menu");
-          if (width === 360) {
-            const login = header.getByRole("link", { name: french ? "Connexion" : "Log in", exact: true });
-            const boxes = await Promise.all([logo.boundingBox(), menu.boundingBox(), login.boundingBox()]);
-            expect(boxes.every(Boolean)).toBe(true);
-            const centers = boxes.map((box) => box!.y + box!.height / 2);
-            expect(Math.max(...centers) - Math.min(...centers)).toBeLessThanOrEqual(1);
-            await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-          }
+          const dialog = page.getByRole("dialog", { name: "Menu", exact: true });
+          const login = dialog.getByRole("link", { name: french ? "Connexion" : "Log in", exact: true });
           await menu.focus();
           await page.keyboard.press("Enter");
           await expect(menu).toHaveAttribute("aria-expanded", "true");
-          // Échap est écouté par la navigation : le focus doit y être.
-          await navigation.getByRole("link").first().focus();
+          await expect(login).toBeVisible();
+          await expect(dialog.getByRole("button", { name: french ? "Langue Français" : "Language English" })).toBeVisible();
           await page.keyboard.press("Escape");
           await expect(menu).toHaveAttribute("aria-expanded", "false");
           await expect(menu).toBeFocused();
@@ -48,9 +42,13 @@ for (const locale of ["fr-FR", "en-US"]) {
         } else {
           await expect(menu).toBeHidden();
           await expect(navigation).toBeVisible();
+          await expect(header.getByRole("link", { name: french ? "Connexion" : "Log in", exact: true })).toBeVisible();
         }
-        await expect(navigation.getByRole("combobox", { name: french ? "Langue" : "Language" })).toBeVisible();
         const play = navigation.getByRole("link", { name: french ? "Jouer" : "Play", exact: true });
+        if (width >= 768) {
+          await play.hover();
+          await expect.poll(() => play.evaluate((element) => getComputedStyle(element, "::after").opacity)).toBe("0.4");
+        }
         await play.focus();
         await page.keyboard.press("Enter");
         await expect(page).toHaveURL("/rooms");
@@ -59,8 +57,67 @@ for (const locale of ["fr-FR", "en-US"]) {
           await menu.click();
         }
         await expect(play).toHaveAttribute("aria-current", "page");
+        if (width >= 768) {
+          await expect.poll(() => play.evaluate((element) => getComputedStyle(element, "::after").opacity)).toBe("1");
+        }
         await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       });
+    }
+  });
+}
+
+for (const width of [360, 768, 1280]) {
+  test(`compte à ${width} px : navigation, réglages et déconnexion`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 740 });
+    const octet = () => Math.floor(Math.random() * 254) + 1;
+    await page.setExtraHTTPHeaders({ "x-forwarded-for": `10.${octet()}.${octet()}.${octet()}` });
+    await page.goto("/register");
+    const name = `ag-${crypto.randomUUID().slice(0, 12)}`;
+    await page.getByLabel("Nom d'utilisateur", { exact: true }).fill(name);
+    await page.getByLabel("Mot de passe", { exact: true }).fill("Keyclue-e2e-9!R7vQ2");
+    await page.getByRole("button", { name: "Créer mon compte", exact: true }).click();
+    await expect(page).toHaveURL("/");
+
+    const mobile = width < 768;
+    const header = page.getByRole("banner");
+    const toggle = header.getByRole("button", { name: mobile ? "Menu" : name, exact: true });
+    const panel = mobile ? page.getByRole("dialog", { name: "Menu" }) : page.getByRole("region", { name: "Menu de compte" });
+    await expect(panel).toBeHidden();
+    await toggle.focus();
+    await page.keyboard.press("Enter");
+    await expect(panel).toBeVisible();
+    await expect(panel).toBeInViewport();
+    await expect(panel.getByText(name, { exact: true })).toBeVisible();
+    await expect(panel.getByRole("link", { name: "Mon dossier", exact: true })).toBeVisible();
+    await expect(panel.getByRole("group", { name: "Réglages" })).toBeVisible();
+    const logout = panel.getByRole("button", { name: "Se déconnecter", exact: true });
+    await expect(logout).toBeVisible();
+    if (mobile) {
+      const close = panel.getByRole("button", { name: "Fermer le menu" });
+      await expect(close).toBeFocused();
+      await page.keyboard.press("Tab");
+      await expect(panel.getByRole("link", { name: "Jouer", exact: true })).toBeFocused();
+      await page.locator("header a[href='/']").evaluate((element) => (element as HTMLElement).focus());
+      await expect(panel.getByRole("link", { name: "Jouer", exact: true })).toBeFocused();
+    } else {
+      await expect(panel).toBeFocused();
+    }
+    await page.keyboard.press("Escape");
+    await expect(panel).toBeHidden();
+    await expect(toggle).toBeFocused();
+
+    await toggle.click();
+    if (mobile) await page.mouse.click(5, 100);
+    else await page.getByRole("heading", { level: 1 }).click();
+    await expect(panel).toBeHidden();
+    await toggle.click();
+    await logout.click();
+    await expect(panel).toBeHidden();
+    if (mobile) {
+      await toggle.click();
+      await expect(panel.getByRole("link", { name: "Connexion", exact: true })).toBeVisible();
+    } else {
+      await expect(header.getByRole("link", { name: "Connexion", exact: true })).toBeVisible();
     }
   });
 }
