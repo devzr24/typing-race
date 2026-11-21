@@ -23,7 +23,7 @@ Règles communes :
 | 3 | `fix/room-zone-de-frappe` | La zone de frappe montre ce que l'on tape | Petit | — | Fusionné (PR #47) |
 | 4 | `feat/ui-resultats-pages` | Résultats découpés en pages, même visuel | Moyen | 0025 | Fait (PR #50) |
 | 5 | `feat/auth-formulaires` | Afficher/masquer le mot de passe, mots de passe courants refusés | Petit | — | Fait |
-| 6 | `feat/room-clarte` | Salle et liste des salles : états, hôte, fermeture, vocabulaire | Moyen | 0026 (vocabulaire) | À faire |
+| 6 | `feat/room-clarte` | Salle et liste des salles : états, hôte, fermeture (vocabulaire reporté) | Moyen | — | Fait, sans le vocabulaire (reporté après le lot UI 7) |
 | 7 | `feat/ui-accueil` | Refonte de l'accueil (audit d'abord) | Moyen | selon audit | Dernier |
 
 ## Sessions et parallélisme
@@ -136,7 +136,15 @@ Tests : Vitest (liste), Playwright (afficher/masquer au clavier).
 - Liste des salles : salles joignables d'abord ; salle en course grisée avec « Tu pourras
   entrer aux résultats ». Message du code : « Une course est en cours dans cette salle,
   réessaie dans un moment » au lieu de « n'accepte plus ».
-- Vocabulaire unique (salle / course, ou affaire / manche) : choix de l'utilisateur, ADR 0026.
+- Vocabulaire unique (salle / course, ou affaire / manche) : choix de l'utilisateur. **Reporté après le lot UI 7**
+  (ADR 0027), qui réécrit des textes partout ; le numéro 0026 est pris par l'hébergement VPS, l'ADR du vocabulaire
+  prendra le prochain numéro libre.
+
+Statut (2026-11-21) : fait sans le vocabulaire. Confirmation avant « Fermer la salle » déjà livrée (PR #55).
+Ajouts tirés de l'audit `audit-accueil.md` : point 4 (`/rooms` : une seule couche de titre, ligne d'aide + lien pour
+le visiteur et l'invité au lieu de « Créer une salle ») et point 6 (fiches de salle compactes, niveaux de bots
+dédupliqués, case spectateur seulement si la salle est pleine). Tests : `src/lib/rooms/lobby-clarte.test.ts`,
+`e2e/room-clarte.spec.ts`.
 
 ## Lot 7 — Accueil
 
