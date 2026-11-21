@@ -31,6 +31,7 @@
   --duration-quick: 200ms;
   --duration-scene: 320ms;
   --duration-impact: 600ms;
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
@@ -772,6 +773,88 @@ html.fx-off .text-link svg { transform: none; }
   color: var(--color-paper-ink);
 }
 .dossier-tab:is([aria-current="page"], [aria-selected="true"], [aria-pressed="true"])::before { background: var(--color-paper); }
+
+/* Lot UI 6 — Dossier */
+.detective-stage { perspective: 900px; }
+.detective-tilt { transition: transform var(--duration-quick) var(--ease); }
+.detective-stage[data-editing] .detective-tilt,
+html.fx-off .detective-tilt {
+  transform: none !important;
+  transition: none;
+}
+
+.detective-card {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  border-top: 0.625rem solid var(--color-paper-ink);
+}
+
+.detective-photo > :is(img, span) {
+  width: clamp(4.5rem, 22vw, 7rem);
+  height: clamp(5.5rem, 27vw, 8.5rem);
+  background: color-mix(in oklab, currentColor 10%, transparent);
+  object-fit: cover;
+  object-position: top;
+}
+
+.detective-reflection {
+  display: none;
+  position: absolute;
+  inset: -20% -60%;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  background: linear-gradient(105deg, transparent 40%,
+    color-mix(in oklab, var(--color-cyan) 35%, transparent) 47%,
+    color-mix(in oklab, var(--color-cercle) 30%, transparent) 53%, transparent 60%);
+  transform: translateX(var(--detective-reflection-x, -100%));
+  transition: transform var(--duration-quick) var(--ease);
+}
+
+@media (any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html:not(.fx-off) .detective-stage:not([data-editing]) .detective-reflection { display: block; }
+}
+
+.detective-grade[data-entered] { animation: stamp-hit var(--duration-impact) var(--ease-spring) both; }
+@keyframes stamp-hit {
+  0% { opacity: 0; transform: rotate(-6deg) scale(2.6); }
+  55% { opacity: 1; transform: scale(0.92); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes detective-grade-fade { from { opacity: 0; } to { opacity: 1; } }
+/* Ce fondu de repli prend le pas sur la coupure globale des animations. */
+html.fx-off .detective-grade[data-entered] {
+  animation: detective-grade-fade var(--duration-instant) var(--ease) both !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .detective-tilt { transform: none !important; }
+  .detective-grade[data-entered] {
+    animation: detective-grade-fade var(--duration-instant) var(--ease) both !important;
+  }
+}
+
+.detective-progress {
+  clip-path: polygon(0 0, 100% 0, max(0%, calc(100% - 0.75rem * tan(12deg))) 100%, 0 100%);
+}
+
+.detective-edit { --color-cyan: var(--color-paper-ink); }
+.detective-dialog {
+  margin: auto;
+  width: calc(100% - 2rem);
+  max-width: 36rem;
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  border: 0;
+  background: transparent;
+  padding: 0;
+}
+
+.detective-photo-button:is(:hover, [data-dragging]):not(:disabled) {
+  border-color: var(--color-cyan);
+  background: color-mix(in oklab, var(--color-cyan) 12%, transparent);
+}
+.detective-photo-button[data-invalid] { border-color: var(--color-alert); }
 }
 
 html.fx-off *,
