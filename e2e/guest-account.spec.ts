@@ -24,10 +24,8 @@ async function registerAccount(page: Page) {
 
 test("invité → inscription avec retour aux salles → création d’une salle", async ({ page }) => {
   await enterAsGuest(page);
-  const creation = page.getByRole("region", { name: "Nouvelle salle", exact: true });
-  await expect(creation.getByText("Tu joues en invité. Crée un compte pour ouvrir une salle.", { exact: true })).toBeVisible();
-  await expect(creation.getByRole("link", { name: "Se connecter", exact: true })).toHaveAttribute("href", "/login?next=%2Frooms");
-  await creation.getByRole("link", { name: "Créer un compte", exact: true }).click();
+  await expect(page.getByText("Tu joues en invité. Crée un compte pour ouvrir une salle.", { exact: true })).toBeVisible();
+  await page.getByRole("main").getByRole("link", { name: "Créer un compte", exact: true }).click();
   await expect(page).toHaveURL("/register?next=%2Frooms");
   await expect(page.getByRole("heading", { name: "Créer un compte", exact: true })).toBeVisible();
   await registerAccount(page);
@@ -56,7 +54,6 @@ test("compte sans course → bienvenue à l’accueil", async ({ page }) => {
   await page.goto("/register");
   const username = await registerAccount(page);
   await expect(page).toHaveURL("/");
-  const heading = page.getByRole("heading", { level: 1 });
-  await expect(heading).toContainText(`Bienvenue, ${username}.`);
-  await expect(heading).not.toContainText("Bon retour");
+  await expect(page.getByText(`Bienvenue, ${username}.`, { exact: true })).toBeVisible();
+  await expect(page.getByText("Bon retour", { exact: false })).toHaveCount(0);
 });

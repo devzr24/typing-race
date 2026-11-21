@@ -20,7 +20,7 @@ test.describe("DES-06 — mobile tactile", () => {
     test.setTimeout(60000);
     await page.goto("/");
     expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(true);
-    await expect(page.getByRole("button", { name: "Faire une course", exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Faire une course", exact: true }).first()).toBeVisible();
     await expect(page.getByRole("button", { name: "Rejoindre", exact: true })).toBeVisible();
     await expectNoHorizontalScroll(page);
     await page.getByRole("button", { name: "Menu", exact: true }).click();
@@ -60,7 +60,7 @@ test.describe("DES-06 — mobile tactile", () => {
     await page.getByLabel("Mot de passe", { exact: true }).fill("Password-e2e-123");
     await page.getByRole("button", { name: "Créer mon compte", exact: true }).click();
     await expect(page).toHaveURL("/");
-    await expect(page.getByRole("button", { name: "Faire une course", exact: true })).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole("button", { name: "Faire une course", exact: true }).first()).toBeInViewport({ ratio: 1 });
     const join = page.getByRole("button", { name: "Rejoindre", exact: true });
     await join.scrollIntoViewIfNeeded();
     await expect(join).toBeInViewport({ ratio: 1 });
@@ -74,6 +74,7 @@ test.describe("DES-06 — mobile tactile", () => {
     await expect(menu).toHaveAttribute("aria-expanded", "false");
     await expect(menu).toBeFocused();
 
+    await page.goto("/rooms");
     await page.getByRole("button", { name: "Créer une salle", exact: true }).click();
     await expect(page.getByText("En direct", { exact: true })).toBeVisible();
     const launch = page.getByRole("button", { name: "Lancer l'affaire", exact: true });

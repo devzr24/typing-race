@@ -65,7 +65,7 @@ test("profil modifié sans reconnexion puis historique d’une course", async ({
   await page.getByLabel("Mot de passe", { exact: true }).fill("Password-e2e-123");
   await page.getByRole("button", { name: "Créer mon compte" }).click();
   await expect(page).toHaveURL("/");
-  await expect(page.getByText("Termine une première course pour ouvrir ton dossier de records.", { exact: true })).toBeVisible();
+  await expect(page.getByText(/^Bienvenue, /)).toBeVisible();
 
   const header = page.getByRole("banner");
   await header.getByRole("link", { name: "Mon dossier", exact: true }).click();
@@ -114,7 +114,7 @@ test("profil modifié sans reconnexion puis historique d’une course", async ({
   await expect(accountButton).toBeVisible();
 
   // Configuration de course courte identique au helper startShortRace de race.spec.ts.
-  await page.goto("/");
+  await page.goto("/rooms");
   await page.getByRole("button", { name: "Créer une salle" }).click();
   await expect(page.getByText("En direct", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: /Ajouter .*bot Impossible/ }).click();
@@ -150,7 +150,7 @@ test("profil modifié sans reconnexion puis historique d’une course", async ({
   await page.goto("/dossier");
   const bestWpm = await page.getByText("Meilleur MPM", { exact: true }).locator("..").locator("dd").innerText();
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText(`Bon retour, ${name}.`);
-  await expect(page.getByText("Dernier record", { exact: true })).toBeVisible();
-  await expect(page.getByText(`${bestWpm} MPM`, { exact: true })).toBeVisible();
+  await expect(page.getByText(`Bon retour, ${name}.`, { exact: true })).toBeVisible();
+  // La carte de détective de l'accueil montre le vrai record (ADR 0027).
+  await expect(page.getByRole("region", { name: "La carte de détective" }).getByText(`${bestWpm} MPM`, { exact: true })).toBeVisible();
 });
