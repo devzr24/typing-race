@@ -282,7 +282,7 @@ export const fr = {
   },
   race: {
     chase: "Poursuite", caseName: "Affaire", observer: "Vue observateur", finishLine: "Ligne d’arrivée", progress: "Progression",
-    track: "Piste de course", you: "vous", inputLabel: "Zone de frappe",
+    track: "Piste de course", you: "toi", inputLabel: "Zone de frappe",
     mpm: "MPM", netMpm: "MPM net", accuracy: "Précision",
     keyboardRecommended: "Clavier physique recommandé",
     provisional: "Résultat provisoire", abandon: "Abandonner", cancel: "Annuler",

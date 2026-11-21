@@ -117,7 +117,7 @@ test("COURSE-08 — reprendre après rechargement conserve la progression et per
   await page.getByRole("button", { name: "Enregistrer la configuration" }).click();
   await launchRace(page);
   const self = page.getByRole("region", { name: "Piste de course" }).getByRole("listitem")
-    .filter({ has: page.getByText("vous", { exact: true }) });
+    .filter({ has: page.getByText("toi", { exact: true }) });
   const input = page.getByLabel("Zone de frappe", { exact: true });
   const raceText = page.getByRole("region", { name: "Texte de la course" });
   const text = await raceText.innerText();
@@ -199,7 +199,7 @@ test("BONUS-03 — annonce du bonus au joueur retardataire", async ({ page }) =>
   await prepareRace(page, { wordCount: 100, bonusesEnabled: true });
   await launchRace(page);
   const track = page.getByRole("region", { name: "Piste de course" });
-  const self = track.getByRole("listitem").filter({ has: page.getByText("vous", { exact: true }) });
+  const self = track.getByRole("listitem").filter({ has: page.getByText("toi", { exact: true }) });
   const bot = track.getByRole("listitem").filter({ has: page.getByText("bot", { exact: true }) });
   const text = await page.getByRole("region", { name: "Texte de la course" }).innerText();
   await page.getByLabel("Zone de frappe", { exact: true }).focus();
@@ -231,7 +231,7 @@ test("coller et déposer ne font pas progresser le joueur", async ({ page }) => 
     return [paste, drop, beforeInput].map((event) => !element.dispatchEvent(event));
   }, text);
   expect(prevented).toEqual([true, true, true]);
-  const self = page.getByRole("region", { name: "Piste de course" }).getByRole("listitem").filter({ has: page.getByText("vous", { exact: true }) });
+  const self = page.getByRole("region", { name: "Piste de course" }).getByRole("listitem").filter({ has: page.getByText("toi", { exact: true }) });
   await expect(self).toContainText(/0\s*%/);
   // Une frappe suivante part toujours du premier caractère.
   await input.focus();

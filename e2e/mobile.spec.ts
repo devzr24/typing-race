@@ -121,7 +121,7 @@ test.describe("DES-06 — fenêtre étroite avec pointeur précis", () => {
     await input.focus();
     await page.keyboard.type(text.slice(0, 10), { delay: 50 });
     const self = page.getByRole("region", { name: "Piste de course" }).getByRole("listitem")
-      .filter({ has: page.getByText("vous", { exact: true }) });
+      .filter({ has: page.getByText("toi", { exact: true }) });
     await expect(self.getByText(/^[1-9]\d*\s*%$/)).toBeVisible();
     await expect(self.getByText("En course", { exact: true })).toBeVisible();
     await expectNoHorizontalScroll(page);
