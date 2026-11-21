@@ -65,11 +65,20 @@ test("profil modifié sans reconnexion puis historique d’une course", async ({
   await page.getByLabel("Mot de passe", { exact: true }).fill("Password-e2e-123");
   await page.getByRole("button", { name: "Créer mon compte" }).click();
   await expect(page).toHaveURL("/");
-  await expect(page.getByText("Termine une première course pour ouvrir ton dossier de records.", { exact: true })).toBeVisible();
+  await expect(page.getByText(/^Bienvenue, /)).toBeVisible();
 
   const header = page.getByRole("banner");
-  await header.getByRole("link", { name: "Mon dossier", exact: true }).click();
-  await expect(header.getByRole("link", { name: "Mon dossier", exact: true })).toHaveAttribute("aria-current", "page");
+  const menu = header.getByRole("button", { name: "Menu", exact: true });
+  const drawer = page.getByRole("dialog", { name: "Menu", exact: true });
+  const profile = drawer.getByRole("link", { name: "Mon dossier", exact: true });
+  await menu.click();
+  await profile.click();
+  await expect(page).toHaveURL("/dossier");
+  await expect(drawer).toBeHidden();
+  await menu.click();
+  await expect(profile).toHaveAttribute("aria-current", "page");
+  await page.keyboard.press("Escape");
+  await expect(drawer).toBeHidden();
   const card = page.getByRole("article", { name: "Carte de détective" });
   const edit = card.getByRole("button", { name: "Modifier ma carte" });
   await expect(edit).toBeVisible();
@@ -114,7 +123,7 @@ test("profil modifié sans reconnexion puis historique d’une course", async ({
   await expect(accountButton).toBeVisible();
 
   // Configuration de course courte identique au helper startShortRace de race.spec.ts.
-  await page.goto("/");
+  await page.goto("/rooms");
   await page.getByRole("button", { name: "Créer une salle" }).click();
   await expect(page.getByText("En direct", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: /Ajouter .*bot Impossible/ }).click();
@@ -137,7 +146,8 @@ test("profil modifié sans reconnexion puis historique d’une course", async ({
   const persisted = page.getByRole("link", { name: "Ouvrir les résultats enregistrés" });
   await expect(persisted).toBeVisible({ timeout: 30000 });
   const resultUrl = await persisted.getAttribute("href");
-  await header.getByRole("link", { name: "Mon dossier", exact: true }).click();
+  await menu.click();
+  await profile.click();
   await tabs.getByRole("link", { name: "Archives", exact: true }).click();
   const rows = page.getByRole("table", { name: "Historique", exact: true }).locator("tbody tr");
   await expect(rows).toHaveCount(1);
@@ -150,7 +160,7 @@ test("profil modifié sans reconnexion puis historique d’une course", async ({
   await page.goto("/dossier");
   const bestWpm = await page.getByText("Meilleur MPM", { exact: true }).locator("..").locator("dd").innerText();
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText(`Bon retour, ${name}.`);
-  await expect(page.getByText("Dernier record", { exact: true })).toBeVisible();
-  await expect(page.getByText(`${bestWpm} MPM`, { exact: true })).toBeVisible();
+  await expect(page.getByText(`Bon retour, ${name}.`, { exact: true })).toBeVisible();
+  // La carte de détective de l'accueil montre le vrai record (ADR 0027).
+  await expect(page.getByRole("region", { name: "La carte de détective" }).getByText(`${bestWpm} MPM`, { exact: true })).toBeVisible();
 });

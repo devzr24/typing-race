@@ -9,8 +9,10 @@ async function audit(page: Page) {
   // Attend les polices et les éventuelles cartes avant le calcul des contrastes.
   await page.evaluate(async () => {
     await document.fonts.ready;
+    // Les scènes de l'accueil restent en pause hors écran, et le fil suit le défilement : on ne les attend pas.
     await Promise.all(document.getAnimations().filter((animation) =>
-      animation.effect?.getTiming().iterations !== Infinity,
+      animation.effect?.getTiming().iterations !== Infinity
+      && animation.playState === "running" && animation.timeline instanceof DocumentTimeline,
     ).map((animation) => animation.finished.catch(() => {})));
   });
   const results = await axe(page).analyze();

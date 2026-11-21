@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { OPENING_COOKIE } from "./src/lib/home/opening";
 
 // Port dédié aux tests, pour ne pas entrer en conflit avec `npm run dev` (3000).
 const PORT = Number(process.env.E2E_PORT ?? 3100);
@@ -16,6 +17,11 @@ export default defineConfig({
     trace: "retain-on-failure",
     // Les tests attendent les textes français ; la langue du navigateur décide sans cookie (I18N-02).
     locale: "fr-FR",
+    // L'écran d'ouverture de l'accueil (première visite) est déjà vu : e2e/home.spec.ts teste son apparition.
+    storageState: externalBaseURL ? undefined : {
+      cookies: [{ name: OPENING_COOKIE, value: "1", domain: "localhost", path: "/", expires: -1, httpOnly: false, secure: false, sameSite: "Lax" }],
+      origins: [],
+    },
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   // Serveur de production (server.ts : Next.js + Socket.IO) ; `npm run build` doit être fait avant.

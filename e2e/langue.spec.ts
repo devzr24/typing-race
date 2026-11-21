@@ -6,7 +6,7 @@ test.describe("navigateur en anglais", () => {
   test("sans cookie, la langue suit Accept-Language", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
-    await expect(page.getByText("Log in with an account to create a room.")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Every race is a case." })).toBeVisible();
   });
 
   test("le cookie de langue reste prioritaire", async ({ page, context, baseURL }) => {

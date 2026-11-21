@@ -167,7 +167,7 @@ test("le premier arrivé attend le second humain avant le rapport d'enquête", a
     await player.getByLabel("Pseudo temporaire").fill("second-e2e");
     await player.getByRole("button", { name: "Continuer en invité" }).click();
     await expect(player).toHaveURL("/");
-    await player.getByLabel("Rejoindre avec un code").fill(code);
+    await player.getByLabel("Tu as un code ?").fill(code);
     await player.getByRole("button", { name: "Rejoindre", exact: true }).click();
     await expect(player).toHaveURL(`/rooms/${code}`);
     await expect(host.getByRole("heading", { name: "Participants (2)" })).toBeVisible();

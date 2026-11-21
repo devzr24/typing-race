@@ -25,6 +25,7 @@ async function registerHost(page: Page) {
   await page.getByLabel("Mot de passe", { exact: true }).fill("Password-e2e-123");
   await page.getByRole("button", { name: "Créer mon compte" }).click();
   await expect(page).toHaveURL("/");
+  await page.goto("/rooms");
 }
 
 async function createRoom(page: Page): Promise<string> {
@@ -148,7 +149,7 @@ test("deux navigateurs : arrivée et départ visibles en direct chez l'hôte", a
 
   // Le joueur rejoint avec le code tapé en minuscules.
   await continueAsGuest(player, "joueur-e2e");
-  await player.getByLabel("Rejoindre avec un code").fill(code.toLowerCase());
+  await player.getByLabel("Tu as un code ?").fill(code.toLowerCase());
   await player.getByRole("button", { name: "Rejoindre" }).click();
   await expect(player).toHaveURL(`/rooms/${code}`);
 
@@ -179,7 +180,7 @@ test("configuration et décompte synchronisés dans deux navigateurs", async ({ 
     await registerHost(host);
     const code = await createRoom(host);
     await continueAsGuest(player, "course-e2e");
-    await player.getByLabel("Rejoindre avec un code").fill(code);
+    await player.getByLabel("Tu as un code ?").fill(code);
     await player.getByRole("button", { name: "Rejoindre", exact: true }).click();
     await expect(player).toHaveURL(`/rooms/${code}`);
     await expect(host.getByText("En direct", { exact: true })).toBeVisible();
@@ -221,7 +222,7 @@ test("deux joueurs terminent la même course et l’hôte la retrouve dans son h
     await registerHost(host);
     const code = await createRoom(host);
     await continueAsGuest(player, "course-historique");
-    await player.getByLabel("Rejoindre avec un code").fill(code);
+    await player.getByLabel("Tu as un code ?").fill(code);
     await player.getByRole("button", { name: "Rejoindre", exact: true }).click();
     await expect(player).toHaveURL(`/rooms/${code}`);
     await openRoomRules(host);
@@ -264,12 +265,11 @@ test("un invité ne peut pas créer de salle", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Créer une salle" })).toHaveCount(0);
   await expect(page.getByText("Tu joues en invité. Crée un compte pour ouvrir une salle.")).toBeVisible();
   await expect(page.getByRole("main").getByRole("link", { name: "Créer un compte", exact: true })).toHaveAttribute("href", "/register?next=%2Frooms");
-  await expect(page.getByRole("main").getByRole("link", { name: "Se connecter", exact: true })).toHaveAttribute("href", "/login?next=%2Frooms");
 });
 
 test("code de salle inexistant : message d'erreur clair", async ({ page }) => {
   await continueAsGuest(page);
-  await page.getByLabel("Rejoindre avec un code").fill("ZZZZZZ");
+  await page.getByLabel("Tu as un code ?").fill("ZZZZZZ");
   await page.getByRole("button", { name: "Rejoindre" }).click();
   // Le message est dans notre alerte (Next.js a aussi une zone role="alert" pour les changements de page).
   await expect(page.getByRole("main").getByRole("alert")).toHaveText("Aucune salle ne correspond à ce code.");

@@ -7,9 +7,8 @@ test.beforeEach(async ({ page }) => {
 
 test("visiteur sur l’accueil → partie rapide → invité → salle ou aucune salle", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Faire une course", exact: true }).click();
-  await expect(page.getByRole("main").getByRole("alert")).toHaveText("Connecte-toi ou continue en invité pour jouer.");
-  await page.getByRole("main").getByRole("link", { name: "Aller à la page de connexion" }).first().click();
+  // Le visiteur n'a pas de partie rapide à lancer : le bouton principal mène à la connexion, sans erreur.
+  await page.getByRole("link", { name: "Faire une course", exact: true }).first().click();
   await expect(page).toHaveURL("/login?next=%2Frooms");
   await expect(page.getByText("Une convocation vous attend : connectez-vous pour la rejoindre.")).toHaveCount(0);
   await page.getByRole("tab", { name: "Invité", exact: true }).click();

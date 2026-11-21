@@ -18,6 +18,7 @@ export async function prepareRace(page: Page, { wordCount = 10, capacity, botLev
   await page.getByLabel("Mot de passe", { exact: true }).fill("Password-e2e-123");
   await page.getByRole("button", { name: "Créer mon compte" }).click();
   await expect(page).toHaveURL("/");
+  await page.goto("/rooms");
   await page.getByRole("button", { name: "Créer une salle" }).click();
   await expect(page.getByText("En direct", { exact: true })).toBeVisible();
   if (capacity !== undefined) {
