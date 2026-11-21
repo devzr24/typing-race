@@ -15,7 +15,7 @@ import { prisma } from "@/lib/prisma";
 /** Les erreurs sont des codes, traduits par l'interface dans la langue choisie. */
 export type FormState = {
   error?: ErrorCode;
-  fieldErrors?: Partial<Record<"username" | "password" | "confirm" | "pseudo", ErrorCode>>;
+  fieldErrors?: Partial<Record<"username" | "password" | "pseudo", ErrorCode>>;
   values?: { username?: string; pseudo?: string };
 };
 
@@ -59,10 +59,9 @@ export async function loginWithPassword(_prev: FormState, formData: FormData): P
 export async function register(_prev: FormState, formData: FormData): Promise<FormState> {
   const username = normalizeUsername(field(formData, "username"));
   const password = field(formData, "password");
-  const confirm = field(formData, "confirm");
   const values = { username };
 
-  const parsed = registerSchema.safeParse({ username, password, confirm });
+  const parsed = registerSchema.safeParse({ username, password });
   if (!parsed.success) return { fieldErrors: authFieldErrors(parsed.error), values };
 
   if (!authRateLimiter.consume(`register:ip:${clientIp(await headers())}`, 5, 60 * 60_000)) {

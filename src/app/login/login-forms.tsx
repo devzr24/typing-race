@@ -5,6 +5,7 @@ import { useActionState } from "react";
 import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
+import { PasswordField } from "@/components/ui/password-field";
 import { useI18n } from "@/i18n/client";
 import { errorText, format } from "@/i18n/format";
 import type { ErrorCode } from "@/i18n/messages";
@@ -30,10 +31,9 @@ export function PasswordLoginForm({ next }: { next: string }) {
         defaultValue={state.values?.username}
         error={state.fieldErrors?.username && errorText(m, state.fieldErrors.username)}
       />
-      <Field
+      <PasswordField
         id="password"
         label={m.login.password}
-        type="password"
         autoComplete="current-password"
         required
         error={state.fieldErrors?.password && errorText(m, state.fieldErrors.password)}

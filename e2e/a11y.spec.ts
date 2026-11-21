@@ -109,7 +109,7 @@ for (const theme of ["light", "dark"]) {
       await page.keyboard.press("Tab");
       await expect(page.getByLabel("Mot de passe", { exact: true })).toBeFocused();
       await page.keyboard.press("Tab");
-      await expect(page.getByLabel("Confirmer le mot de passe")).toBeFocused();
+      await expect(page.getByRole("button", { name: "Afficher le mot de passe", exact: true })).toBeFocused();
       await page.keyboard.press("Tab");
       await expect(page.getByRole("button", { name: "Créer mon compte" })).toBeFocused();
     });

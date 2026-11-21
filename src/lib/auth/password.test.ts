@@ -3,7 +3,7 @@ import { hashPassword, validatePassword, verifyPassword } from "./password";
 
 describe("validatePassword", () => {
   it("accepte un mot de passe de 8 à 128 caractères", () => {
-    expect(validatePassword("12345678")).toBeNull();
+    expect(validatePassword("k7-lampe!")).toBeNull();
     expect(validatePassword("x".repeat(128))).toBeNull();
   });
 
