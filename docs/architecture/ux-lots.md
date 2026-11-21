@@ -22,7 +22,7 @@ Règles communes :
 | 2 | `feat/room-fin-de-course` | Une course ne peut plus rester bloquée par un absent | Moyen | 0024 | Fusionné (PR #49) |
 | 3 | `fix/room-zone-de-frappe` | La zone de frappe montre ce que l'on tape | Petit | — | Fusionné (PR #47) |
 | 4 | `feat/ui-resultats-pages` | Résultats découpés en pages, même visuel | Moyen | 0025 | Fait (PR #50) |
-| 5 | `feat/auth-formulaires` | Afficher/masquer le mot de passe, mots de passe courants refusés | Petit | — | À faire |
+| 5 | `feat/auth-formulaires` | Afficher/masquer le mot de passe, mots de passe courants refusés | Petit | — | Fait |
 | 6 | `feat/room-clarte` | Salle et liste des salles : états, hôte, fermeture, vocabulaire | Moyen | 0026 (vocabulaire) | À faire |
 | 7 | `feat/ui-accueil` | Refonte de l'accueil (audit d'abord) | Moyen | selon audit | Dernier |
 
