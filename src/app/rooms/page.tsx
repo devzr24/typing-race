@@ -2,9 +2,11 @@ import { Suspense } from "react";
 import { auth } from "@/auth";
 import { Panel } from "@/components/ui/panel";
 import { Banner } from "@/components/ui/banner";
+import { TextLink } from "@/components/ui/text-link";
 import { getMessages } from "@/i18n/server";
 import { roomStore } from "@/lib/rooms/prisma-store";
 import { listLobbyRooms } from "@/lib/rooms/service";
+import { loginPath, registerPath, roomsPath } from "@/lib/routes";
 import { CreateRoomForm, JoinRoomForm, QuickRaceForm } from "@/app/home-actions";
 import { LobbyView } from "./lobby-view";
 
@@ -20,12 +22,13 @@ export default async function RoomsPage({ searchParams }: PageProps<"/rooms">) {
           <QuickRaceForm canCreate={session?.user?.isGuest === false} isGuest={session?.user?.isGuest === true} />
         </section>
         <section className="flex flex-col gap-3">
-          <h2 className="text-xl font-semibold">{m.home.joinLabel}</h2>
           <JoinRoomForm />
         </section>
         <section className="flex flex-col gap-3">
-          <h2 className="text-xl font-semibold">{m.home.createRoom}</h2>
-          <CreateRoomForm canCreate={session?.user?.isGuest === false} isGuest={session?.user?.isGuest === true} />
+          {session?.user?.isGuest === false ? <CreateRoomForm canCreate isGuest={false} /> : <>
+            <p className="text-sm text-mist">{session?.user ? m.lobby.guestCreateHint : m.lobby.visitorCreateHint}</p>
+            <TextLink href={session?.user ? registerPath(roomsPath()) : loginPath(roomsPath())}>{session?.user ? m.home.createAccount : m.home.goToLogin}</TextLink>
+          </>}
         </section>
       </Panel>
       <section className="flex min-w-0 flex-col gap-5">

@@ -271,6 +271,7 @@ export const en: Messages = {
     participants: "Participants ({count})",
     connecting: "Connecting…",
     live: "Live",
+    nowHost: "You are now the host",
     reconnecting: "Reconnecting…",
     you: "(you)",
     guest: "(guest)",
@@ -410,6 +411,9 @@ export const en: Messages = {
     all: "All",
     places: "{count} / {capacity}",
     host: "Host: {name}",
+    joinAtResults: "You can join at the results",
+    guestCreateHint: "Create an account to open your own room.",
+    visitorCreateHint: "Log in with an account to open a room.",
     states: { EN_ATTENTE: "Waiting", DECOMPTE: "Countdown", EN_COURSE: "Racing", RESULTATS: "Results", FERMEE: "Closed" },
   },
   errors: {
@@ -465,7 +469,7 @@ export const en: Messages = {
     roomCodeInvalid:
       "Invalid code: it has {codeLength} characters, letters and digits, without 0, O, 1, I or L.",
     roomNotFound: "No room matches this code.",
-    roomNotWaiting: "This room no longer accepts new participants.",
+    roomNotWaiting: "A race is under way in this room, try again in a moment.",
     roomClosed: "This room has been closed.",
     notInRoom: "You are not in this room. Join it with its code from the home page.",
     noLongerInRoom: "You are no longer in this room.",

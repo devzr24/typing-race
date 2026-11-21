@@ -2,7 +2,7 @@
 
 import { TextLink } from "@/components/ui/text-link";
 import { useSearchParams } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { CircleAlert } from "lucide-react";
 import { Banner } from "@/components/ui/banner";
 import { useI18n } from "@/i18n/client";
@@ -21,6 +21,13 @@ export function RoomView({ initialRoom, selfId }: { initialRoom: PublicRoom; sel
   const state = useRoomConnection({ initialRoom, selfId });
   const { room, connection, error, actionError, pending, command, markLeaving, invites, createdInvites } = state;
   const searchParams = useSearchParams();
+  const selfIsHost = room?.participants.some((p) => p.id === selfId && p.isHost) ?? false;
+  const [wasHost, setWasHost] = useState(selfIsHost);
+  const [seenStatus, setSeenStatus] = useState(room?.status);
+  const [nowHost, setNowHost] = useState(false);
+  // Annonce le transfert d'hôte jusqu'au prochain changement de statut (jamais au premier rendu).
+  if (room?.status !== seenStatus) { setSeenStatus(room?.status); setNowHost(false); }
+  if (selfIsHost !== wasHost) { setWasHost(selfIsHost); setNowHost(selfIsHost); }
   useEffect(() => {
     if (room?.status === "RESULTATS" || !searchParams.has("etape")) return;
     const url = new URL(window.location.href);
@@ -43,10 +50,11 @@ export function RoomView({ initialRoom, selfId }: { initialRoom: PublicRoom; sel
 
   const props = {
     room, selfId, command, markLeaving,
-    isHost: room.participants.some((p) => p.id === selfId && p.isHost),
+    isHost: selfIsHost,
     commandsDisabled: pending || connection !== "live",
   };
   return <>
+    {nowHost && selfIsHost ? <Banner>{m.room.nowHost}</Banner> : null}
     {connection !== "live" ? <Banner>{m.room[connection]}</Banner> : null}
     {connection === "live" && (room.status === "EN_ATTENTE" || room.status === "RESULTATS") ? <p role="status" className="text-sm text-mist">{m.room.live}</p> : null}
     {actionError && room.status !== "RESULTATS" ? <Banner variant="error">{errorText(m, actionError)}</Banner> : null}
