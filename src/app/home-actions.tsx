@@ -3,7 +3,7 @@
 import { invitePath, loginPath, registerPath, roomPath, roomsPath } from "@/lib/routes";
 import Link from "next/link";
 import { useActionState } from "react";
-import { buttonClass, primaryButtonClass } from "@/components/form-field";
+import { buttonClass, inputClass } from "@/components/form-field";
 import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
 import { CodeField } from "@/components/ui/code-field";
@@ -25,7 +25,7 @@ function GuestAccountLinks() {
   const { m } = useI18n();
   return <div className="flex flex-col items-start gap-3">
     <p className="text-sm text-mist">{m.home.guestHint}</p>
-    <Link href={registerPath(roomsPath())} className={primaryButtonClass}>{m.home.createAccount}</Link>
+    <Link href={registerPath(roomsPath())} className={buttonClass}>{m.home.createAccount}</Link>
     <Link href={loginPath(roomsPath())} className={buttonClass}>{m.home.logIn}</Link>
   </div>;
 }
@@ -98,6 +98,34 @@ export function JoinRoomForm({ code, initialState: state = initialState }: { cod
       <Button type="submit" disabled={pending}>
         {pending ? m.home.joining : m.home.join}
       </Button>
+    </form>
+  );
+}
+
+/** Accueil : une ligne compacte « Tu as un code ? » (JOIN-01), sans panneau ni case spectateur. */
+export function HomeJoinForm() {
+  const { m } = useI18n();
+  const [result, action, pending] = useActionState(joinRoomAction, initialState);
+  return (
+    <form action={action} className="flex min-w-0 flex-col gap-2" noValidate>
+      {result.error ? <Banner variant="error">{errorText(m, result.error)}</Banner> : null}
+      <LoginHint state={result} next={roomPath(result.values?.code ?? "")} />
+      <LeaveAndJoin state={result} pending={pending} />
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <label htmlFor="home-code" className="font-mono text-sm uppercase tracking-widest">{m.home.codeQuestion}</label>
+        <input
+          id="home-code"
+          name="code"
+          autoComplete="off"
+          autoCapitalize="characters"
+          spellCheck={false}
+          maxLength={ROOM_CODE_LENGTH + 2}
+          placeholder={m.home.joinPlaceholder}
+          defaultValue={result.values?.code}
+          className={`${inputClass} min-h-11 w-44 min-w-0 font-mono uppercase tracking-widest`}
+        />
+        <Button type="submit" disabled={pending}>{pending ? m.home.joining : m.home.join}</Button>
+      </div>
     </form>
   );
 }
