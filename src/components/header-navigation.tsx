@@ -89,7 +89,9 @@ export function HeaderNavigation({ account, theme }: { account: Account | null; 
         </button>
         <div ref={popover} id={popoverId} popover="auto" tabIndex={-1} className="header-popover"
           role="region" aria-label={m.header.accountMenu} onToggle={(event) => {
-            if (event.currentTarget.matches(":popover-open")) event.currentTarget.focus();
+            if (event.target === event.currentTarget && event.currentTarget.matches(":popover-open")) {
+              event.currentTarget.focus();
+            }
           }}
         >
           <Panel className="flex flex-col gap-3 sm:p-4">

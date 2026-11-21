@@ -317,10 +317,12 @@ test("langue et thème : choix appliqués et mémorisés", async ({ page }) => {
   await expect(page.locator("html")).toHaveAttribute("lang", "fr");
 
   await page.getByRole("button", { name: "Menu", exact: true }).click();
-  await page.getByLabel("Langue").selectOption("en");
+  await page.getByRole("button", { name: "Langue Français" }).click();
+  await page.getByRole("group", { name: "Langue", exact: true }).getByRole("button", { name: "English" }).click();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
 
-  await page.getByLabel("Theme").selectOption("dark");
+  await page.getByRole("button", { name: "Theme System" }).click();
+  await page.getByRole("group", { name: "Theme", exact: true }).getByRole("button", { name: "Dark", exact: true }).click();
   await expect(page.locator("html")).toHaveClass(/\bdark\b/);
   await expect.poll(async () => (await page.context().cookies()).find(({ name }) => name === "theme")?.value).toBe("dark");
 

@@ -34,7 +34,7 @@ for (const locale of ["fr-FR", "en-US"]) {
           await page.keyboard.press("Enter");
           await expect(menu).toHaveAttribute("aria-expanded", "true");
           await expect(login).toBeVisible();
-          await expect(dialog.getByRole("combobox", { name: french ? "Langue" : "Language" })).toBeVisible();
+          await expect(dialog.getByRole("button", { name: french ? "Langue Français" : "Language English" })).toBeVisible();
           await page.keyboard.press("Escape");
           await expect(menu).toHaveAttribute("aria-expanded", "false");
           await expect(menu).toBeFocused();
