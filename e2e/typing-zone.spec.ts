@@ -10,7 +10,7 @@ test("le champ conserve le mot courant, bloque le collage et se vide à l'espace
   test.setTimeout(60000);
   await startShortRace(page);
   const raceText = page.getByRole("region", { name: "Texte de la course" });
-  const text = await raceText.innerText();
+  const text = await raceText.locator(".race-text-source").innerText();
   const firstWord = text.slice(0, text.indexOf(" "));
   const prefix = firstWord.slice(0, Math.min(2, firstWord.length));
   const input = page.getByLabel("Zone de frappe", { exact: true });

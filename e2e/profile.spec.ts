@@ -64,7 +64,7 @@ test("profil modifié sans reconnexion puis historique d’une course", async ({
   await expect(page.getByRole("button", { name: "Lancer l'affaire" })).toBeEnabled();
   await page.getByRole("button", { name: "Lancer l'affaire" }).click();
   await expect(page.getByLabel("Zone de frappe", { exact: true })).toBeEnabled({ timeout: 10000 });
-  const text = await page.getByRole("region", { name: "Texte de la course" }).innerText();
+  const text = await page.getByRole("region", { name: "Texte de la course" }).locator(".race-text-source").innerText();
   await page.getByLabel("Zone de frappe", { exact: true }).focus();
   await page.keyboard.type(text, { delay: 40 });
   await page.getByRole("navigation", { name: "Étapes des résultats" }).getByRole("link", { name: "2 Rapport", exact: true }).click({ timeout: 30000 });
