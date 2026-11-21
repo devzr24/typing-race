@@ -305,16 +305,17 @@ test("explorateur en direct : une salle publique créée est rejointe par la par
 });
 
 test("langue et thème : choix appliqués et mémorisés", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("lang", "fr");
 
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
   await page.getByLabel("Langue").selectOption("en");
-  await expect(page.getByText("Log in with an account to create a room.")).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
 
-  await page.getByRole("button", { name: "Settings", exact: true }).click();
   await page.getByLabel("Theme").selectOption("dark");
   await expect(page.locator("html")).toHaveClass(/\bdark\b/);
+  await expect.poll(async () => (await page.context().cookies()).find(({ name }) => name === "theme")?.value).toBe("dark");
 
   // Après rechargement : la langue et le thème sont conservés, sans flash (classe rendue par le serveur).
   await page.reload();

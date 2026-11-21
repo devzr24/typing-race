@@ -5,14 +5,13 @@ import {
   use,
   useCallback,
   useEffect,
-  useId,
   useRef,
   useState,
   useSyncExternalStore,
   type ReactNode,
 } from "react";
 import { SlidersHorizontal, Volume2, VolumeX, Zap, ZapOff } from "lucide-react";
-import { ThemeSelect } from "@/components/preferences";
+import { LanguageSelect, ThemeSelect } from "@/components/preferences";
 import type { Theme } from "@/i18n/config";
 import { useI18n } from "@/i18n/client";
 import { EFFECTS_COOKIE, PREFERENCE_COOKIE_MAX_AGE, SOUND_COOKIE } from "@/i18n/config";
@@ -169,43 +168,17 @@ export function useEffectsEnabled(): boolean {
 
 export function Gadgets({ theme }: { theme: Theme | null }) {
   const { m } = useI18n();
-  const [expanded, setExpanded] = useState(false);
-  const panelId = useId();
-  const root = useRef<HTMLDivElement>(null);
-  const toggle = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (!expanded) return;
-    const outside = (event: PointerEvent) => {
-      if (event.target instanceof Node && !root.current?.contains(event.target)) setExpanded(false);
-    };
-    const escape = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || root.current?.querySelector("select:open")) return;
-      event.preventDefault();
-      event.stopPropagation();
-      setExpanded(false);
-      toggle.current?.focus();
-    };
-    document.addEventListener("pointerdown", outside);
-    document.addEventListener("keydown", escape, true);
-    return () => {
-      document.removeEventListener("pointerdown", outside);
-      document.removeEventListener("keydown", escape, true);
-    };
-  }, [expanded]);
-
-  return <div ref={root} className="relative w-full md:w-auto">
-    <button ref={toggle} type="button" className="icon-frame gap-2 border-0 hover:bg-card" aria-expanded={expanded}
-      aria-controls={panelId} onClick={() => setExpanded(!expanded)}>
-      <SlidersHorizontal size={18} aria-hidden="true" />{m.header.gadgets}
-    </button>
-    <div id={panelId} hidden={!expanded}
-      className="z-30 mt-2 w-full rounded-xl border border-line bg-card p-2 shadow-md md:absolute md:right-0 md:top-full md:w-64">
+  return (
+    <fieldset className="min-w-0">
+      <legend className="mb-2 inline-flex items-center gap-2 px-2 font-display text-xl font-semibold">
+        <SlidersHorizontal size={18} aria-hidden="true" />{m.header.gadgets}
+      </legend>
       <div className="flex flex-col items-stretch gap-1">
+        <LanguageSelect />
         <ThemeSelect theme={theme} />
         <SoundToggle />
         <EffectsToggle />
       </div>
-    </div>
-  </div>;
+    </fieldset>
+  );
 }

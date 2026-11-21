@@ -23,11 +23,8 @@ test.describe("DES-06 — mobile tactile", () => {
     await expect(page.getByRole("button", { name: "Faire une course", exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Rejoindre", exact: true })).toBeVisible();
     await expectNoHorizontalScroll(page);
-    const login = page.getByRole("link", { name: "Connexion", exact: true });
-    await login.focus();
-    await page.keyboard.press("Tab");
-    await expect(page.getByRole("button", { name: "Menu", exact: true })).toBeFocused();
-    await login.click();
+    await page.getByRole("button", { name: "Menu", exact: true }).click();
+    await page.getByRole("dialog", { name: "Menu" }).getByRole("link", { name: "Connexion", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Connexion", exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Se connecter", exact: true })).toBeVisible();
     await page.getByRole("tab", { name: "Invité", exact: true }).click();

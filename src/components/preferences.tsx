@@ -1,7 +1,8 @@
 "use client";
 
 import { Languages, Moon, Sun, SunMoon } from "lucide-react";
-import { useState, useTransition } from "react";
+import { useOptimistic, useTransition } from "react";
+import { selectClass } from "@/components/form-field";
 import { setLocaleAction, setThemeAction } from "@/i18n/actions";
 import { useI18n } from "@/i18n/client";
 import { LOCALES, type Theme } from "@/i18n/config";
@@ -18,10 +19,11 @@ export function LanguageSelect() {
   const { locale, m } = useI18n();
   const [pending, startTransition] = useTransition();
   return (
-    <label className="icon-frame border-0" title={m.header.language}>
+    <label className="flex items-center gap-2 px-2">
       <Languages size={ICON_SIZE} aria-hidden="true" />
-      <span className="sr-only">{m.header.language}</span>
+      <span>{m.header.language}</span>
       <select
+        className={`${selectClass} ml-auto min-h-11 w-auto min-w-0`}
         value={locale}
         disabled={pending}
         onChange={(event) => {
@@ -43,24 +45,26 @@ const THEME_ICONS = { system: SunMoon, light: Sun, dark: Moon } as const;
 
 export function ThemeSelect({ theme }: { theme: Theme | null }) {
   const { m } = useI18n();
-  const [value, setValue] = useState<keyof typeof THEME_ICONS>(theme ?? "system");
+  const [value, setValue] = useOptimistic<keyof typeof THEME_ICONS>(theme ?? "system");
   const [, startTransition] = useTransition();
   const Icon = THEME_ICONS[value];
   return (
-    <label className="icon-frame justify-start gap-2 border-0" title={m.header.theme}>
+    <label className="flex items-center gap-2 px-2">
       <Icon size={ICON_SIZE} aria-hidden="true" />
       <span>{m.header.theme}</span>
       <select
-        className="ml-auto min-h-11 px-1"
+        className={`${selectClass} ml-auto min-h-11 w-auto min-w-0`}
         value={value}
         onChange={(event) => {
           const next = event.target.value as keyof typeof THEME_ICONS;
-          setValue(next);
           // Effet immédiat sur la page ; le cookie mémorise le choix pour le prochain chargement.
           const root = document.documentElement;
           root.classList.remove("light", "dark");
           if (next !== "system") root.classList.add(next);
-          startTransition(() => submit(setThemeAction, "theme", next));
+          startTransition(async () => {
+            setValue(next);
+            await submit(setThemeAction, "theme", next);
+          });
         }}
       >
         <option value="system">{m.header.themeSystem}</option>

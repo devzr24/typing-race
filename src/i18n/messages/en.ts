@@ -36,6 +36,8 @@ export const en: Messages = {
   header: {
     navigation: "Main navigation",
     menu: "Menu",
+    closeMenu: "Close menu",
+    accountMenu: "Account menu",
     play: "Play",
     file: "My file",
     gadgets: "Settings",

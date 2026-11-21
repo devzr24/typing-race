@@ -41,6 +41,22 @@ for (const theme of ["light", "dark"]) {
       });
     }
 
+    test("menu de compte et tiroir ouverts", async ({ page }) => {
+      await page.goto("/login");
+      await page.getByRole("tab", { name: "Invité", exact: true }).click();
+      await page.getByLabel("Pseudo temporaire").fill("agent-accessible");
+      await page.getByRole("button", { name: "Continuer en invité", exact: true }).click();
+      await expect(page).toHaveURL("/");
+      await page.getByRole("banner").getByRole("button", { name: "agent-accessible", exact: true }).click();
+      await expect(page.getByRole("region", { name: "Menu de compte" })).toBeVisible();
+      await audit(page);
+      await page.keyboard.press("Escape");
+      await page.setViewportSize({ width: 360, height: 740 });
+      await page.getByRole("button", { name: "Menu", exact: true }).click();
+      await expect(page.getByRole("dialog", { name: "Menu" })).toBeVisible();
+      expect((await axe(page).analyze()).violations).toEqual([]);
+    });
+
     test("salle, frappe, dialogue, résultats, profil et historique", async ({ page }) => {
       test.setTimeout(120000);
       await startShortRace(page, async () => {

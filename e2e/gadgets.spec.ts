@@ -1,18 +1,24 @@
 import { expect, test } from "@playwright/test";
 
+test.beforeEach(async ({ page }) => {
+  const octet = () => Math.floor(Math.random() * 254) + 1;
+  await page.setExtraHTTPHeaders({ "x-forwarded-for": `10.${octet()}.${octet()}.${octet()}` });
+  await page.goto("/login");
+  await page.getByRole("tab", { name: "Invité", exact: true }).click();
+  await page.getByLabel("Pseudo temporaire").fill("recrue-e2e");
+  await page.getByRole("button", { name: "Continuer en invité", exact: true }).click();
+  await expect(page).toHaveURL("/");
+});
+
 for (const width of [360, 768, 1280]) {
   test(`panneau Réglages au clavier et effets persistants à ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 740 });
     await page.emulateMedia({ reducedMotion: "no-preference" });
-    await page.goto("/");
-    const menu = page.getByRole("button", { name: "Menu", exact: true });
-    if (await menu.isVisible()) await menu.click();
-    const gadgets = page.getByRole("button", { name: "Réglages", exact: true });
-    await expect(gadgets).toHaveAttribute("aria-expanded", "false");
-    await gadgets.focus();
+    const menu = page.getByRole("banner").getByRole("button", { name: width === 360 ? "Menu" : "recrue-e2e", exact: true });
+    const panel = page.getByRole("group", { name: "Réglages" });
+    await expect(panel).toBeHidden();
+    await menu.focus();
     await page.keyboard.press("Enter");
-    await expect(gadgets).toHaveAttribute("aria-expanded", "true");
-    const panel = page.locator(`[id="${await gadgets.getAttribute("aria-controls")}"]`);
     await expect(panel).toBeVisible();
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await expect(panel.getByLabel("Thème")).toBeVisible();
@@ -25,10 +31,9 @@ for (const width of [360, 768, 1280]) {
     await page.keyboard.press("Tab");
     await page.keyboard.press("Escape");
     await expect(panel).toBeHidden();
-    await expect(gadgets).toBeFocused();
-    if (width === 360) await expect(menu).toHaveAttribute("aria-expanded", "true");
+    await expect(menu).toBeFocused();
 
-    await gadgets.click();
+    await menu.click();
     const effects = panel.getByRole("button", { name: /^Animations/ });
     await expect(effects).toHaveAttribute("aria-pressed", "true");
     await expect(effects).toHaveText("Animations : activées");
@@ -36,14 +41,13 @@ for (const width of [360, 768, 1280]) {
     await expect(effects).toHaveAttribute("aria-pressed", "false");
     await expect(effects).toHaveText("Animations : désactivées");
     await expect(page.locator("html")).toHaveClass(/\bfx-off\b/);
-    await page.getByRole("heading", { level: 1 }).click();
+    await page.keyboard.press("Escape");
     await expect(panel).toBeHidden();
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 
     await page.reload();
     await expect(page.locator("html")).toHaveClass(/\bfx-off\b/);
-    if (await menu.isVisible()) await menu.click();
-    await gadgets.click();
+    await menu.click();
     await expect(effects).toHaveAttribute("aria-pressed", "false");
     await effects.click();
     await expect(page.locator("html")).not.toHaveClass(/\bfx-off\b/);
@@ -54,8 +58,9 @@ for (const width of [360, 768, 1280]) {
 
 test("les mouvements réduits désactivent les effets", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
-  await page.getByRole("button", { name: "Réglages", exact: true }).click();
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
+  await expect(page.getByRole("dialog")).toHaveCSS("animation-name", "header-drawer-fade");
   const effects = page.getByRole("button", { name: /^Animations/ });
   await expect(effects).toBeDisabled();
   await expect(effects).toHaveAttribute("aria-pressed", "false");
