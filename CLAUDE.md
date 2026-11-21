@@ -114,6 +114,8 @@ Production : https://keyclue.duckdns.org (redéployé à chaque push sur `master
   secrets dans `/home/keyclue/app/.env` (droits 600), lecture du dépôt par clé de déploiement en lecture seule.
 - Mise à jour : `.github/workflows/deploy.yml` lance `deploy/deploy.sh` par SSH ; procédure complète dans `deploy/README.md`.
 - `DEPLOYED=1` : migrations et seed au démarrage (ADR 0008, 0013) et `AUTH_URL` exigée.
+- Sauvegardes : timer systemd `keyclue-backup` (chaque nuit), `pg_dump` dans `/var/backups/keyclue` (7 derniers jours) ;
+  installation et restauration dans `deploy/README.md`.
 - Healthcheck : `/api/health` (version, accès base, état des migrations). Node fixé par `engines` (24.x).
 
 Au démarrage en production, `server.ts` s'arrête (code 1, message explicite) si `DATABASE_URL`

@@ -1,0 +1,10 @@
+[Unit]
+Description=Sauvegarde de la base Keyclue (pg_dump de keyclue-db)
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/keyclue-backup
+Nice=10
+IOSchedulingClass=idle
