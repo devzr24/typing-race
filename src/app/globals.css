@@ -365,12 +365,16 @@ html.fx-off .race-fog {
 
 /* Seul le fond est découpé : le focus extérieur reste visible. */
 .button-primary,
-.button-secondary {
+.button-secondary,
+.button-danger,
+.button-danger-solid {
   position: relative;
   isolation: isolate;
 }
 .button-primary::before,
-.button-secondary::before {
+.button-secondary::before,
+.button-danger::before,
+.button-danger-solid::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -378,26 +382,62 @@ html.fx-off .race-fog {
   pointer-events: none;
 }
 .button-primary::before,
-.button-secondary::before {
+.button-secondary::before,
+.button-danger::before,
+.button-danger-solid::before {
   transition: background-color var(--duration-instant) var(--ease);
 }
 .button-primary,
-.button-secondary {
+.button-secondary,
+.button-danger,
+.button-danger-solid {
   transition: transform var(--duration-instant) var(--ease);
 }
 .button-primary:active:not(:disabled),
-.button-secondary:active:not(:disabled) { transform: translateY(1px); }
-.button-primary::before {
+.button-secondary:active:not(:disabled),
+.button-danger:active:not(:disabled),
+.button-danger-solid:active:not(:disabled) { transform: translateY(1px); }
+.button-primary::before,
+.button-danger-solid::before {
   background: var(--color-cyan);
   clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
 }
-.button-secondary::before {
+.button-secondary::before,
+.button-danger::before {
   inset-inline: 5px;
   border: 2px solid var(--color-cyan);
   transform: skewX(-12deg);
 }
 .button-primary:hover:not(:disabled)::before { background: color-mix(in oklab, var(--color-cyan), var(--color-ink) 15%); }
 .button-secondary:hover:not(:disabled)::before { background: color-mix(in oklab, var(--color-cyan) 12%, transparent); }
+
+.button-danger::before { border-color: var(--color-alert); }
+.button-danger-solid::before { background: var(--color-alert); }
+.button-danger:hover:not(:disabled)::before { background: color-mix(in oklab, var(--color-alert) 15%, transparent); }
+.button-danger-solid:hover:not(:disabled)::before { background: color-mix(in oklab, var(--color-alert), var(--color-ink) 15%); }
+
+.confirm-dialog::backdrop { background: color-mix(in oklab, var(--color-night) 70%, transparent); }
+
+:is(input:not([type="checkbox"], [type="radio"]), select, textarea):focus-visible {
+  --field-focus: var(--color-cyan);
+  border-color: var(--field-focus);
+  outline-offset: 0;
+}
+.paper-card :is(input:not([type="checkbox"], [type="radio"]), select, textarea):focus-visible {
+  --field-focus: var(--color-paper-ink);
+  border-color: var(--field-focus);
+}
+
+.text-link { color: var(--color-cyan); }
+.text-link[data-tone="paper"] { color: var(--color-paper-ink); }
+.text-link:hover { background: color-mix(in oklab, currentColor 10%, transparent); }
+.text-link[data-tone="paper"]:focus-visible { outline-color: var(--color-paper-ink); }
+.text-link svg { transition: transform var(--duration-instant) var(--ease); }
+.text-link:hover svg { transform: translateX(2px); }
+html.fx-off .text-link svg { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .text-link:hover svg { transform: none; }
+}
 
 .paper-card:focus-visible,
 .paper-card :focus-visible,

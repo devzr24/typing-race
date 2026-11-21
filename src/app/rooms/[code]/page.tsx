@@ -1,6 +1,6 @@
 import { loginPath, roomPath, roomsPath } from "@/lib/routes";
 import type { Metadata } from "next";
-import Link from "next/link";
+import { TextLink } from "@/components/ui/text-link";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { auth } from "@/auth";
@@ -28,9 +28,9 @@ function Notice({ m, title, error }: { m: Messages; title: string; error: ErrorC
     <>
       <h1 className="text-2xl font-semibold">{title}</h1>
       <p role="alert">{errorText(m, error)}</p>
-      <Link href={roomsPath()} className="underline">
+      <TextLink href={roomsPath()}>
         {m.room.backHome}
-      </Link>
+      </TextLink>
     </>
   );
 }

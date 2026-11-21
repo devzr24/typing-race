@@ -1,6 +1,6 @@
 import { hasPendingInvitation, safeNextPath, loginPath } from "@/lib/routes";
 import type { Metadata } from "next";
-import Link from "next/link";
+import { TextLink } from "@/components/ui/text-link";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { Banner } from "@/components/ui/banner";
@@ -31,9 +31,9 @@ export default async function RegisterPage({ searchParams }: PageProps<"/registe
       </Panel>
       <p className="text-sm">
         {m.register.haveAccount}{" "}
-        <Link href={loginPath(next)} className="underline">
+        <TextLink href={loginPath(next)}>
           {m.register.login}
-        </Link>
+        </TextLink>
       </p>
       <KeiBubble label={m.home.kei}>{m.register.keiHint}</KeiBubble>
     </main>

@@ -1,7 +1,7 @@
 "use client";
 
 import { racePath } from "@/lib/routes";
-import Link from "next/link";
+import { TextLink } from "@/components/ui/text-link";
 import Image from "next/image";
 import { Bot } from "lucide-react";
 import { useId, useState, type ReactNode } from "react";
@@ -67,7 +67,7 @@ export function RaceReport({ results, selfId, selectable = false, canOpen = fals
       </div>)}
     </dl> : null}
     {local?.isPersonalBest ? <p role="status" className="font-semibold text-stamp">{m.results.personalBest}</p> : null}
-    {canOpen && local?.raceId ? <Link href={racePath(local.raceId)} className="font-semibold text-stamp underline">{m.results.permalink}</Link> : null}
+    {canOpen && local?.raceId ? <TextLink href={racePath(local.raceId)} tone="paper">{m.results.permalink}</TextLink> : null}
 
     <section aria-labelledby={`${uid}-podium`}>
       <Subheading id={`${uid}-podium`} className="mb-3 text-lg font-medium">{m.results.podium}</Subheading>

@@ -9,9 +9,11 @@ import { Panel } from "@/components/ui/panel";
 import { PaperCard } from "@/components/ui/paper-card";
 import { PlayerCard } from "@/components/ui/player-card";
 import { Stamp } from "@/components/ui/stamp";
+import { TextLink } from "@/components/ui/text-link";
 import { Tabs } from "@/components/ui/tabs";
 import type { Messages } from "@/i18n/messages/fr";
 import { getMessages } from "@/i18n/server";
+import { ConfirmDialogSample } from "./confirm-dialog-sample";
 import { StepNavSample } from "./step-nav-sample";
 
 // Aperçu de :focus-visible, sans déplacer le focus clavier entre les exemples.
@@ -30,7 +32,7 @@ function Specimens({ m, prefix }: { m: Messages["devUi"]; prefix: string }) {
     { value: "report", label: m.tabReport, content: m.reportText },
   ];
   const sections: { title: string; content: ReactNode }[] = [
-    ...(["primary", "hero", "secondary", "discreet", "danger"] as const).map((variant) => ({
+    ...(["primary", "hero", "secondary", "discreet", "danger", "dangerSolid"] as const).map((variant) => ({
       title: m.buttons[variant],
       content: <div className="grid gap-4">
         <Sample label={m.rest}><Button variant={variant}>{m.action}</Button></Sample>
@@ -44,6 +46,11 @@ function Specimens({ m, prefix }: { m: Messages["devUi"]; prefix: string }) {
         <PaperCard tabIndex={0} className="outline-2 outline-offset-2 outline-paper-ink">{m.paperText}</PaperCard>
       </Sample>
     </div> },
+    { title: m.textLink, content: <div className="grid gap-4">
+      <div className="bg-night p-2 text-ink"><TextLink href="/dev/ui">{m.linkNight}</TextLink></div>
+      <div className="bg-paper p-2 text-paper-ink"><TextLink href="/dev/ui" tone="paper">{m.linkPaper}</TextLink></div>
+    </div> },
+    { title: m.confirmDialog, content: <ConfirmDialogSample m={m} /> },
     { title: m.panel, content: <Panel>{m.panelText}</Panel> },
     { title: m.stamp, content: <Stamp>{m.stampText}</Stamp> },
     { title: m.tabs, content: <div className="grid gap-4">
@@ -66,7 +73,7 @@ function Specimens({ m, prefix }: { m: Messages["devUi"]; prefix: string }) {
           <Component id={`${prefix}-field-${index}-${state}`} label={index === 0 ? m.fieldLabel : m.codeLabel}
             defaultValue={index === 0 ? m.playerName : m.codeExample}
             hint={m.hint} error={state === "error" ? m.errorText : undefined}
-            disabled={state === "disabled"} className={`min-h-11 min-w-0 ${state === "focus" ? focusClass : ""}`} />
+            disabled={state === "disabled"} className={`min-h-11 min-w-0 ${state === "focus" ? `${focusClass} outline-offset-0 border-cyan` : ""}`} />
         </Sample>)}
       </Panel>,
     })),

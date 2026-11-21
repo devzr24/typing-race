@@ -1,6 +1,6 @@
 import { hasPendingInvitation, homePath, safeNextPath, registerPath } from "@/lib/routes";
 import type { Metadata } from "next";
-import Link from "next/link";
+import { TextLink } from "@/components/ui/text-link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { auth } from "@/auth";
@@ -71,9 +71,9 @@ export default async function LoginPage({
       ]} />
       <p className="text-sm">
         {m.login.noAccount}{" "}
-        <Link href={registerPath(next)} className="underline">
+        <TextLink href={registerPath(next)}>
           {m.login.createAccount}
-        </Link>
+        </TextLink>
       </p>
       <KeiBubble label={m.home.kei}>{m.login.keiHint}</KeiBubble>
     </main>
