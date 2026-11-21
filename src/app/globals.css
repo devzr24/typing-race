@@ -118,6 +118,7 @@ html:has(.reveal-scene) {
 }
 .face-off-stage {
   position: relative;
+  overflow: hidden;
   isolation: isolate;
   border: 1px solid var(--color-line);
   border-radius: 12px;
@@ -259,6 +260,159 @@ html.fx-off .face-off-countdown { position: static; padding: 3rem; }
 }
 .race-fog {
   filter: blur(3px);
+}
+
+/* Lot UI 3 — Course */
+:root { --duration-flash: 300ms; }
+.race-live-dot {
+  position: relative;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+.race-live-dot::after {
+  position: absolute;
+  inset: -3px;
+  content: "";
+  border: 1px solid currentColor;
+  border-radius: inherit;
+  opacity: 0;
+  animation: race-ping calc(var(--duration-impact) * 3) var(--ease) infinite;
+}
+@keyframes race-ping {
+  from { opacity: 0.8; transform: scale(0.5); }
+  to { opacity: 0; transform: scale(1.8); }
+}
+.face-off-camp[data-camp="agence"] { animation: face-off-deal-left var(--duration-impact) var(--ease) both; }
+.face-off-camp[data-camp="cercle"] { animation: face-off-deal-right var(--duration-impact) var(--ease) both; }
+.face-off-vs { animation: face-off-hit var(--duration-impact) var(--ease) var(--duration-instant) both; }
+.face-off-burst {
+  position: absolute;
+  left: 50%;
+  bottom: 6rem;
+  width: 8rem;
+  height: 8rem;
+  margin-left: -4rem;
+  border: 4px solid var(--color-paper);
+  border-radius: 50%;
+  opacity: 0;
+  animation: face-off-burst var(--duration-impact) var(--ease) var(--duration-quick) forwards;
+}
+.face-off-flash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--color-paper);
+  opacity: 0;
+  animation: race-flash var(--duration-flash) linear var(--duration-scene) forwards;
+}
+.face-off-count { animation: race-count-pop var(--duration-impact) var(--ease) both; }
+@keyframes face-off-deal-left {
+  from { opacity: 0; transform: translateX(-40%) rotate(-6deg); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes face-off-deal-right {
+  from { opacity: 0; transform: translateX(40%) rotate(6deg); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes face-off-hit {
+  from { opacity: 0; transform: translateX(-50%) scale(3) rotate(-12deg); }
+  to { opacity: 1; transform: translateX(-50%) scale(1) rotate(-12deg); }
+}
+@keyframes face-off-burst {
+  from { opacity: 0.8; transform: scale(0.3); }
+  to { opacity: 0; transform: scale(1.8); }
+}
+@keyframes race-count-pop {
+  from { opacity: 0; transform: scale(1.8); }
+  25%, to { opacity: 1; transform: scale(1); }
+}
+.race-type-now {
+  position: absolute;
+  z-index: 2;
+  top: 1rem;
+  right: 1rem;
+  padding: 0.5rem 1rem;
+  background: var(--color-night);
+  color: var(--color-cyan);
+  font-family: var(--font-display);
+  font-size: 2rem;
+  pointer-events: none;
+  opacity: 0;
+  animation: race-type-now var(--duration-impact) var(--ease) both;
+}
+@keyframes race-type-now {
+  from { opacity: 0; transform: scale(1.8); }
+  25%, 75% { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(0.85); }
+}
+.race-letter { position: relative; }
+.race-letter::before {
+  position: absolute;
+  inset: 0;
+  content: attr(data-cipher);
+  color: var(--color-mist);
+  opacity: 0;
+}
+.race-letter[data-encrypted="true"]::before { opacity: 1; }
+.race-letter[data-encrypted="true"] .race-letter-clear { opacity: 0; }
+/* Trois étapes, sur quatre images environ, seulement à l'entrée dans la fenêtre. */
+.race-letter[data-encrypted="false"][data-cipher] .race-letter-clear {
+  animation: race-decipher calc(var(--duration-instant) / 2) steps(3, end);
+}
+.race-letter[data-encrypted="false"][data-cipher]::before {
+  animation: race-cipher-out calc(var(--duration-instant) / 2) steps(3, end);
+}
+@keyframes race-decipher { from { opacity: 0; } to { opacity: 1; } }
+@keyframes race-cipher-out { from { opacity: 1; } to { opacity: 0; } }
+.race-clue {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.race-clue::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: var(--color-cyan);
+  opacity: 0;
+  animation: race-flash var(--duration-flash) linear both;
+}
+.race-clue-xp {
+  position: absolute;
+  right: 1rem;
+  top: 50%;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--color-cyan);
+  opacity: 0;
+  animation: race-xp calc(var(--duration-impact) * 2) var(--ease) both;
+}
+@keyframes race-flash { from { opacity: 0.35; } to { opacity: 0; } }
+@keyframes race-xp {
+  from { opacity: 0; transform: translateY(0.5rem) scale(0.7); }
+  15% { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(-4rem); }
+}
+html.fx-off .race-letter[data-encrypted] .race-letter-clear { opacity: 1; }
+html.fx-off .race-letter[data-encrypted][data-cipher] .race-letter-clear,
+html.fx-off .race-letter[data-encrypted][data-cipher]::before { animation: none; }
+html.fx-off .face-off-count { animation: race-decipher var(--duration-instant) var(--ease) !important; }
+html.fx-off .race-letter::before,
+html.fx-off .race-clue,
+html.fx-off .race-type-now,
+html.fx-off .race-live-dot::after { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .race-letter[data-encrypted] .race-letter-clear { opacity: 1; }
+  .race-letter[data-encrypted][data-cipher] .race-letter-clear,
+  .race-letter[data-encrypted][data-cipher]::before { animation: none; }
+  .face-off-count { animation: race-decipher var(--duration-instant) var(--ease) !important; }
+  .race-letter::before, .race-clue, .race-type-now, .race-live-dot::after { display: none; }
 }
 }
 

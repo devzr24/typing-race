@@ -72,7 +72,7 @@ export const RaceTrack = memo(function RaceTrack({ store, racers: results, selfI
   useEffect(() => {
     if (track.current && canvas.current) return mountTrackCanvas(track.current, canvas.current, store, results);
   }, [store, results, racerIds, characters, selfId, locale]);
-  return <section aria-label={m.race.track} data-spectator={isSpectator} className="race-track flex min-w-0 flex-col gap-3">
+  return <section id="race-track" tabIndex={-1} aria-label={m.race.track} data-spectator={isSpectator} className="race-track flex min-w-0 flex-col gap-3">
     <div className="flex flex-wrap items-center justify-between gap-2">
       <h2 className="text-2xl font-semibold">{m.race.track}</h2>
       <p className="flex items-center gap-2 text-sm text-mist"><Flag size={16} aria-hidden="true" />{m.race.finishLine}</p>

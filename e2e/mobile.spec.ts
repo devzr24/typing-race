@@ -117,7 +117,7 @@ test.describe("DES-06 — fenêtre étroite avec pointeur précis", () => {
     const input = page.getByLabel("Zone de frappe", { exact: true });
     await expect(input).toBeVisible();
     await expect(input).toBeEnabled();
-    const text = await page.getByRole("region", { name: "Texte de la course" }).innerText();
+    const text = await page.getByRole("region", { name: "Texte de la course" }).locator(".race-text-source").innerText();
     await input.focus();
     await page.keyboard.type(text.slice(0, 10), { delay: 50 });
     const self = page.getByRole("region", { name: "Piste de course" }).getByRole("listitem")

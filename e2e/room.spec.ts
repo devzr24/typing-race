@@ -194,8 +194,8 @@ test("configuration et décompte synchronisés dans deux navigateurs", async ({ 
       expect(player.getByRole("status", { name: "Décompte" })).toBeVisible(),
     ]);
     await expect(host.getByRole("region", { name: "Texte de la course" })).toBeVisible();
-    await expect(player.getByRole("region", { name: "Texte de la course" })).toHaveText(
-      await host.getByRole("region", { name: "Texte de la course" }).innerText(),
+    await expect(player.getByRole("region", { name: "Texte de la course" }).locator(".race-text-source")).toHaveText(
+      await host.getByRole("region", { name: "Texte de la course" }).locator(".race-text-source").innerText(),
     );
     await host.getByRole("button", { name: "Fermer la salle" }).click();
     await host.getByRole("dialog", { name: "Fermer la salle ?", exact: true }).getByRole("button", { name: "Fermer la salle", exact: true }).click();
@@ -231,7 +231,7 @@ test("deux joueurs terminent la même course et l’hôte la retrouve dans son h
     await Promise.all([host, player].map(async (page) => {
       const input = page.getByLabel("Zone de frappe", { exact: true });
       await expect(input).toBeEnabled();
-      const text = await page.getByRole("region", { name: "Texte de la course" }).innerText();
+      const text = await page.getByRole("region", { name: "Texte de la course" }).locator(".race-text-source").innerText();
       await input.focus();
       await page.keyboard.type(text, { delay: 55 });
       await page.getByRole("navigation", { name: "Étapes des résultats" }).getByRole("link", { name: "2 Rapport", exact: true }).click({ timeout: 30000 });
