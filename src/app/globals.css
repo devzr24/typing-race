@@ -1529,12 +1529,16 @@ html.fx-off :is(.home-hero-decor, .home-wordmark, .home-hero-kei) { transform: n
 html.fx-off .home-ticker-track { width: auto; flex-wrap: wrap; }
 html.fx-off .home-ticker-track > ul { flex-wrap: wrap; justify-content: center; }
 html.fx-off .home-ticker-track > ul:nth-child(2), html.fx-off .home-ticker li[aria-hidden="true"], html.fx-off .home-ticker-pause { display: none; }
+html.fx-off .home-ticker { margin-inline: 0; overflow: visible; transform: none; }
+html.fx-off .home-ticker li { white-space: normal; }
 html.fx-off .home-opening { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .home-hero-decor, .home-wordmark, .home-hero-kei { transform: none; }
   .home-ticker-track { width: auto; flex-wrap: wrap; }
   .home-ticker-track > ul { flex-wrap: wrap; justify-content: center; }
   .home-ticker-track > ul:nth-child(2), .home-ticker li[aria-hidden="true"], .home-ticker-pause { display: none; }
+  .home-ticker { margin-inline: 0; overflow: visible; transform: none; }
+  .home-ticker li { white-space: normal; }
   .home-opening { display: none; }
 }
 }

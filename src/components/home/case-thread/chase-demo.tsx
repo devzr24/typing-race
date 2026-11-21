@@ -65,6 +65,7 @@ function ChasePlay({ text, seed }: { text: string; seed: number }) {
   const t = m.homeThread.chase;
   const inputId = useId();
   const input = useRef<HTMLInputElement>(null);
+  const composing = useRef(false);
   const [attempt, setAttempt] = useState(0);
   const [state, setState] = useState(() => createChase(text));
   const [now, setNow] = useState(0);
@@ -96,9 +97,11 @@ function ChasePlay({ text, seed }: { text: string; seed: number }) {
     input.current?.focus({ preventScroll: true });
   }
 
-  function type(event: ChangeEvent<HTMLInputElement>) {
-    const value = event.currentTarget.value;
-    event.currentTarget.value = "";
+  // Comme la vraie course : rien n'est lu ni vidé pendant une composition (touche morte), on traite à `compositionend`.
+  function type(field: HTMLInputElement, isComposing = false) {
+    if (composing.current || isComposing) return;
+    const value = field.value;
+    field.value = "";
     const at = Date.now();
     let next = state;
     let clue = false;
@@ -125,7 +128,9 @@ function ChasePlay({ text, seed }: { text: string; seed: number }) {
     <Lanes me={state.prediction.position / text.length} bot={botPlace / text.length} />
     <label htmlFor={inputId} className="sr-only">{t.label}</label>
     <input id={inputId} ref={input} className="sr-only" type="text" autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false}
-      onChange={type} onKeyDown={keyDown} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
+      onChange={(event: ChangeEvent<HTMLInputElement>) => type(event.currentTarget, (event.nativeEvent as InputEvent).isComposing)}
+      onCompositionStart={() => { composing.current = true; }}
+      onCompositionEnd={(event) => { composing.current = false; type(event.currentTarget); }} onKeyDown={keyDown} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
       onPaste={(event) => event.preventDefault()} onDrop={(event) => event.preventDefault()} />
     <Passage prediction={state.prediction} clues={state.clues} />
     <p className="sr-only">{text}</p>
