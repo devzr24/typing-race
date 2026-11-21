@@ -51,7 +51,7 @@ test("profil modifié sans reconnexion puis historique d’une course", async ({
   await page.goto("/");
   await page.getByRole("button", { name: "Créer une salle" }).click();
   await expect(page.getByText("En direct", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: /bot Impossible/ }).click();
+  await page.getByRole("button", { name: /Ajouter .*bot Impossible/ }).click();
   await expect(page.getByText("bot", { exact: true })).toBeVisible();
   await openRoomRules(page);
   await page.getByLabel("Type de texte").selectOption("ALEATOIRE");

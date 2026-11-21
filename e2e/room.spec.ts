@@ -26,7 +26,8 @@ async function createRoom(page: Page): Promise<string> {
   return page.url().split("/rooms/")[1];
 }
 
-test("accueil → inscription → créer une salle → le code s'affiche", async ({ page }) => {
+// Une seule inscription pour les deux vérifications : la limite est de 5 inscriptions par heure et par IP.
+test("accueil → inscription → créer une salle → le code s'affiche → l'hôte ajoute et retire Onyx", async ({ page }) => {
   await registerHost(page);
   const code = await createRoom(page);
 
@@ -36,6 +37,23 @@ test("accueil → inscription → créer une salle → le code s'affiche", async
   await expect(page.getByText("En direct")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Participants (1)" })).toBeVisible();
   await expect(page.getByText("hôte", { exact: true })).toBeVisible();
+
+  const card = page.locator(".opponent-card").filter({ hasText: "Onyx" });
+  const counter = card.locator(".tabular-nums");
+  const teammate = page.getByRole("listitem").filter({ hasText: "Onyx" });
+  const remove = card.getByRole("button", { name: "Retirer Onyx (bot Expert)", exact: true });
+  await expect(counter).toHaveText("0");
+  await expect(remove).toBeDisabled();
+  await card.getByRole("button", { name: "Ajouter Onyx (bot Expert)", exact: true }).click();
+  await expect(counter).toHaveText("1");
+  await expect(card.getByText("Dans l'équipe", { exact: true })).toBeVisible();
+  await expect(teammate).toBeVisible();
+  await expect(page.locator('[aria-live="polite"]').filter({ hasText: "Onyx rejoint le Cercle" })).toHaveText("Onyx rejoint le Cercle");
+  await remove.click();
+  await expect(counter).toHaveText("0");
+  await expect(card.getByText("Dans l'équipe", { exact: true })).toHaveCount(0);
+  await expect(teammate).toHaveCount(0);
+  await expect(remove).toBeDisabled();
 });
 
 test("une invitation ouverte déconnecté mène à la salle après connexion en invité", async ({ page: host, browser }) => {
@@ -127,7 +145,7 @@ test("configuration et décompte synchronisés dans deux navigateurs", async ({ 
     await expect(player).toHaveURL(`/rooms/${code}`);
     await expect(host.getByText("En direct", { exact: true })).toBeVisible();
     await expect(player.getByText("En direct", { exact: true })).toBeVisible();
-    await host.getByRole("button", { name: /Onyx.*bot Expert/ }).click();
+    await host.getByRole("button", { name: "Ajouter Onyx (bot Expert)", exact: true }).click();
     await expect(player.getByText("bot", { exact: true })).toBeVisible();
     await expect(player.getByRole("listitem").filter({ hasText: "Onyx" })).toContainText("Expert");
     await openRoomRules(host);

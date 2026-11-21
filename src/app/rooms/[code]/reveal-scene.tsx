@@ -131,7 +131,7 @@ export function RevealScene(props: RoomSceneProps & { invites: PublicInvite[]; c
       <RoomTeam {...props} />
       <RoomConfiguration room={room} isHost={isHost} editable={isHost && !commandsDisabled} command={command} />
     </div>
-    {isHost ? <OpponentPicker disabled={commandsDisabled} command={command} /> : null}
+    {isHost ? <OpponentPicker room={room} disabled={commandsDisabled} command={command} /> : null}
     <RoomExit {...props} />
     </> : null}
     <div className="flex items-center justify-between gap-3">

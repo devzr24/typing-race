@@ -48,7 +48,7 @@ export function BriefingScene(props: RoomSceneProps & { invites: PublicInvite[];
       <RoomTeam {...props} busts />
       <RoomConfiguration room={room} isHost={isHost} editable={isHost && !commandsDisabled} command={command} />
     </div>
-    {isHost ? <OpponentPicker disabled={commandsDisabled} command={command} /> : null}
+    {isHost ? <OpponentPicker room={room} disabled={commandsDisabled} command={command} /> : null}
     <RoomExit {...props} />
   </div>;
 }
