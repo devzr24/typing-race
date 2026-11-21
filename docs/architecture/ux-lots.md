@@ -24,7 +24,7 @@ Règles communes :
 | 4 | `feat/ui-resultats-pages` | Résultats découpés en pages, même visuel | Moyen | 0025 | Fait (PR #50) |
 | 5 | `feat/auth-formulaires` | Afficher/masquer le mot de passe, mots de passe courants refusés | Petit | — | Fait |
 | 6 | `feat/room-clarte` | Salle et liste des salles : états, hôte, fermeture, vocabulaire | Moyen | 0026 (vocabulaire) | À faire |
-| 7 | `feat/ui-accueil` | Refonte de l'accueil (audit d'abord) | Moyen | selon audit | Dernier |
+| 7 | `feat/ui-accueil-vitrine` | Remplacé par le lot UI 7 « Accueil » (vitrine de l'affaire) | Grand | 0027 | Fait, validation visuelle en attente |
 
 ## Sessions et parallélisme
 
@@ -138,7 +138,19 @@ Tests : Vitest (liste), Playwright (afficher/masquer au clavier).
   réessaie dans un moment » au lieu de « n'accepte plus ».
 - Vocabulaire unique (salle / course, ou affaire / manche) : choix de l'utilisateur, ADR 0026.
 
-## Lot 7 — Accueil
+## Lot 7 — Accueil (remplacé par le lot UI 7, ADR 0027)
 
-L'utilisateur trouve l'accueil confus (doublon avec la page Jouer). Audit `ui-designer`
-d'abord, priorités validées par l'utilisateur, puis développement. En dernier.
+L'audit `ui-designer` (`docs/architecture/audit-accueil.md`, points 1, 2, 3, 5 et 7
+repris) a été suivi de l'essai visuel validé par l'utilisatrice. L'ADR 0027 « Accueil : la vitrine
+de l'affaire » remplace ce lot : l'accueil devient la vitrine de l'affaire, avec les animations de
+l'essai et uniquement des données réelles.
+
+Branche `feat/ui-accueil-vitrine`, deux sous-lots en parallèle sans fichier commun
+(zones séparées dans `globals.css` et les messages) :
+
+| Sous-lot | Objectif | Fichiers | Statut |
+|---|---|---|---|
+| 7A | Héros (logotype, décor en calques, parallaxe), compteurs, dépêches, suspects, décrets, appel final, écran d'ouverture ; parcours du visiteur sans erreur, champ de code conservé (JOIN-01) | `src/app/page.tsx`, `home-actions.tsx`, `src/components/home/`, `src/lib/home/dispatches.ts`, `counters.ts` | Fait |
+| 7B | Fil de l'affaire et ses quatre scènes en démonstration (briefing, face-à-face rejouable, poursuite jouable sans serveur, cases manga), carte de détective (vrai profil ou « Exemple ») | `src/components/home/case-thread/`, `home-detective.tsx`, `src/lib/home/chase-demo.ts` | Fait |
+
+Hors lot : les fiches de salles qui s'épinglent sur la page Jouer (`src/app/rooms/`, réservé au lot UI 2 Salle).

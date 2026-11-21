@@ -39,7 +39,7 @@ Références de conception : [ADR 0021](../adr/0021-direction-artistique-bureau-
 | 6 | `feat/ui-jouer` | Page Jouer, fiches, « Aucune affaire ouverte » | Moyen | 4 (parallèle au 5) | Fusionné (PR #35) |
 | 7 | `feat/ui-salle` | Les quatre scènes, sélecteur d'adversaire, piste, rapport | Grand | 4 | Fusionné (PR #41) |
 | 8 | `feat/ui-dossier` | Dossier, archives, grade | Moyen | 4 (parallèle au 7) | Fusionné (PR #40) |
-| 9 | `feat/ui-animations` | Catalogue d'animations et View Transitions | Moyen | 5 à 8 | À faire |
+| 9 | `feat/ui-animations` | Catalogue d'animations et View Transitions | Moyen | 5 à 8 | Réparti dans les lots UI (PR #55 à #59, lot UI 7) ; lot UI 2 Salle à faire |
 | 10 | `test/qa-refonte` | Contrôle final, documentation, déploiement | Moyen | 9 | À faire |
 
 Mettre à jour la colonne **Statut** (et le numéro de PR) à chaque fusion.
@@ -169,6 +169,10 @@ Profil, archives (sans filtres), « Modifier ma carte ». Grade : fonction pure 
 et tests Vitest (premier élément retiré si le temps manque).
 
 ## Lot 9 — Animations
+
+**Réparti dans les lots UI de l'essai** (2026-11-20) : les animations du catalogue sont livrées écran
+par écran avec chaque lot UI (fondations, course, bilan, en-tête, dossier : PR #55 à #59 ; accueil :
+lot UI 7, ADR 0027, voir `ux-lots.md`). Reste le lot UI 2 Salle (briefing). Texte d'origine :
 
 **ADR** : 0022. View Transitions (`<ViewTransition>` de React autour des changements de
 scène), fiches au défilement, tampons, cartes retournées, VS, déchiffrement, cases manga,
