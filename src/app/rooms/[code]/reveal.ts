@@ -14,19 +14,24 @@ export function revealOutcome(results: readonly ResultRow[], bots: readonly Room
   const winner = results.find((result) => result.rank === 1 && result.status === "finished");
   const character = winner?.isBot ? characters.get(winner.id) : undefined;
   const localWon = winner?.id === selfId;
-  const defeated = results.filter((result) => result.isBot && result.id !== winner?.id).flatMap((result) => {
-    const bot = characters.get(result.id);
-    return bot ? [{ result, image: characterImage(botImageId(bot), "defaite") }] : [];
+  const local = results.find((result) => result.id === selfId);
+  const others = [...results].sort((a, b) => a.rank - b.rank).filter((result) => result.id !== selfId).map((result) => {
+    const bot = result.isBot ? characters.get(result.id) : undefined;
+    return { result, image: bot ? characterImage(botImageId(bot), result.id === winner?.id ? "victoire" : "defaite") : undefined };
   });
   return {
     title: !winner ? "unsolved" as const : character?.camp === "cercle" ? "escaped" as const : "solved" as const,
     winner,
-    localWon,
+    winnerCamp: character?.camp ?? (winner && !winner.isBot ? "agence" as const : undefined),
+    local: local ? {
+      result: local,
+      reaction: localWon ? "won" as const : local.status === "finished" ? "beaten" as const : local.status,
+    } : undefined,
     impactImage: winner
       ? character ? characterImage(botImageId(character), "victoire") : "/characters/kei-victoire.webp"
       : "/characters/kei-reflexion.webp",
-    defeated: defeated.slice(0, 3),
-    remainingDefeated: Math.max(0, defeated.length - 3),
+    others: others.slice(0, 6),
+    remainingOthers: Math.max(0, others.length - 6),
     reactionImage: localWon ? "/characters/kei-surpris.webp" : "/characters/kei-reflexion.webp",
   };
 }

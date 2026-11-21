@@ -100,7 +100,7 @@ test.describe("DES-06 — mobile tactile", () => {
     await expect(page.getByRole("heading", { name: "Registre des affaires", exact: true })).toBeVisible();
     await expectNoHorizontalScroll(page);
     await page.getByRole("table").getByRole("link").first().click();
-    await expect(page.getByRole("table", { name: "Classement complet" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Classement complet" })).toBeVisible();
     await expectNoHorizontalScroll(page);
   });
 });

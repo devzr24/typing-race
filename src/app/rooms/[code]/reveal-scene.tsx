@@ -2,9 +2,10 @@
 
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { Avatar } from "@/components/avatar";
-import { RaceReport, RaceAnalysis } from "@/components/race-results";
+import { RaceReport, RaceAnalysis, RacePermalink, ordinal } from "@/components/race-results";
 import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
 import { PaperCard } from "@/components/ui/paper-card";
@@ -72,6 +73,11 @@ export function RevealScene(props: RoomSceneProps & { invites: PublicInvite[]; c
     return bot ? botDisplayName(m, bot, locale) : racer.name;
   };
   const results = room.results?.map((racer) => ({ ...racer, name: displayName(racer) }));
+  const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+  const integer = new Intl.NumberFormat(locale);
+  const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1 });
+  const seconds = new Intl.NumberFormat(locale, { style: "unit", unit: "second", maximumFractionDigits: 1 });
+  const winnerBot = bots.find((bot) => bot.id === outcome.winner?.id);
   return <div className={mangaFont.variable + " reveal-scene flex min-w-0 flex-col gap-4"}>
     <h1 id="reveal-title" ref={title} tabIndex={-1} className="scroll-mt-4 text-xl font-semibold">{m.room.revealSteps[step]}</h1>
     <StepNav label={m.room.revealSteps.label} active={step} onNavigate={followStep}
@@ -80,46 +86,71 @@ export function RevealScene(props: RoomSceneProps & { invites: PublicInvite[]; c
     {step === "revelation" && room.results ? <section aria-labelledby="reveal-title" className="min-w-0">
       <div className="reveal-board">
         <section className="reveal-panel reveal-impact" aria-labelledby="reveal-winner">
-          <h2 id="reveal-winner" className="text-xl font-semibold">{m.room.reveal.winner}</h2>
+          <h2 id="reveal-winner" className="text-xl font-semibold">{m.room.reveal.impact}</h2>
+          <span aria-hidden="true" className="reveal-sfx font-manga">{m.room.reveal.impactSound}</span>
           <Image src={outcome.impactImage} alt="" width={512} height={512} className="mx-auto h-56 w-full object-contain object-bottom sm:h-72" />
           {outcome.winner ? <>
-            <p aria-hidden="true" className="break-words font-manga text-4xl sm:text-6xl">{displayName(outcome.winner)}</p>
-            <p className="mt-3 flex items-center gap-3 break-words text-xl font-semibold">
-              {!outcome.winner.isBot ? <span className="shrink-0 text-ink"><Avatar name={outcome.winner.name} image={outcome.winner.image} /></span> : null}
-              <span className="min-w-0 break-words">{displayName(outcome.winner)}</span>
+            <p className="mt-3 flex items-center justify-center gap-3">
+              {!outcome.winner.isBot ? <span className="reveal-photo shrink-0 text-ink"><Avatar name={outcome.winner.name} image={outcome.winner.image} /></span> : null}
+              <span className="min-w-0 break-words font-manga text-4xl sm:text-6xl">{displayName(outcome.winner)}</span>
+            </p>
+            <p className="mt-3 bg-paper p-2 text-center text-sm">
+              {winnerBot ? format(m.room.reveal.botProfile, { level: m.room.botLevels[winnerBot.level] }) : outcome.winner.isBot ? m.room.bot : m.room.reveal.human}
+              {outcome.winnerCamp ? <> · {m.characters.camps[outcome.winnerCamp]}</> : null}
+              {" · "}{number.format(outcome.winner.netMpm)} {m.race.mpm}{" · "}
+              {outcome.winner.elapsedMs === undefined ? m.results.unavailable : seconds.format(outcome.winner.elapsedMs / 1000)}
             </p>
           </> : <p>{m.room.reveal.noFinisher}</p>}
         </section>
+        {outcome.local ? <section className="reveal-panel reveal-you" aria-labelledby="reveal-you">
+          <h2 id="reveal-you" className="text-xl font-semibold">{m.room.reveal.you}</h2>
+          <div className="mt-3 flex flex-wrap items-center gap-4">
+            <Stamp className="py-2 text-3xl">{outcome.local.result.status === "finished"
+              ? format(m.room.reveal.place, { rank: ordinal(outcome.local.result.rank, locale, m.race.ordinals), total: integer.format(room.results.length) })
+              : m.results.outcomes[outcome.local.result.status]}</Stamp>
+            <Image src={outcome.reactionImage} alt="" width={512} height={512} className="h-24 w-24 object-contain" />
+          </div>
+          <dl className="mt-3 grid grid-cols-2 gap-3">
+            {[[m.race.netMpm, number.format(outcome.local.result.netMpm)], [m.race.accuracy, percent.format(outcome.local.result.accuracy / 100)]].map(([label, value]) => <div key={label}>
+              <dt className="text-sm">{label}</dt><dd className="font-display text-4xl font-semibold">{value}</dd>
+            </div>)}
+          </dl>
+          <p className="mt-3 text-sm">{m.room.reveal.reactions[outcome.local.reaction]}</p>
+        </section> : null}
+        <section className="reveal-panel reveal-verdict flex flex-col items-center justify-center gap-4 text-center" aria-label={m.room.reveal.verdict}>
+          <Stamp className="reveal-final-stamp max-w-full break-words py-2 text-3xl sm:text-4xl">{m.room.reveal[outcome.title]}</Stamp>
+          <p className="text-base">{m.room.reveal.explanations[outcome.title]}</p>
+        </section>
         <section className="reveal-panel reveal-defeated" aria-labelledby="reveal-defeated">
-          <h2 id="reveal-defeated" className="text-xl font-semibold">{m.room.reveal.defeated}</h2>
-          {outcome.defeated.length ? <>
-            <ul className="mt-3 grid grid-cols-3 gap-2">
-              {outcome.defeated.map(({ result, image }) => <li key={result.id} className="min-w-0 text-center">
-                <Image src={image} alt="" width={512} height={512} className="h-28 w-full object-contain object-bottom sm:h-36" />
-                <p className="break-words text-sm font-semibold">{displayName(result)}</p>
+          <h2 id="reveal-defeated" className="text-xl font-semibold">{m.room.reveal.others}</h2>
+          {outcome.others.length ? <>
+            <ul className="reveal-portraits mt-3">
+              {outcome.others.map(({ result, image }) => <li key={result.id} className="reveal-polaroid min-w-0 text-center">
+                <span className="absolute left-0 top-0 bg-paper px-1 font-mono text-sm">{ordinal(result.rank, locale, m.race.ordinals)}</span>
+                <div className="flex h-24 items-end justify-center sm:h-32">
+                  {image ? <Image src={image} alt="" width={512} height={512} className="h-full w-full object-contain object-bottom" />
+                    : <span className="mb-4 text-ink"><Avatar name={result.name} image={result.image} /></span>}
+                </div>
+                <p className="break-words text-sm font-semibold">{result.id === outcome.winner?.id ? m.room.reveal.winner : displayName(result)}</p>
               </li>)}
             </ul>
-            {outcome.remainingDefeated ? <p className="mt-2 text-right font-semibold">{format(m.room.reveal.more, { count: new Intl.NumberFormat(locale).format(outcome.remainingDefeated) })}</p> : null}
-          </> : <figure className="mt-3">
-            <Image src={outcome.reactionImage} alt="" width={512} height={512} className="mx-auto h-36 w-full object-contain object-bottom" />
-            <figcaption className="text-sm">{m.room.reveal.reaction}</figcaption>
-          </figure>}
-        </section>
-        <section className="reveal-panel reveal-verdict flex flex-col items-center justify-center gap-4 text-center">
-          <Stamp aria-hidden="true" className="max-w-full break-words py-2"><span className="font-manga text-3xl sm:text-4xl">{m.room.reveal[outcome.title]}</span></Stamp>
-          <p className="text-xl font-semibold">{m.room.reveal[outcome.title]}{outcome.localWon ? <span className="mt-2 block text-base">{m.room.reveal.localWin}</span> : null}</p>
+            {outcome.remainingOthers ? <p className="mt-2 text-right font-semibold">{format(m.room.reveal.more, { count: integer.format(outcome.remainingOthers) })}</p> : null}
+          </> : <p className="mt-3 text-sm">{m.room.reveal.noOthers}</p>}
         </section>
       </div>
     </section> : null}
     {step === "rapport" ? <>
       {room.participants.some((participant) => participant.id === selfId && !participant.isSpectator)
         && room.results && !room.results.some((racer) => racer.id === selfId) ? <Banner>{m.room.arrivedAfterCase}</Banner> : null}
-      {results ? <PaperCard tilt={0} className="investigation-report flex flex-col gap-6 sm:p-6">
+      {results ? <>
+      <PaperCard tilt={0} className="investigation-report flex flex-col gap-6 sm:p-6">
       <RaceReport results={results} selfId={selfId}
         caseNumber={room.code}
         botIcons={Object.fromEntries([...characters].map(([id, bot]) => [id, characterImage(botImageId(bot), "icone")]))}
-        canOpen={room.participants.some((p) => p.id === selfId && !p.isGuest)} />
-      </PaperCard> : null}
+        botCamps={Object.fromEntries([...characters].map(([id, bot]) => [id, bot.camp]))} />
+      </PaperCard>
+      <RacePermalink results={results} selfId={selfId} canOpen={room.participants.some((p) => p.id === selfId && !p.isGuest)} />
+      </> : null}
     </> : null}
     {step === "analyse" && results ? <PaperCard tilt={0} className="investigation-report flex flex-col gap-6 sm:p-6">
       <RaceAnalysis results={results} selfId={selfId} />
@@ -134,9 +165,15 @@ export function RevealScene(props: RoomSceneProps & { invites: PublicInvite[]; c
     {isHost ? <OpponentPicker room={room} disabled={commandsDisabled} command={command} /> : null}
     <RoomExit {...props} />
     </> : null}
-    <div className="flex items-center justify-between gap-3">
-      {previous ? <Button variant="discreet" onClick={() => navigate(previous)}>{m.room.revealSteps.previous}</Button> : <span />}
-      {next ? <Button variant={isHost ? "secondary" : "primary"} onClick={() => navigate(next)}>{m.room.revealSteps.next}</Button> : null}
+    <div className="grid grid-cols-2 gap-3">
+      {previous ? <span className="relative min-w-0">
+        <Button variant="secondary" className="h-full w-full pl-9" aria-label={format(m.room.revealSteps.previousTo, { step: m.room.revealSteps[previous] })} onClick={() => navigate(previous)}>{m.room.revealSteps[previous]}</Button>
+        <ChevronLeft size={20} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-cyan" />
+      </span> : <span />}
+      {next ? <span className="relative min-w-0">
+        <Button variant={isHost ? "secondary" : "primary"} className="h-full w-full pr-9" aria-label={format(m.room.revealSteps.nextTo, { step: m.room.revealSteps[next] })} onClick={() => navigate(next)}>{m.room.revealSteps[next]}</Button>
+        <ChevronRight size={20} aria-hidden="true" className={`pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 ${isHost ? "text-cyan" : "text-night"}`} />
+      </span> : null}
     </div>
     </div>
     <div ref={actionBar} className="sticky bottom-0 z-20 border-t border-line bg-night pb-[env(safe-area-inset-bottom)]">
