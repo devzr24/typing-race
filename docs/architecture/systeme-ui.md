@@ -30,8 +30,8 @@ Règles communes :
 | 7 | A | idem | Pipeline UI dans l'orchestrateur, CLAUDE.md | 1, 4, 5 | Fusionné (PR #38) |
 | 2a | B | `test/ui-garde-fous` | Test Vitest : aucune couleur hors de `globals.css` | PR #37 | Fusionné (PR #39) |
 | 2b | B | `test/ui-garde-fous` | axe avec le tag `wcag22aa` | PR #37 | Fusionné (PR #39, 0 violation) |
-| 3 | B | `feat/ui-catalogue` | Page catalogue `/dev/ui` (développement seulement) | 2a, 2b, lots 7 et 8 fusionnés | Fait, à fusionner |
-| 2c | B | `test/ui-captures-reference` | Captures de référence Playwright + ADR | 3 | À faire |
+| 3 | B | `feat/ui-catalogue` | Page catalogue `/dev/ui` (développement seulement) | 2a, 2b, lots 7 et 8 fusionnés | Fusionné (PR #44) |
+| 2c | B | `test/ui-captures-reference` | Captures de référence Playwright + ADR | 3 | Ignoré (hors énoncé, voir `reste-a-faire.md`) |
 
 Ordre du groupe B : 2a et 2b en parallèle, puis 3, puis 2c. Les lots 7 et 8 ayant démarré le
 2026-11-19, 3 et 2c attendent leur fusion : 3 partage `fr.ts`/`en.ts` avec eux et doit montrer
@@ -111,7 +111,7 @@ et `react-view-transitions` introuvables au catalogue (lot 9 : docs Next dans `n
 À planifier dans un lot de la refonte ou une correction dédiée ; chacun passe par le pipeline UI.
 
 - Formulaire de connexion encore sur le papier des onglets (`src/components/ui/tabs.tsx`,
-  tabpanel `bg-paper`) — **choix de style à valider par l'utilisateur**.
+  tabpanel `bg-paper`) — **ignoré** (voir `reste-a-faire.md`).
 - ~~En-tête mobile sur deux lignes ; seuil `xl` à passer en `md` ; Menu en icône seule sous `sm`.~~
   Fait (`fix/ui-audit-points-ouverts`).
 - ~~Filtres de `/rooms` : légendes visibles, pastilles de filtre (pas `dossier-tab`), masqués si
@@ -122,7 +122,7 @@ et `react-view-transitions` introuvables au catalogue (lot 9 : docs Next dans `n
 - ~~« ou » avant les boutons GitHub/Discord.~~ Fait (`fix/ui-audit-points-ouverts`).
 - ~~`theme-color` et `touch-action: manipulation`.~~ Fait (`fix/ui-audit-points-ouverts`).
 - `fx-off` et `prefers-reduced-motion` coupent tout au lieu de fondus de 120 ms (ADR 0022) ;
-  durées non exposées à Tailwind. **Prévu au lot 9.**
-- Ombre des fiches en thème clair — **change la direction : à valider**.
+  durées non exposées à Tailwind. **Ignoré** (voir `reste-a-faire.md`).
+- Ombre des fiches en thème clair — **ignoré** (voir `reste-a-faire.md`).
 - Champs sur papier (bordure `mist` ≈ 2:1) : le lot 7 a démarré, il ne doit poser aucun champ
   sur le papier (champs dans un `Panel`).

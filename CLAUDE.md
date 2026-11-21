@@ -77,6 +77,7 @@ explicitement demandée par le checkpoint, on ne la code pas, même partiellemen
   (`stateDiagram`) ; les mettre à jour avec toute migration ou nouvelle transition.
 - `docs/architecture/refonte-lots.md` : plan de la refonte Keyclue lot par lot (objectif,
   fichiers, ADR, statut) ; seule source à lire pour une session « Lot N ».
+- `docs/architecture/reste-a-faire.md` : tri des tâches restantes (gardées / ignorées car hors énoncé) ; prime sur les « À faire » des autres plans.
 - `docs/architecture/ux-lots.md` : plan des corrections d'UX (lots 1 à 7, vagues parallèles,
   une session par lot) ; seule source à lire pour une session « Lot UX N ».
 
