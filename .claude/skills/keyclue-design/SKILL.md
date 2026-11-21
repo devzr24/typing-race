@@ -27,8 +27,10 @@ Le thème clair est le même bureau le jour. Signature : coupe en diagonale d'en
 3. Réutiliser `src/components/ui/` avant d'écrire du balisage : [composants](references/composants.md).
 4. Un seul bouton principal (`primary` ou `hero`) par écran.
 5. Formulaires dans un `Panel` (`bg-card`), jamais sur le papier.
-6. Couleur jamais seule : icône + texte (erreurs `alert` toujours avec `CircleAlert`).
-7. Focus visible : anneau 2 px décalé de 2 px, `cyan` sur nuit, `paper-ink` sur papier.
+6. Couleur jamais seule : icône + texte (erreurs `alert` toujours avec `CircleAlert`). `alert` sert
+   aussi aux actions destructrices (`danger`, `ConfirmDialog`).
+7. Focus visible : anneau 2 px décalé de 2 px, `cyan` sur nuit, `paper-ink` sur papier ; champs :
+   bordure `cyan` et anneau collé (un seul trait). Liens isolés : `TextLink`, jamais `underline`.
 8. Cibles ≥ 44 px (`min-h-11`), petit texte ≥ 14 px, titres en `font-display` ≥ 20 px.
 9. Tout tient à 360 px de large, sans défilement horizontal.
 10. Animations : `transform`/`opacity` seulement, coupées par `fx-off` et `prefers-reduced-motion`,

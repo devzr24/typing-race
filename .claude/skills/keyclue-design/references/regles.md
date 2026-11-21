@@ -6,7 +6,8 @@
   contient pas de formulaire. Les actions vivent sur la nuit, dans un `Panel`.
 - **Un seul niveau de papier.** Pas de fiche dans une fiche, pas de papier sur papier.
 - **Une couleur ne change jamais de sens** : `cyan` = Agence/agir, `cercle` = Cercle, `alert` =
-  erreur, `stamp` = tampon. Pas de `cercle` pour un bouton, pas d'`alert` pour décorer.
+  erreur ou action destructrice (« attention : irréversible », bouton `danger`, `ConfirmDialog`),
+  `stamp` = tampon. Pas de `cercle` pour un bouton, pas d'`alert` pour décorer.
 - **Chaque nom de l'histoire est accompagné du mot clair** (« Affaire » + « course »).
 
 ## Hiérarchie
@@ -21,9 +22,15 @@
 
 - **Couleur jamais seule** : icône + texte (erreurs, camps, états de salle).
 - **Focus visible** : `:focus-visible` 2 px décalé de 2 px ; `cyan` sur nuit, `paper-ink` sur
-  papier et onglet actif (déjà dans `globals.css`). Jamais `outline: none` sans remplaçant ; le
+  papier et onglet actif (déjà dans `globals.css`). Champs (`input`, `select`, `textarea`) : un
+  seul trait, la bordure passe en `cyan` et l'anneau s'y colle (`outline-offset: 0`). Jamais `outline: none` sans remplaçant ; le
   focus ne doit pas être masqué par un élément collant (2.4.11).
 - **Cibles ≥ 44 px** (`min-h-11`, `icon-frame`) ; WCAG exige 24 px, le projet vise 44.
+- **Liens sans soulignement** : un lien d'action isolé = `TextLink` (graisse + icône `ArrowRight`).
+  Un lien au milieu d'une phrase garde un trait discret (WCAG 1.4.1) ; ce qui lance une action
+  est un `Button`, pas un lien.
+- **Actions sensibles** : irréversible ou qui touche les autres (fermer la salle, expulser,
+  abandonner) → `ConfirmDialog` ; « Annuler » a le focus, le bouton reprend le verbe, jamais « OK ».
 - États d'un bouton bascule : `aria-pressed` + texte visible de l'état.
 - Motifs ARIA de l'APG (onglets : flèches, `aria-selected`, `tabIndex` itinérant).
 - `prefers-reduced-motion` et `fx-off` respectés (voir Animations).
