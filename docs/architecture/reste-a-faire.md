@@ -9,10 +9,10 @@ explicite de l'utilisateur. Ce fichier prime sur les statuts « À faire » des 
 
 | Tâche | Exigences | Statut |
 |---|---|---|
-| Lot UI 7 « Accueil » (ADR 0027, branche `feat/ui-accueil-vitrine`) : finir, vérifier, fusionner | DES-03, JOIN-01 | En cours |
+| Lot UI 7 « Accueil » (ADR 0027) : finir, vérifier, fusionner | DES-03, JOIN-01 | Fusionné, [PR nº 62](https://github.com/devzr24/typing-race/pull/62) |
 | Refonte lot 10, contrôle final : `npm test`, `npm run test:e2e`, `npm run build`, axe, 360 px, matrice à jour | toutes | À faire |
 | Lighthouse ≥ 90 sur l'URL de production, après la refonte | PERF-01 | À faire (lot 10) |
-| Premier déploiement automatique vérifié (push sur `master` → VPS) | TECH-05 | À faire (lot 10) |
+| Premier déploiement automatique vérifié (push sur `master` → VPS) | TECH-05 | Vérifié, commit `34753e3` |
 | Noms envisagés, justification, croquis, moodboard, réflexion sur l'IA | DES-01, DES-02, DES-03, `DEMARCHE-CREATIVE.md`, `IA.md` | À l'étudiant |
 | Accès de l'enseignant au dépôt, essai sur un vrai téléphone, validation visuelle | dépôt, DES-06 | À l'étudiant |
 

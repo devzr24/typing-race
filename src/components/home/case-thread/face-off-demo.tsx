@@ -53,7 +53,14 @@ export function ThreadFaceOff() {
       <div key={run} className="face-off-arena">
         {camps.map(({ camp, name, image }) => <div key={camp} data-camp={camp} className="face-off-camp character-portrait">
           <p className="home-camp relative justify-center text-center font-display text-2xl font-bold uppercase" data-camp={camp}>{t.camps[camp]}</p>
-          <Image src={image} alt="" width={512} height={512} className="relative mx-auto mt-3 h-52 w-full object-contain object-bottom sm:h-72" />
+          <Image
+            src={image}
+            alt=""
+            width={512}
+            height={512}
+            sizes="(min-width: 640px) 18rem, (min-width: 480px) 13rem, 40vw"
+            className="relative mx-auto mt-3 h-52 w-full object-contain object-bottom sm:h-72"
+          />
           <p className="relative mt-2 break-words text-center font-display text-xl font-semibold">{name}</p>
         </div>)}
         <p className="face-off-vs font-manga" aria-hidden="true">{m.room.versus}</p>

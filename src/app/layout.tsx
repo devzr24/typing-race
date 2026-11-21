@@ -9,9 +9,10 @@ import { getFeedbackPreferences, getLocale, getMessages, getTheme } from "@/i18n
 import "./globals.css";
 
 // Polices de la direction artistique ; leur usage est défini dans globals.css.
-const display = Barlow_Condensed({ weight: ["600", "800"], subsets: ["latin", "latin-ext"], variable: "--font-barlow-condensed" });
-const logo = Barlow_Condensed({ weight: "800", style: "italic", subsets: ["latin", "latin-ext"], variable: "--font-barlow-condensed-italic" });
-const barlow = Barlow({ weight: ["400", "500", "600"], subsets: ["latin", "latin-ext"], variable: "--font-barlow" });
+// Précharger le latin utilisé au premier affichage ; les autres sous-ensembles restent disponibles à la demande.
+const display = Barlow_Condensed({ weight: ["600", "800"], subsets: ["latin"], variable: "--font-barlow-condensed" });
+const logo = Barlow_Condensed({ weight: "800", style: "italic", subsets: ["latin"], variable: "--font-barlow-condensed-italic" });
+const barlow = Barlow({ weight: ["400", "500", "600"], subsets: ["latin"], variable: "--font-barlow" });
 const jetbrainsMono = JetBrains_Mono({ subsets: ["latin", "latin-ext"], variable: "--font-jetbrains-mono", preload: false });
 const fontVariables = [display, logo, barlow, jetbrainsMono].map((f) => f.variable).join(" ");
 

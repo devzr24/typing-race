@@ -5,6 +5,8 @@ import { useEffectsEnabled } from "@/components/gadgets";
 import { decodeFrame } from "@/lib/decode";
 import { tokenMs } from "./tokens";
 
+const FRAME_INTERVAL_MS = 80;
+
 /** Image du déchiffrement : les lettres déjà « posées » sont définitives, les espaces restent à leur place. */
 function frameOf(text: string, settled: number): string {
   const scrambled = decodeFrame(text, settled);
@@ -26,16 +28,18 @@ export function DecodedText({ text, step = 0, skipFirst = false, decorative = fa
     const first = !mounted.current;
     mounted.current = true;
     if (!effects || (first && skipFirst)) { setFrame(text); return; }
-    let raf = 0;
     const duration = tokenMs("--duration-impact");
-    const start = performance.now() + step * tokenMs("--duration-instant") / 2;
-    const tick = (now: number) => {
-      const progress = Math.min(1, Math.max(0, (now - start) / duration));
+    const delay = step * tokenMs("--duration-instant") / 2;
+    const start = performance.now() + delay;
+    let timer: number;
+    const tick = () => {
+      const elapsed = performance.now() - start;
+      const progress = Math.min(1, Math.max(0, elapsed / duration));
       setFrame(progress >= 1 ? text : frameOf(text, Math.floor(progress * text.length)));
-      if (progress < 1) raf = requestAnimationFrame(tick);
+      if (progress < 1) timer = window.setTimeout(tick, Math.min(FRAME_INTERVAL_MS, duration - elapsed));
     };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    timer = window.setTimeout(tick, delay);
+    return () => window.clearTimeout(timer);
   }, [text, effects, step, skipFirst]);
   return <>
     {decorative ? null : <span className="sr-only">{text}</span>}
