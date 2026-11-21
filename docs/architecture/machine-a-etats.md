@@ -11,7 +11,7 @@ stateDiagram-v2
     [*] --> EN_ATTENTE : création par un compte inscrit
     EN_ATTENTE --> DECOMPTE : hôte lance [≥ 2 participants, dont ≥ 1 humain actif, texte généré]
     DECOMPTE --> EN_COURSE : minuterie serveur [startsAt atteint, après 3 s]
-    EN_COURSE --> RESULTATS : tous arrivés ou abandonnés, ou temps maximal écoulé
+    EN_COURSE --> RESULTATS : tous arrivés ou abandonnés (inactivité 60 s comprise), seuls des bots restants (arrivée calculée), ou temps maximal écoulé
     RESULTATS --> EN_ATTENTE : nouvelle course [hôte courant]
     EN_ATTENTE --> FERMEE : hôte ferme ou dernier humain parti
     DECOMPTE --> FERMEE : hôte ferme ou dernier humain parti
@@ -33,6 +33,9 @@ stateDiagram-v2
   commence à `startsAt`, pas au début du décompte.
 - Le runtime serveur détient les frappes humaines et les minuteries des bots. Il appelle
   `finishRace` quand il ne reste aucun coureur actif, ou après expiration du temps maximal.
+  Un humain sans frappe acceptée pendant 60 s (ou rien tapé 60 s après le départ) est
+  marqué abandonné. Dès qu'il ne reste que des bots en course, leur arrivée est calculée
+  par rejeu déterministe de leurs frappes et la course se termine aussitôt (ADR 0024).
   Le classement et les statistiques restent en mémoire et dans `PublicRoom.results`
   en `RESULTATS`, jusqu'au reset ou à la fermeture ; aucune persistance des résultats.
 - L'hôte peut modifier la configuration et ajouter/retirer des bots en `EN_ATTENTE`
@@ -74,8 +77,8 @@ stateDiagram-v2
 | --- | --- | --- |
 | `EN_ATTENTE` | Briefing : dossier de l'affaire, équipe, sélecteur d'adversaire | Hôte : « Lancer l'affaire » ; autres : « En attente du chef d'enquête » |
 | `DECOMPTE` | Face-à-face : Agence contre Cercle, « VS », 3, 2, 1 | Sans bot du Cercle : Monsieur Corbeau seul ; effets coupés : décompte simple |
-| `EN_COURSE` | Poursuite : piste, zone de frappe, trois chiffres | Observateur : piste en grand, sans zone de frappe ; coureur arrivé : résultat provisoire |
-| `RESULTATS` | Révélation : planche manga puis rapport d'enquête | Arrivée pendant les résultats : « Vous arrivez après l'affaire » ; non-hôte : « En attente du chef d'enquête » |
+| `EN_COURSE` | Poursuite : piste, zone de frappe, trois chiffres | Observateur : piste en grand, sans zone de frappe ; coureur arrivé : résultat provisoire, rang et « en attente de » les coureurs restants |
+| `RESULTATS` | Révélation en quatre pages (`?etape=`) : planche manga, rapport, analyse, prochaine course ; barre d'actions collée en bas (ADR 0025) | Arrivée pendant les résultats : « Vous arrivez après l'affaire » (page Rapport) ; hôte : « Nouvelle course » ; non-hôte : « Tu restes dans la salle ; l'hôte lancera la prochaine course » ; tous : « Quitter la salle » |
 | `FERMEE` | Aucune : retour sur Jouer | Message en bandeau (expulsion, départ, fermeture) |
 
 - Pendant les 30 s de grâce après une déconnexion, toute scène affiche « Reconnexion… ».

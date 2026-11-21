@@ -24,7 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function ProfilePage() {
   const session = await auth();
-  if (!session?.user.id || session.user.isGuest) redirect(loginPath(session?.user.isGuest ? undefined : profilePath()));
+  if (!session?.user.id || session.user.isGuest) redirect(loginPath(profilePath()));
   const [m, locale, user, results] = await Promise.all([
     getMessages(), getLocale(),
     prisma.user.findUniqueOrThrow({ where: { id: session.user.id } }),

@@ -125,7 +125,7 @@ export function SoundToggle() {
   return (
     <button
       type="button"
-      className="icon-frame"
+      className="icon-frame justify-start gap-2 border-0 enabled:hover:bg-night"
       title={label}
       aria-pressed={sound}
       onClick={() => setSound(!sound)}
@@ -148,7 +148,7 @@ export function EffectsToggle() {
   return (
     <button
       type="button"
-      className="icon-frame"
+      className="icon-frame justify-start gap-2 border-0 enabled:hover:bg-night"
       // Nom = texte visible (WCAG 2.5.3) ; raison des mouvements réduits dans title.
       title={label}
       aria-pressed={active}
@@ -180,7 +180,7 @@ export function Gadgets({ theme }: { theme: Theme | null }) {
       if (event.target instanceof Node && !root.current?.contains(event.target)) setExpanded(false);
     };
     const escape = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
+      if (event.key !== "Escape" || root.current?.querySelector("select:open")) return;
       event.preventDefault();
       event.stopPropagation();
       setExpanded(false);
@@ -195,13 +195,13 @@ export function Gadgets({ theme }: { theme: Theme | null }) {
   }, [expanded]);
 
   return <div ref={root} className="relative w-full md:w-auto">
-    <button ref={toggle} type="button" className="icon-frame" aria-expanded={expanded}
+    <button ref={toggle} type="button" className="icon-frame gap-2 border-0 hover:bg-card" aria-expanded={expanded}
       aria-controls={panelId} onClick={() => setExpanded(!expanded)}>
       <SlidersHorizontal size={18} aria-hidden="true" />{m.header.gadgets}
     </button>
     <div id={panelId} hidden={!expanded}
-      className="z-30 mt-2 w-full rounded-xl border border-line bg-card p-4 md:absolute md:right-0 md:top-full md:w-64">
-      <div className="flex flex-col items-stretch gap-3">
+      className="z-30 mt-2 w-full rounded-xl border border-line bg-card p-2 shadow-md md:absolute md:right-0 md:top-full md:w-64">
+      <div className="flex flex-col items-stretch gap-1">
         <ThemeSelect theme={theme} />
         <SoundToggle />
         <EffectsToggle />

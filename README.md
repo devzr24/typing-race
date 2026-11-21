@@ -7,8 +7,7 @@ On crée une salle, on invite des amis ou des bots, et tout le monde tape le mê
 montre la progression de chacun en direct, des bonus aident les retardataires, et les résultats
 (podium, graphiques, records) sont conservés dans l'historique.
 
-**URL Railway configurée** : https://typing-race-production-4a76.up.railway.app
-(indisponible lors de la vérification du 13 novembre 2026).
+**Production** : https://keyclue.duckdns.org (VPS, ADR 0026).
 
 **Comptes de démonstration** (créés par le seed, partagés, sans privilège) :
 
@@ -53,8 +52,8 @@ montre la progression de chacun en direct, des bonus aident les retardataires, e
 
 Next.js 16 (App Router) + React 19 + TypeScript, Tailwind CSS 4, PostgreSQL + Prisma 7
 (`@prisma/adapter-pg`), Auth.js 5, Socket.IO sur un serveur Node personnalisé (`server.ts`, même
-port que Next.js), Zod, sharp, motion, Vitest, Playwright + axe, GitHub Actions, hébergement
-Railway. Aucun service temps réel externe.
+port que Next.js), Zod, sharp, motion, Vitest, Playwright + axe, GitHub Actions, hébergement sur
+VPS (Caddy, systemd). Aucun service temps réel externe.
 
 ## Installation locale
 
@@ -102,12 +101,13 @@ Modèle commenté : [`.env.example`](.env.example). `.env` n'est jamais commité
 |---|---|---|
 | `DATABASE_URL` | connexion PostgreSQL utilisée par Prisma | oui |
 | `AUTH_SECRET` | secret de chiffrement des sessions Auth.js (`node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`) | oui |
-| `PORT` | port du serveur (3000 en local ; fourni par Railway) | non |
-| `AUTH_URL` | adresse publique du site, **production seulement** (derrière le proxy Railway) | en production |
+| `PORT` | port du serveur (3000 en local et sur le VPS) | non |
+| `AUTH_URL` | adresse publique du site, **production seulement** (derrière Caddy) | en production |
+| `DEPLOYED` | `1` sur le VPS : migrations et seed au démarrage, `AUTH_URL` exigée, écoute sur 127.0.0.1 | sur le VPS |
 | `AUTH_GITHUB_ID`, `AUTH_GITHUB_SECRET` | application OAuth GitHub | pour GitHub |
 | `AUTH_DISCORD_ID`, `AUTH_DISCORD_SECRET` | application OAuth Discord | pour Discord |
 
-En production, le serveur refuse de démarrer si `DATABASE_URL`, `AUTH_SECRET` ou (sur Railway)
+En production, le serveur refuse de démarrer si `DATABASE_URL`, `AUTH_SECRET` ou (avec `DEPLOYED=1`)
 `AUTH_URL` manque.
 
 ## Tests
@@ -123,24 +123,19 @@ Les tests de bout en bout démarrent eux-mêmes le serveur de production sur le 
 utilisent une base de test migrée et initialisée par le seed, ainsi que `DATABASE_URL` et
 `AUTH_SECRET`. Ils utilisent la connexion par nom
 d'utilisateur et mot de passe (pas d'OAuth). Contre un site en ligne :
-`E2E_BASE_URL=https://typing-race-production-4a76.up.railway.app npm run test:e2e`.
+`E2E_BASE_URL=https://keyclue.duckdns.org npm run test:e2e`.
 
 La CI (GitHub Actions) lance lint, types, tests unitaires, build et tests de bout en bout avec un
 PostgreSQL jetable sur chaque pull request.
 
 ## Déploiement
 
-Sur Railway, le service utilise `railway.json`. Renseigner `DATABASE_URL` pour le build et
-l’exécution, un `AUTH_SECRET` propre à la production et `AUTH_URL` avec l’adresse HTTPS publique.
-Configurer les identifiants OAuth et enregistrer les URL de retour
-`/api/auth/callback/github` et `/api/auth/callback/discord` sur ce même domaine.
-Railway applique les migrations et le seed au démarrage.
-
-Sur un VPS, utiliser Node.js 24, PostgreSQL et un proxy HTTPS qui transmet les connexions
-WebSocket sur `/socket.io/`. Exécuter `npm ci`, `npm run build`,
-`npm run db:migrate:deploy` et `npm run db:seed`, puis lancer `npm start` sous un
-gestionnaire de services. Fournir les mêmes variables d’environnement et utiliser une seule
-instance de l’application puisque les manches actives sont conservées en mémoire.
+Production sur un VPS Ubuntu (ADR 0026) : Caddy fournit HTTPS et relaie vers Node
+(`127.0.0.1:3000`, WebSocket compris), PostgreSQL tourne dans un conteneur dédié, l'application
+est un service systemd et une seule instance (les manches actives sont en mémoire). Avec
+`DEPLOYED=1`, le serveur applique les migrations et le seed au démarrage.
+Chaque CI réussie sur `master` déclenche `.github/workflows/deploy.yml`, qui lance
+`deploy/deploy.sh` sur le VPS. Installation complète et mise à jour manuelle : `deploy/README.md`.
 
 Vérifier `/api/health`, les connexions GitHub et Discord, puis terminer une course à deux
 joueurs et vérifier son enregistrement dans l’historique sur le domaine public.
@@ -149,7 +144,7 @@ joueurs et vérifier son enregistrement dans l’historique sur le domaine publi
 
 | Commande | Rôle |
 |---|---|
-| `npm start` | serveur de production (`NODE_ENV=production tsx server.ts`), utilisé par Railway |
+| `npm start` | serveur de production (`NODE_ENV=production tsx server.ts`), utilisé par le service systemd du VPS |
 | `npm run db:migrate:deploy` | applique les migrations (`prisma migrate deploy`) |
 | `npm run db:seed` | corpus de textes et comptes de démonstration (relançable) |
 

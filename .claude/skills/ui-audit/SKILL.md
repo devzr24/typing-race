@@ -18,8 +18,12 @@ Mode **audit**, lecture seule. Pages à auditer : $ARGUMENTS
 4. Captures selon le skill `ui-captures` (base Docker `127.0.0.1:55432`, serveur sur un port libre,
    sortie dans le scratchpad). Pages demandées seulement ; formats `bureau-dark,bureau-light,mobile-dark`
    pleine page pour un audit général, moins si les pages sont nombreuses. N'ouvre que les images utiles.
-5. Évalue chaque écran avec la grille du skill `keyclue-design` puis celle de Vercel.
-6. Mets ta mémoire à jour (constats nouveaux, en quelques lignes).
+5. **Mesures** sur les mêmes pages (serveur déjà lancé) : skill `ux-ui-audit` (contraste, cibles,
+   focus, jetons, parité FR/EN), puis `accessibility-review` pour le clavier et les lecteurs d'écran.
+   Garde les mesures comme faits ; toute recommandation de style qui sort de `keyclue-design`
+   (ADR 0021, 0022) est écartée ou marquée « change la direction (à valider) ».
+6. Évalue chaque écran avec la grille du skill `keyclue-design` puis celle de Vercel.
+7. Mets ta mémoire à jour (constats nouveaux, en quelques lignes).
 
 Rapport (seule sortie) : tableau priorisé P1 (gêne l'usage ou l'accessibilité), P2 (qualité perçue),
 P3 (finition) ; colonnes : écran, constat observé, correction proposée, fichiers (`fichier:ligne`),

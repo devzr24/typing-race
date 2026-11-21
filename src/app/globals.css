@@ -57,6 +57,14 @@ h3 {
 }
 
 @layer components {
+html:has(.reveal-scene) {
+  scroll-padding-bottom: calc(var(--reveal-actions-height, 8rem) + 1rem);
+}
+.reveal-page { animation: reveal-page-fade var(--duration-quick) var(--ease); }
+@keyframes reveal-page-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
 .briefing-desk {
   background: linear-gradient(var(--color-night), color-mix(in oklab, var(--color-card) 90%, transparent)), url("/decors/decor-bureau-nuit.webp") center / cover;
 }
@@ -316,14 +324,44 @@ html.fx-off .race-fog {
 .icon-frame select {
   background: transparent;
   color: inherit;
+  border: 0;
+  min-height: 2.75rem;
   font-size: 0.875rem;
   cursor: pointer;
 }
 .icon-frame select option {
-  background: var(--color-night);
+  background: var(--color-card);
   color: var(--color-ink);
 }
 
+@supports (appearance: base-select) {
+  .icon-frame select,
+  .icon-frame select::picker(select) {
+    appearance: base-select;
+  }
+  .icon-frame select {
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .icon-frame select::picker(select) {
+    margin-block: 0.25rem;
+    min-width: 9rem;
+    padding: 0.25rem;
+    border: 1px solid var(--color-line);
+    border-radius: 0.75rem;
+    background: var(--color-card);
+    color: var(--color-ink);
+  }
+  .icon-frame select option {
+    min-height: 2.75rem;
+    padding-inline: 0.75rem;
+    border-radius: 0.5rem;
+  }
+  .icon-frame select option:is(:hover, :focus, :checked) {
+    background: var(--color-night);
+    color: var(--color-ink);
+  }
+}
 
 /* Seul le fond est découpé : le focus extérieur reste visible. */
 .button-primary,
@@ -416,4 +454,12 @@ html.fx-off .participant-card { transform: none !important; opacity: 1 !importan
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .participant-card { transform: none !important; opacity: 1 !important; }
+}
+
+/* Le soulignement repère le focus sans encadrer la valeur du sélecteur. */
+.icon-frame select:focus-visible,
+.icon-frame select option:focus-visible {
+  outline: none;
+  text-decoration: underline 2px;
+  text-underline-offset: 0.25em;
 }

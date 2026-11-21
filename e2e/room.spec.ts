@@ -184,8 +184,11 @@ test("deux joueurs terminent la même course et l’hôte la retrouve dans son h
       const text = await page.getByRole("region", { name: "Texte de la course" }).innerText();
       await input.focus();
       await page.keyboard.type(text, { delay: 55 });
+      await page.getByRole("navigation", { name: "Étapes des résultats" }).getByRole("link", { name: "2 Rapport", exact: true }).click({ timeout: 30000 });
       await expect(page.getByRole("heading", { name: "Rapport d'enquête" })).toBeVisible();
     }));
+    await expect(player.getByText("Tu restes dans la salle ; l'hôte lancera la prochaine course", { exact: true })).toBeVisible();
+    await expect(player.getByRole("button", { name: "Nouvelle course", exact: true })).toHaveCount(0);
     const saved = host.getByRole("link", { name: "Ouvrir les résultats enregistrés" });
     await expect(saved).toBeVisible();
     const resultUrl = await saved.getAttribute("href");
@@ -202,8 +205,9 @@ test("deux joueurs terminent la même course et l’hôte la retrouve dans son h
 test("un invité ne peut pas créer de salle", async ({ page }) => {
   await continueAsGuest(page);
   await expect(page.getByRole("button", { name: "Créer une salle" })).toHaveCount(0);
-  await expect(page.getByText("Connecte-toi avec un compte pour créer une salle.")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Aller à la page de connexion" })).toHaveAttribute("href", "/login?next=%2Frooms");
+  await expect(page.getByText("Tu joues en invité. Crée un compte pour ouvrir une salle.")).toBeVisible();
+  await expect(page.getByRole("main").getByRole("link", { name: "Créer un compte", exact: true })).toHaveAttribute("href", "/register?next=%2Frooms");
+  await expect(page.getByRole("main").getByRole("link", { name: "Se connecter", exact: true })).toHaveAttribute("href", "/login?next=%2Frooms");
 });
 
 test("code de salle inexistant : message d'erreur clair", async ({ page }) => {
@@ -248,7 +252,7 @@ test("langue et thème : choix appliqués et mémorisés", async ({ page }) => {
   await expect(page.getByText("Log in with an account to create a room.")).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
 
-  await page.getByRole("button", { name: "Gadgets", exact: true }).click();
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
   await page.getByLabel("Theme").selectOption("dark");
   await expect(page.locator("html")).toHaveClass(/\bdark\b/);
 

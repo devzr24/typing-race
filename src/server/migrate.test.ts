@@ -7,16 +7,20 @@ vi.mock("node:child_process", () => ({ execFileSync: vi.fn() }));
 afterEach(() => vi.resetAllMocks());
 
 describe("shouldMigrateOnStart", () => {
-  it("migre au démarrage en production sur Railway", () => {
-    expect(shouldMigrateOnStart({ NODE_ENV: "production", RAILWAY_ENVIRONMENT: "production" })).toBe(true);
+  it("migre au démarrage en production déployée", () => {
+    expect(shouldMigrateOnStart({ NODE_ENV: "production", DEPLOYED: "1" })).toBe(true);
   });
 
   it("ne migre pas pour un npm start local", () => {
     expect(shouldMigrateOnStart({ NODE_ENV: "production" })).toBe(false);
   });
 
+  it.each(["", "0", "true"])("ne migre pas avec DEPLOYED=%s", (DEPLOYED) => {
+    expect(shouldMigrateOnStart({ NODE_ENV: "production", DEPLOYED })).toBe(false);
+  });
+
   it("ne migre pas en développement", () => {
-    expect(shouldMigrateOnStart({ NODE_ENV: "development", RAILWAY_ENVIRONMENT: "x" })).toBe(false);
+    expect(shouldMigrateOnStart({ NODE_ENV: "development", DEPLOYED: "1" })).toBe(false);
   });
 });
 

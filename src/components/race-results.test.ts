@@ -5,7 +5,7 @@ import { useI18n } from "@/i18n/client";
 import type { Locale } from "@/i18n/config";
 import { messages } from "@/i18n/messages";
 import type { ResultRow } from "@/lib/race/results-visuals";
-import { RaceResults } from "./race-results";
+import { RaceAnalysis, RaceReport, RaceResults } from "./race-results";
 
 vi.mock("@/i18n/client", () => ({ useI18n: vi.fn() }));
 
@@ -44,6 +44,30 @@ describe("résultats de course", () => {
     expect(html).toContain('selected=""');
     expect(html).toContain("Touches manquées — Runner 0");
     expect(html).toContain('<span class="sr-only"> : 1 erreur</span>');
+    expect(html.match(/class="paper-card /g)).toHaveLength(1);
+    const uid = html.match(/aria-labelledby="([^"]+)-title"/)![1];
+    for (const suffix of ["title", "podium", "chart", "chart-title", "chart-desc", "keyboard"]) {
+      expect(html).toContain(`id="${uid}-${suffix}"`);
+    }
+    expect(html).not.toContain("<h3");
+  });
+
+  it("sépare le rapport de l'analyse sans ajouter de cadre papier", () => {
+    vi.mocked(useI18n).mockReturnValue({ locale: "fr", m: messages.fr });
+    const props = { results: [result], selfId: result.id, canOpen: true };
+    const report = renderToStaticMarkup(createElement(RaceReport, props));
+    const analysis = renderToStaticMarkup(createElement(RaceAnalysis, props));
+    expect(report).toContain("Rapport d&#x27;enquête");
+    expect(report).toContain('href="/races/saved-race"');
+    expect(report).toContain("<table");
+    expect(report).not.toContain("<figure");
+    expect(report).not.toContain("Touches manquées");
+    expect(analysis).toContain("<figure");
+    expect(analysis).toContain("Touches manquées — Runner");
+    expect(analysis).toMatch(/<h2[^>]*>Touches manquées/);
+    expect(analysis).not.toContain("<table");
+    expect(analysis).not.toContain("<header");
+    expect(report + analysis).not.toContain("paper-card");
   });
 
   it("montre l'icône connue d'un bot dans la salle et une icône générique dans les archives", () => {

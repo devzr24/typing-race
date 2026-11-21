@@ -18,6 +18,15 @@ export function ChaseScene(props: RoomSceneProps & Pick<RaceConnection, "raceSel
   const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 });
   const code = room.code;
   const selfRacer = snapshot?.racers.find((racer) => racer.id === selfId);
+  const finished = snapshot?.racers.filter((racer) => racer.status === "finished")
+    .sort((a, b) => (a.finishMs ?? Infinity) - (b.finishMs ?? Infinity)) ?? [];
+  const rank = finished.findIndex((racer) => racer.id === selfId) + 1;
+  const ordinal = new Intl.PluralRules(locale, { type: "ordinal" }).select(rank);
+  const resultTitle = selfRacer?.status === "finished"
+    ? format(m.race.finishedRank, { rank: format(m.race.ordinals[ordinal], { rank: number.format(rank) }) })
+    : m.race.provisional;
+  const waiting = snapshot?.racers.filter((racer) => racer.status === "racing")
+    .map((racer) => format(m.race.waitingRacer, { name: racer.name, progress: percent.format(racer.progress) })) ?? [];
   const isSpectator = room.participants.some((p) => p.id === selfId && p.isSpectator);
   const correct = raceSelf ? room.config.errorMode === "CORRECTION" ? raceSelf.position : Math.max(0, raceSelf.position - raceSelf.errors) : 0;
   return <>
@@ -33,11 +42,14 @@ export function ChaseScene(props: RoomSceneProps & Pick<RaceConnection, "raceSel
     </header>
       {room.status === "EN_COURSE" && room.race ? <>
         <div className="flex flex-col gap-3">
-          {!isSpectator && selfRacer && selfRacer.status !== "racing" ? <section aria-label={m.race.provisional}>
+          {!isSpectator && selfRacer && selfRacer.status !== "racing" ? <section aria-label={resultTitle}>
             <PaperCard tilt={0} className="max-w-xl border-t-4 border-paper-ink">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-2xl font-semibold">{m.race.provisional}</h2>
+                <h2 className="text-2xl font-semibold">{resultTitle}</h2>
                 <p className="border border-paper-ink px-2 py-1 text-sm font-semibold">{m.race.statuses[selfRacer.status]}</p>
+              </div>
+              <div aria-live="polite">
+                {waiting.length ? <p className="mb-4 break-words text-sm">{format(m.race.waitingFor, { racers: new Intl.ListFormat(locale).format(waiting) })}</p> : null}
               </div>
               <dl className="grid grid-cols-3 gap-3 tabular-nums">
                 <div><dt className="text-sm">{m.race.netMpm}</dt><dd className="font-display text-4xl font-semibold">{number.format(selfRacer.mpm)}</dd></div>

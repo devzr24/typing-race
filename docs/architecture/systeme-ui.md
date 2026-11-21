@@ -26,7 +26,7 @@ Règles communes :
 | 1 | A | `chore/ui-systeme` | Skill `keyclue-design` | — | Fusionné (PR #38) |
 | 4 | A | idem | Agent `ui-designer` en lecture seule, juge des captures | 1 | Fusionné (PR #38) |
 | 5 | A | idem | Skills `ui-captures` et `ui-audit` | 4 | Fusionné (PR #38) |
-| 6 | A | — | Plugins UI externes | — | À installer par l'utilisateur |
+| 6 | A | `chore/ui-plugins` | Plugins UI externes | — | Fait (`ux-ui-audit`, Design) |
 | 7 | A | idem | Pipeline UI dans l'orchestrateur, CLAUDE.md | 1, 4, 5 | Fusionné (PR #38) |
 | 2a | B | `test/ui-garde-fous` | Test Vitest : aucune couleur hors de `globals.css` | PR #37 | Fusionné (PR #39) |
 | 2b | B | `test/ui-garde-fous` | axe avec le tag `wcag22aa` | PR #37 | Fusionné (PR #39, 0 violation) |
@@ -60,13 +60,15 @@ ensuite à jour ses captures de référence.
 - **Fichiers** : `.claude/skills/ui-captures/SKILL.md`, `.claude/skills/ui-audit/SKILL.md`
   (`context: fork`, `agent: ui-designer`, `disable-model-invocation: true`, `/ui-audit [pages]`).
 
-### Étape 6 — Plugins (à installer par l'utilisateur)
+### Étape 6 — Plugins (fait le 2026-11-19)
 
-Vérifié le 2026-11-19 : aucun installé (`audit-suite`, `frontend-design`, `Design`,
-`ux-ui-audit`, skill Vercel `react-view-transitions`). Une fois installés, ajouter les skills
-utiles à `skills:` de `ui-designer`. `frontend-design` doit suivre les ADR 0021/0022 : ses goûts
-par défaut (pas de majuscules, pas de rayon 0) contredisent la direction ; les ADR priment.
-`react-view-transitions` sert au lot 9 (ADR 0022).
+Installés par l'utilisateur : `ux-ui-audit` (mesures dans le navigateur : contraste, cibles,
+focus, jetons, parité FR/EN) et `Design` (Anthropic ; seul `accessibility-review` est branché).
+Ajoutés aux `skills:` de `ui-designer` et en étape « Mesures » de `/ui-audit`, **sous condition
+de la direction** : les mesures sont des faits, les recommandations de style qui sortent des
+ADR 0021/0022 sont écartées ou proposées « à valider ». Écartés : `frontend-design` (goûts par
+défaut contraires aux ADR), Axe Accessibility (doublon d'axe dans Playwright) ; `audit-suite`
+et `react-view-transitions` introuvables au catalogue (lot 9 : docs Next dans `node_modules`).
 
 ### Étape 7 — Pipeline UI
 

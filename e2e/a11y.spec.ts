@@ -66,6 +66,15 @@ for (const theme of ["light", "dark"]) {
       await expect(input).toBeFocused();
       const text = await page.getByRole("region", { name: "Texte de la course" }).innerText();
       await page.keyboard.type(text, { delay: 40 });
+      await expect(page.getByRole("heading", { level: 1, name: "Révélation", exact: true })).toBeVisible({ timeout: 30000 });
+      await audit(page);
+      for (const name of ["3 Analyse", "4 Prochaine course"]) {
+        await page.getByRole("navigation", { name: "Étapes des résultats" }).getByRole("link", { name, exact: true }).click();
+        // La page suivante est rendue après pushState : attendre son titre avant le fondu et l'audit.
+        await expect(page.getByRole("heading", { level: 1, name: name.slice(2), exact: true })).toBeFocused();
+        await audit(page);
+      }
+      await page.getByRole("navigation", { name: "Étapes des résultats" }).getByRole("link", { name: "2 Rapport", exact: true }).click();
       const persisted = page.getByRole("link", { name: "Ouvrir les résultats enregistrés" });
       await expect(persisted).toBeVisible({ timeout: 30000 });
       await audit(page);

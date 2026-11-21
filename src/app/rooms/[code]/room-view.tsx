@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { useEffect } from "react";
 import { CircleAlert } from "lucide-react";
 import { Banner } from "@/components/ui/banner";
 import { useI18n } from "@/i18n/client";
@@ -18,6 +20,13 @@ export function RoomView({ initialRoom, selfId }: { initialRoom: PublicRoom; sel
   const code = initialRoom.code;
   const state = useRoomConnection({ initialRoom, selfId });
   const { room, connection, error, actionError, pending, command, markLeaving, invites, createdInvites } = state;
+  const searchParams = useSearchParams();
+  useEffect(() => {
+    if (room?.status === "RESULTATS" || !searchParams.has("etape")) return;
+    const url = new URL(window.location.href);
+    url.searchParams.delete("etape");
+    window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+  }, [room?.status, searchParams]);
 
   if (error || !room) {
     return (
@@ -40,10 +49,10 @@ export function RoomView({ initialRoom, selfId }: { initialRoom: PublicRoom; sel
   return <>
     {connection !== "live" ? <Banner>{m.room[connection]}</Banner> : null}
     {connection === "live" && (room.status === "EN_ATTENTE" || room.status === "RESULTATS") ? <p role="status" className="text-sm text-mist">{m.room.live}</p> : null}
-    {actionError ? <Banner variant="error">{errorText(m, actionError)}</Banner> : null}
+    {actionError && room.status !== "RESULTATS" ? <Banner variant="error">{errorText(m, actionError)}</Banner> : null}
     {room.status === "EN_ATTENTE" ? <BriefingScene {...props} invites={invites} createdInvites={createdInvites} /> : null}
     {room.status === "DECOMPTE" ? <FaceOffScene {...props} /> : null}
     {room.status === "EN_COURSE" ? <ChaseScene {...state} {...props} /> : null}
-    {room.status === "RESULTATS" ? <RevealScene {...props} invites={invites} createdInvites={createdInvites} /> : null}
+    {room.status === "RESULTATS" ? <RevealScene {...props} invites={invites} createdInvites={createdInvites} actionError={actionError} /> : null}
   </>;
 }

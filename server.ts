@@ -7,8 +7,9 @@ import { runMigrations, runSeed, shouldMigrateOnStart } from "./src/server/migra
 import type { RealtimeServer } from "./src/server/realtime";
 
 const port = getPort();
-// 0.0.0.0 : écoute sur toutes les interfaces, obligatoire dans le conteneur Railway.
-const hostname = "0.0.0.0";
+// Sur le VPS (DEPLOYED=1), seul Caddy doit joindre Node : écoute locale uniquement (ADR 0026).
+// Ailleurs (développement, CI), toutes les interfaces.
+const hostname = process.env.DEPLOYED === "1" ? "127.0.0.1" : "0.0.0.0";
 const dev = process.env.NODE_ENV !== "production";
 
 // Un seul serveur HTTP : Next.js gère les pages, Socket.IO gère /socket.io/.
@@ -20,7 +21,7 @@ const handle = app.getRequestHandler();
 app.prepare().then(async () => {
   // Arrêt immédiat et explicite si une variable obligatoire manque en production.
   assertProductionEnv();
-  // Sur Railway : base à jour avant d'accepter la moindre requête (ADR 0008).
+  // En production déployée : base à jour avant d'accepter la moindre requête.
   if (shouldMigrateOnStart()) {
     runMigrations();
     runSeed();
@@ -46,7 +47,7 @@ app.prepare().then(async () => {
     );
   });
 }).catch((error: unknown) => {
-  // Code de sortie 1 : Railway marque le déploiement en échec au lieu d'un arrêt « normal ».
+  // Code de sortie 1 : le gestionnaire de service détecte l'échec du démarrage.
   console.error("> Démarrage impossible :", error instanceof Error ? error.message : error);
   process.exit(1);
 });

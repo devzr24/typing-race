@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { defaultRaceConfig, type Room } from "@/lib/rooms/types";
+import { createBotRunner } from "@/lib/bots/engine";
 import {
-  abandon, applyKeys, createRaceState, finalResults, isOver, racerProgress,
-  sampleSeries, timeoutRemaining, type RaceState,
+  abandon, abandonInactive, applyKeys, createRaceState, finalResults, INACTIVITY_LIMIT_MS, isOver, racerProgress, raceSnapshot, replayBots,
+  sampleSeries, timeoutRemaining, type BotPlayback, type RaceState,
 } from "./engine";
 import { FOG_DURATION_MS } from "./bonus";
 
@@ -68,6 +69,15 @@ describe("frappes validées par le moteur", () => {
 });
 
 describe("fin et statistiques", () => {
+  it("publie le temps des arrivés dans le snapshot", () => {
+    const state = create();
+    applyKeys(state, "human", "abc", 3000.25);
+    expect(state.racers[0].elapsedMs).toBe(2001);
+    expect(raceSnapshot(state, 4000).racers).toEqual([
+      expect.objectContaining({ id: "human", status: "finished", finishMs: 2000.25 }),
+      expect.objectContaining({ id: "bot", status: "racing", finishMs: undefined }),
+    ]);
+  });
   it("fige la progression et les métriques à l'abandon", () => {
     const state = create("abcdefghij");
     applyKeys(state, "human", "abc", 2000);
@@ -108,6 +118,93 @@ describe("fin et statistiques", () => {
     sampleSeries(state, 3000);
     expect(state.racers[0].series).toEqual([{ t: 1000, mpm: 12 }]);
     expect(state.racers[1].series.map((p) => p.t)).toEqual([1000, 2000]);
+  });
+});
+
+describe("inactivité humaine", () => {
+  it("attend 60 secondes depuis le départ, puis abandonne seulement l'humain", () => {
+    const state = create();
+    expect(abandonInactive(state, state.startsAt + 59_000)).toEqual([]);
+    expect(state.racers[0].status).toBe("racing");
+    expect(abandonInactive(state, state.startsAt + INACTIVITY_LIMIT_MS)).toEqual(["human"]);
+    expect(state.racers[0]).toMatchObject({ status: "abandoned", abandonedProgress: 0, elapsedMs: 60_000 });
+    expect(state.racers[1].status).toBe("racing");
+    expect(abandonInactive(state, state.startsAt + 120_000)).toEqual([]);
+  });
+  it("une frappe acceptée, même incorrecte, relance le compteur et fige la progression à l'abandon", () => {
+    const state = create();
+    applyKeys(state, "human", "a", 2000);
+    expect(applyKeys(state, "human", "x", 60_000).ok).toBe(true);
+    expect(abandonInactive(state, 119_999)).toEqual([]);
+    expect(abandonInactive(state, 120_000)).toEqual(["human"]);
+    expect(state.racers[0]).toMatchObject({ status: "abandoned", position: 1, abandonedProgress: 1 / 3 });
+    expect(applyKeys(state, "human", "b", 120_001).ok).toBe(false);
+  });
+  it("une frappe rejetée ne relance pas le compteur", () => {
+    const state = create();
+    expect(applyKeys(state, "human", "x".repeat(21), 60_000).ok).toBe(false);
+    expect(abandonInactive(state, 61_000)).toEqual(["human"]);
+  });
+});
+
+describe("arrivée virtuelle des bots", () => {
+  const text = "a difficult investigation with clues and witnesses ".repeat(8);
+  function setup(config = {}, seed = 0) {
+    const state = create(text, { bonusesEnabled: true, ...config }, seed);
+    state.racers.push({ ...structuredClone(state.racers[1]), id: "second", joinedAt: 1002 });
+    const bots: BotPlayback[] = state.racers.filter((r) => r.isBot).map((r, index) => {
+      const runner = createBotRunner({ level: index ? "noob" : "expert", seed: 42 + index, errorMode: "correction" });
+      const next = runner.next(r.text, r.position);
+      return { id: r.id, runner, next, nextAt: state.startsAt + next!.delayMs };
+    });
+    return { state, bots };
+  }
+  // Référence en temps réel : frappes et échantillons sont deux flux indépendants.
+  function playUntil(state: RaceState, bots: BotPlayback[], until: number) {
+    const limit = state.config.timeLimitSec === null ? Infinity : state.startsAt + state.config.timeLimitSec * 1000;
+    while (!isOver(state)) {
+      const bot = bots.filter((b) => b.next).sort((a, b) => a.nextAt - b.nextAt)[0];
+      const sampleAt = state.startsAt + (state.lastSample + 1) * 1000;
+      const at = Math.min(bot?.nextAt ?? Infinity, sampleAt, limit);
+      if (at > until) return;
+      if (at === limit) { timeoutRemaining(state, limit); return; }
+      if (at === sampleAt) { sampleSeries(state, sampleAt); continue; }
+      const racer = state.racers.find((r) => r.id === bot.id)!;
+      const expected = racer.text[racer.position];
+      expect(applyKeys(state, bot.id, bot.next!.correct ? expected : expected === "x" ? "y" : "x", at).ok).toBe(true);
+      bot.next = racer.status === "racing" ? bot.runner.next(racer.text, racer.position) : null;
+      if (bot.next) bot.nextAt += bot.next.delayMs;
+    }
+  }
+  it.each([0, 1, 2, 13])("conserve classement, temps, bonus et séries après des frappes déjà jouées (graine %i)", (seed) => {
+    const real = setup({}, seed);
+    const virtual = setup({}, seed);
+    for (const { state, bots } of [real, virtual]) {
+      playUntil(state, bots, 3500);
+      abandon(state, "human", 3500);
+    }
+    playUntil(real.state, real.bots, Infinity);
+    replayBots(virtual.state, virtual.bots);
+    expect(isOver(virtual.state)).toBe(true);
+    expect(finalResults(virtual.state)).toEqual(finalResults(real.state));
+    expect(virtual.state.racers.some((r) => r.bonuses.length > 0)).toBe(true);
+  });
+  it("respecte le temps maximal entre deux frappes virtuelles", () => {
+    const real = setup({ timeLimitSec: 30 });
+    const virtual = setup({ timeLimitSec: 30 });
+    abandon(real.state, "human", 1000);
+    abandon(virtual.state, "human", 1000);
+    playUntil(real.state, real.bots, Infinity);
+    replayBots(virtual.state, virtual.bots);
+    expect(finalResults(virtual.state)).toEqual(finalResults(real.state));
+    expect(virtual.state.racers.filter((r) => r.isBot).every((r) => r.status === "timeout" && r.elapsedMs === 30_000)).toBe(true);
+    expect(virtual.state.now).toBe(31_000);
+  });
+  it("ne rejoue rien tant qu'un humain est encore en course", () => {
+    const { state, bots } = setup();
+    const before = structuredClone(state);
+    replayBots(state, bots);
+    expect(state).toEqual(before);
   });
 });
 

@@ -11,7 +11,7 @@ import type { ErrorCode } from "@/i18n/messages";
 import type { RaceSelf } from "@/lib/race/engine";
 import { createInputBatcher } from "@/lib/race/input-batcher";
 import { accuracy, netMpm } from "@/lib/race/metrics";
-import { committedInput, initialTypingState, predictKeys, reduceTyping, textSegments, type Prediction, type TextSegment } from "@/lib/race/typing-state";
+import { committedInput, initialTypingState, initialWord, predictKeys, predictWord, reduceTyping, textSegments, type Prediction, type TextSegment } from "@/lib/race/typing-state";
 import type { ClientToServerEvents, ServerToClientEvents } from "@/lib/rooms/events";
 import type { RaceConfig } from "@/lib/rooms/types";
 
@@ -31,7 +31,22 @@ export const TypingZone = memo(function TypingZone({ self, selfId, code, startsA
   const composing = useRef(false);
   const batcher = useRef<ReturnType<typeof createInputBatcher> | null>(null);
   const prediction = useMemo(() => predictKeys(state.base, state.pending, errorMode), [state, errorMode]);
+  const displayedWord = useRef(initialWord(self));
+  const inputPrediction = useRef(prediction);
+  const resyncWord = useRef(false);
   const frozen = !connected || abandoning || abandoned || prediction.position >= prediction.text.length;
+
+  useEffect(() => {
+    if (resyncWord.current || inputPrediction.current.position !== prediction.position || inputPrediction.current.text !== prediction.text) {
+      resyncWord.current = false;
+      displayedWord.current = initialWord(prediction);
+      if (input.current && !composing.current) {
+        input.current.value = displayedWord.current;
+        input.current.setSelectionRange(displayedWord.current.length, displayedWord.current.length);
+      }
+    }
+    inputPrediction.current = prediction;
+  }, [prediction]);
 
   useEffect(() => {
     let through = 0;
@@ -57,7 +72,10 @@ export const TypingZone = memo(function TypingZone({ self, selfId, code, startsA
       });
     }, Date.now());
     batcher.current = sender;
-    const receiveSelf: ServerToClientEvents["race:self"] = (self) => dispatch({ type: "self", self });
+    const receiveSelf: ServerToClientEvents["race:self"] = (self) => {
+      resyncWord.current = true;
+      dispatch({ type: "self", self });
+    };
     const receiveBonus: ServerToClientEvents["race:bonus"] = (grant) => {
       if (grant.targetId === selfId) setNotice((previous) => ({ type: grant.type, id: (previous?.id ?? 0) + 1 }));
     };
@@ -87,10 +105,16 @@ export const TypingZone = memo(function TypingZone({ self, selfId, code, startsA
   const total = correct + prediction.errors;
 
   function consumeInput(field: HTMLInputElement, inputType = "", isComposing = false) {
-    const keys = committedInput(field.value, composing.current || isComposing, inputType);
+    const keys = committedInput(field.value, composing.current || isComposing, inputType, displayedWord.current);
     if (keys === null) return;
-    field.value = "";
-    if (frozen || !socket.connected || !keys) return;
+    const append = field.selectionStart === field.value.length && field.selectionEnd === field.value.length;
+    if (!frozen && socket.connected && keys && append) {
+      displayedWord.current = predictWord(displayedWord.current, keys, inputPrediction.current, errorMode);
+      inputPrediction.current = predictKeys(inputPrediction.current, keys, errorMode);
+    }
+    field.value = displayedWord.current;
+    field.setSelectionRange(field.value.length, field.value.length);
+    if (frozen || !socket.connected || !keys || !append) return;
     dispatch({ type: "keys", keys });
     batcher.current?.push(keys);
   }
@@ -103,7 +127,12 @@ export const TypingZone = memo(function TypingZone({ self, selfId, code, startsA
       <RaceMetrics correct={correct} total={total} startsAt={startsAt} clockOffset={clockOffset} progress={Math.max(0, Math.min(1, prediction.position / Math.max(1, prediction.text.length)))} />
       <RaceText prediction={prediction} clockOffset={clockOffset} />
       <label className="flex flex-col gap-1">{m.race.inputLabel}
-        <input ref={input} className={`${inputClass} min-h-11 w-full font-mono text-base`} disabled={frozen} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false}
+        <input ref={input} defaultValue={initialWord(self)} className={`${inputClass} min-h-11 w-full font-mono text-base`} disabled={frozen} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false}
+          onSelect={(event) => {
+            if (composing.current) return;
+            const field = event.currentTarget;
+            field.setSelectionRange(field.value.length, field.value.length);
+          }}
           onPaste={(event) => event.preventDefault()} onDrop={(event) => event.preventDefault()}
           onCompositionStart={() => { composing.current = true; }}
           onCompositionEnd={(event) => {

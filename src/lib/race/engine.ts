@@ -1,18 +1,20 @@
 import type { ErrorCode } from "@/i18n/messages";
 import type { RaceConfig, Room } from "@/lib/rooms/types";
 import { createSeededRandom } from "@/lib/bots/random";
+import type { BotKeystroke, BotRunner } from "@/lib/bots/engine";
 import { addWords, allocateBonuses, FOG_DURATION_MS, removeWords, type BonusGrant, type Checkpoint } from "./bonus";
 import { accuracy, grossMpm, isPlausibleProgress, MAX_CHARACTERS_PER_MESSAGE, netMpm, progress } from "./metrics";
 import { rankParticipants } from "./ranking";
 
 export type RacerStatus = "racing" | "finished" | "abandoned" | "timeout";
+export const INACTIVITY_LIMIT_MS = 60_000;
 export type ReceivedBonus = BonusGrant & { atMs: number };
 export type Racer = {
   id: string; name: string; isBot: boolean; image: string | null; joinedAt: number;
   text: string; position: number; totalKeystrokes: number; correctKeystrokes: number;
   errors: number; missedKeys: Record<string, number>; series: { t: number; mpm: number }[];
   wrongPositions: number[]; currentError: boolean;
-  status: RacerStatus; finishMs?: number; elapsedMs?: number; abandonedProgress?: number;
+  status: RacerStatus; finishMs?: number; elapsedMs?: number; abandonedProgress?: number; lastInputAt?: number;
   bonuses: ReceivedBonus[]; fogUntil: number;
 };
 export type RaceState = {
@@ -84,6 +86,7 @@ export function applyKeys(state: RaceState, id: string, keys: string, now: numbe
     return { ok: false, error: "raceImplausible" };
   }
   state.now = now;
+  racer.lastInputAt = now;
   const bonuses: BonusGrant[] = [];
   for (let i = 0; i < keys.length && racer.position < racer.text.length; i++) {
     const previous = Math.max(0, ...state.racers.map(racerProgress));
@@ -102,7 +105,9 @@ export function applyKeys(state: RaceState, id: string, keys: string, now: numbe
       racer.currentError = false;
       if (racer.position === racer.text.length) {
         racer.status = "finished";
-        racer.finishMs = racer.elapsedMs = now - state.startsAt;
+        racer.finishMs = now - state.startsAt;
+        // Les échéances des runners sont fractionnaires ; la durée persistée est en ms entières.
+        racer.elapsedMs = Math.ceil(racer.finishMs);
       }
       bonuses.push(...grantBonuses(state, previous, now));
     }
@@ -127,6 +132,41 @@ export function sampleSeries(state: RaceState, now: number): void {
   state.now = now;
   for (const racer of state.racers) {
     if (racer.status === "racing") racer.series.push({ t: second * 1000, mpm: racerMpm(state, racer, now) });
+  }
+}
+
+export function abandonInactive(state: RaceState, now: number): string[] {
+  return state.racers.filter((racer) => !racer.isBot && racer.status === "racing" &&
+    now - (racer.lastInputAt ?? state.startsAt) >= INACTIVITY_LIMIT_MS && abandon(state, racer.id, now)
+  ).map((racer) => racer.id);
+}
+
+export type BotPlayback = { id: string; runner: BotRunner; next: BotKeystroke | null; nextAt: number };
+
+// Même avance du runner en temps réel et virtuel, y compris si un bonus change le texte.
+export function advanceBot(state: RaceState, bot: BotPlayback): KeysResult {
+  const racer = state.racers.find((r) => r.id === bot.id)!;
+  const expected = racer.text[racer.position];
+  const result = applyKeys(state, bot.id, bot.next!.correct ? expected : expected === "x" ? "y" : "x", bot.nextAt);
+  bot.next = racer.status === "racing" ? bot.runner.next(racer.text, racer.position) : null;
+  if (bot.next) bot.nextAt += bot.next.delayMs;
+  return result;
+}
+
+export function replayBots(state: RaceState, bots: BotPlayback[]): void {
+  if (state.racers.some((r) => !r.isBot && r.status === "racing")) return;
+  const limitAt = state.config.timeLimitSec === null ? Infinity : state.startsAt + state.config.timeLimitSec * 1000;
+  while (!isOver(state)) {
+    const bot = bots.filter((b) => b.next && state.racers.some((r) => r.id === b.id && r.status === "racing"))
+      .sort((a, b) => a.nextAt - b.nextAt)[0];
+    if (!bot) return;
+    const sampleAt = state.startsAt + (state.lastSample + 1) * 1000;
+    if (limitAt <= Math.min(bot.nextAt, sampleAt)) {
+      timeoutRemaining(state, limitAt);
+      return;
+    }
+    if (sampleAt <= bot.nextAt) sampleSeries(state, sampleAt);
+    else advanceBot(state, bot);
   }
 }
 
@@ -171,7 +211,7 @@ export function raceSnapshot(state: RaceState, now: number) {
   return { serverNow: now, racers: state.racers.map((r) => ({
     id: r.id, name: r.name, isBot: r.isBot, image: r.image,
     position: r.position, textLength: r.text.length, progress: racerProgress(r),
-    mpm: racerMpm(state, r, now), status: r.status, bonuses: r.bonuses.map((b) => ({ ...b })),
+    mpm: racerMpm(state, r, now), status: r.status, finishMs: r.finishMs, bonuses: r.bonuses.map((b) => ({ ...b })),
   })) };
 }
 
