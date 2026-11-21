@@ -12,6 +12,7 @@ import { Stamp } from "@/components/ui/stamp";
 import { Tabs } from "@/components/ui/tabs";
 import type { Messages } from "@/i18n/messages/fr";
 import { getMessages } from "@/i18n/server";
+import { StepNavSample } from "./step-nav-sample";
 
 // Aperçu de :focus-visible, sans déplacer le focus clavier entre les exemples.
 const focusClass = "outline-2 outline-offset-2 outline-cyan";
@@ -53,6 +54,7 @@ function Specimens({ m, prefix }: { m: Messages["devUi"]; prefix: string }) {
         </div>
       </Sample>
     </div> },
+    { title: m.stepNav, content: <StepNavSample label={m.stepNav} steps={m.steps} /> },
     { title: m.playerCard, content: <div className="grid gap-4">
       <PlayerCard camp="agence" campLabel={m.agency} name={m.playerName} icon="/characters/kei-icone.webp" />
       <PlayerCard camp="cercle" campLabel={m.circle} name={m.opponentName} icon="/characters/corbeau-icone.webp" />
