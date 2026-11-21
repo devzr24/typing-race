@@ -88,8 +88,43 @@ command="sudo -iu keyclue bash /home/keyclue/app/deploy/deploy.sh",restrict ssh-
 Secrets du dépôt : `VPS_HOST`, `VPS_USER` (`ubuntu`), `VPS_SSH_KEY` (clé privée dédiée)
 et `VPS_KNOWN_HOSTS` (sortie de `ssh-keyscan -t ed25519 <IP>`, vérifiée).
 
-## Sauvegarde
+## Sauvegardes
+
+Chaque nuit vers 3 h 30 (heure de l'Est), le timer `keyclue-backup.timer` lance
+`keyclue-backup.service`, qui exécute `/usr/local/sbin/keyclue-backup` (copie de `deploy/backup.sh`) :
+`pg_dump -Fc` de `typing_race` dans `/var/backups/keyclue/keyclue-AAAA-MM-JJ.dump` (date UTC,
+dossier root 700, fichiers 600). L'archive est vérifiée par `pg_restore --list` avant d'être gardée ;
+seules les 7 plus récentes sont conservées. Échec = service en erreur, visible dans le journal.
+Les sauvegardes restent sur le VPS : les copier ailleurs de temps en temps (`scp`).
+
+**Installation** (et après toute modification de ces fichiers ; le script est copié hors du dépôt
+pour que l'utilisateur `keyclue` ne puisse pas modifier du code lancé par root) :
 
 ```bash
-sudo docker exec keyclue-db pg_dump -U keyclue typing_race | gzip > keyclue-$(date +%F).sql.gz
+cd /home/keyclue/app/deploy
+sudo install -m 700 -o root -g root backup.sh /usr/local/sbin/keyclue-backup
+sudo install -m 644 keyclue-backup.service keyclue-backup.timer /etc/systemd/system/
+sudo systemctl daemon-reload && sudo systemctl enable --now keyclue-backup.timer
+```
+
+**Suivi** : `systemctl list-timers keyclue-backup.timer`, `sudo journalctl -u keyclue-backup -n 20`,
+`sudo ls -l /var/backups/keyclue`. Sauvegarde immédiate : `sudo systemctl start keyclue-backup`.
+
+**Restauration**, d'abord dans une base jetable pour vérifier l'archive :
+
+```bash
+F=/var/backups/keyclue/keyclue-AAAA-MM-JJ.dump
+sudo docker exec keyclue-db createdb -U keyclue keyclue_restore_test
+sudo cat "$F" | sudo docker exec -i keyclue-db pg_restore -U keyclue -d keyclue_restore_test --no-owner --exit-on-error
+sudo docker exec keyclue-db psql -U keyclue -d keyclue_restore_test -c 'SELECT count(*) FROM "User"'
+sudo docker exec keyclue-db dropdb -U keyclue keyclue_restore_test
+```
+
+Remplacer la production (perte de tout ce qui a suivi la sauvegarde) : arrêter le service, restaurer
+en vidant les objets existants, redémarrer.
+
+```bash
+sudo systemctl stop keyclue
+sudo cat "$F" | sudo docker exec -i keyclue-db pg_restore -U keyclue -d typing_race --clean --if-exists --no-owner --exit-on-error
+sudo systemctl start keyclue && curl --fail https://keyclue.duckdns.org/api/health
 ```
