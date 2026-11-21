@@ -97,7 +97,7 @@ test.describe("DES-06 — mobile tactile", () => {
     await expect(page.getByRole("heading", { name: "Registre des affaires", exact: true })).toBeVisible();
     await expectNoHorizontalScroll(page);
     await page.getByRole("table").getByRole("link").first().click();
-    await expect(page.getByRole("table", { name: "Classement complet" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Classement complet" })).toBeVisible();
     await expectNoHorizontalScroll(page);
   });
 });
@@ -114,7 +114,7 @@ test.describe("DES-06 — fenêtre étroite avec pointeur précis", () => {
     const input = page.getByLabel("Zone de frappe", { exact: true });
     await expect(input).toBeVisible();
     await expect(input).toBeEnabled();
-    const text = await page.getByRole("region", { name: "Texte de la course" }).innerText();
+    const text = await page.getByRole("region", { name: "Texte de la course" }).locator(".race-text-source").innerText();
     await input.focus();
     await page.keyboard.type(text.slice(0, 10), { delay: 50 });
     const self = page.getByRole("region", { name: "Piste de course" }).getByRole("listitem")

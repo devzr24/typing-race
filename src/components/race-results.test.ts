@@ -5,7 +5,7 @@ import { useI18n } from "@/i18n/client";
 import type { Locale } from "@/i18n/config";
 import { messages } from "@/i18n/messages";
 import type { ResultRow } from "@/lib/race/results-visuals";
-import { RaceAnalysis, RaceReport, RaceResults } from "./race-results";
+import { groupBonuses, ordinal, RaceAnalysis, RaceReport, RaceResults } from "./race-results";
 
 vi.mock("@/i18n/client", () => ({ useI18n: vi.fn() }));
 
@@ -54,11 +54,11 @@ describe("résultats de course", () => {
 
   it("sépare le rapport de l'analyse sans ajouter de cadre papier", () => {
     vi.mocked(useI18n).mockReturnValue({ locale: "fr", m: messages.fr });
-    const props = { results: [result], selfId: result.id, canOpen: true };
+    const props = { results: [result], selfId: result.id };
     const report = renderToStaticMarkup(createElement(RaceReport, props));
     const analysis = renderToStaticMarkup(createElement(RaceAnalysis, props));
     expect(report).toContain("Rapport d&#x27;enquête");
-    expect(report).toContain('href="/races/saved-race"');
+    expect(report).not.toContain('href="/races/saved-race"');
     expect(report).toContain("<table");
     expect(report).not.toContain("<figure");
     expect(report).not.toContain("Touches manquées");
@@ -98,5 +98,31 @@ describe("résultats de course", () => {
     expect(html).toContain(`title="${other}"`);
     expect(html).toContain(`<span class="sr-only">${one.slice(1)}</span>`);
     expect(html).toContain(`<span class="sr-only">${other.slice(1)}</span>`);
+  });
+});
+
+
+describe("groupBonuses", () => {
+  it("regroupe les occurrences sans modifier la liste et conserve le premier ordre", () => {
+    const bonuses = [{ type: "fog" }, { type: "plus3" }, { type: "fog" }, { type: "minus3" }, { type: "fog" }] as const;
+    const before = bonuses.map((bonus) => ({ ...bonus }));
+    expect(groupBonuses(bonuses)).toEqual([
+      { type: "fog", count: 3 }, { type: "plus3", count: 1 }, { type: "minus3", count: 1 },
+    ]);
+    expect(bonuses).toEqual(before);
+  });
+
+  it("ne produit aucun groupe sans bonus", () => {
+    expect(groupBonuses([])).toEqual([]);
+  });
+});
+
+describe("ordinal", () => {
+  it.each([
+    ["fr", 1, "1er"], ["fr", 100, "100e"],
+    ["en", 1, "1st"], ["en", 2, "2nd"], ["en", 3, "3rd"],
+    ["en", 11, "11th"], ["en", 111, "111th"], ["en", 123, "123rd"],
+  ] as const)("formate %s %s", (locale, rank, expected) => {
+    expect(ordinal(rank, locale, messages[locale].race.ordinals)).toBe(expected);
   });
 });

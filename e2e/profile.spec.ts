@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { openRoomRules } from "./helpers/race";
 import sharp from "sharp";
@@ -6,6 +7,55 @@ import sharp from "sharp";
 test.beforeEach(async ({ page }) => {
   const octet = () => Math.floor(Math.random() * 254) + 1;
   await page.setExtraHTTPHeaders({ "x-forwarded-for": `10.${octet()}.${octet()}.${octet()}` });
+});
+
+test("édition accessible à 360 px et annulation du dépôt de photo", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/register");
+  const originalName = `agent-${crypto.randomUUID().slice(0, 8)}`;
+  await page.getByLabel("Nom d'utilisateur", { exact: true }).fill(originalName);
+  await page.getByLabel("Mot de passe", { exact: true }).fill("Password-e2e-123");
+  await page.getByRole("button", { name: "Créer mon compte" }).click();
+  await expect(page).toHaveURL("/");
+  await page.goto("/dossier");
+
+  const card = page.getByRole("article", { name: "Carte de détective" });
+  const edit = card.getByRole("button", { name: "Modifier ma carte" });
+  await card.hover({ position: { x: 30, y: 40 } });
+  await expect(card).toHaveCSS("transform", "none");
+  await expect.poll(() => page.evaluate(() =>
+    document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  await edit.focus();
+  await page.keyboard.press("Enter");
+
+  const dialog = page.getByRole("dialog", { name: "Mettre à jour ma carte" });
+  const nickname = dialog.getByLabel("Pseudonyme d’affichage");
+  await expect(nickname).toBeFocused();
+  expect(await dialog.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+  const audit = await new AxeBuilder({ page }).include("dialog[open]")
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+  expect(audit.violations).toEqual([]);
+  await nickname.fill("autre-agent");
+
+  const image = await sharp({ create: { width: 8, height: 6, channels: 3, background: "red" } }).png().toBuffer();
+  const dataTransfer = await page.evaluateHandle((base64) => {
+    const transfer = new DataTransfer();
+    const bytes = Uint8Array.from(atob(base64), (byte) => byte.charCodeAt(0));
+    transfer.items.add(new File([bytes], "photo.png", { type: "image/png" }));
+    return transfer;
+  }, image.toString("base64"));
+  await dialog.getByRole("button", { name: "Changer", exact: true }).dispatchEvent("drop", { dataTransfer });
+  await dataTransfer.dispose();
+  await expect(dialog.locator('img[src^="blob:"]')).toBeVisible();
+
+  await page.keyboard.press("Escape");
+  await expect(dialog).not.toBeVisible();
+  await expect(edit).toBeFocused();
+  await expect(card.getByText(originalName, { exact: true })).toBeVisible();
+  await edit.click();
+  await expect(nickname).toHaveValue(originalName);
+  await expect(dialog.locator('img[src^="blob:"]')).toHaveCount(0);
 });
 
 test("profil modifié sans reconnexion puis historique d’une course", async ({ page }) => {
@@ -20,8 +70,10 @@ test("profil modifié sans reconnexion puis historique d’une course", async ({
   const header = page.getByRole("banner");
   await header.getByRole("link", { name: "Mon dossier", exact: true }).click();
   await expect(header.getByRole("link", { name: "Mon dossier", exact: true })).toHaveAttribute("aria-current", "page");
-  await expect(page.getByRole("heading", { name: "Modifier ma carte", exact: true })).toBeVisible();
-  await expect(page.getByText("Recrue", { exact: true })).toBeVisible();
+  const card = page.getByRole("article", { name: "Carte de détective" });
+  const edit = card.getByRole("button", { name: "Modifier ma carte" });
+  await expect(edit).toBeVisible();
+  await expect(card.getByText("Recrue", { exact: true })).toBeVisible();
   await expect(page.getByRole("progressbar", { name: "Progression vers Enquêteur", exact: true })).toHaveAttribute("aria-valuenow", "0");
   const tabs = page.getByRole("navigation", { name: "Mon dossier", exact: true });
   await tabs.getByRole("link", { name: "Archives", exact: true }).click();
@@ -32,15 +84,29 @@ test("profil modifié sans reconnexion puis historique d’une course", async ({
   await expect(tabs.getByRole("link", { name: "Profil", exact: true })).toHaveAttribute("aria-current", "page");
   const name = `joueur-${crypto.randomUUID().slice(0, 8)}`;
   const accountButton = header.getByRole("button", { name, exact: true });
-  await page.getByLabel("Pseudonyme d’affichage", { exact: true }).fill(name);
-  await page.getByRole("button", { name: "Enregistrer le pseudonyme" }).click();
-  await expect(accountButton).toBeVisible();
+  await edit.click();
+  const dialog = page.getByRole("dialog", { name: "Mettre à jour ma carte" });
+  const nickname = dialog.getByLabel("Pseudonyme d’affichage", { exact: true });
+  await expect(nickname).toBeFocused();
+  await nickname.fill("ab");
+  const save = dialog.getByRole("button", { name: "Enregistrer", exact: true });
+  await save.click();
+  await expect(nickname).toHaveAttribute("aria-invalid", "true");
+  await expect(nickname).toBeFocused();
+  await nickname.fill(name);
 
   const image = await sharp({ create: { width: 8, height: 6, channels: 3, background: "red" } }).png().toBuffer();
-  await page.getByLabel("Photo de profil", { exact: true }).setInputFiles({
+  await dialog.getByLabel("Photo de profil", { exact: true }).setInputFiles({
     name: "photo.png", mimeType: "image/png", buffer: image,
   });
-  await page.getByRole("button", { name: "Téléverser la photo" }).click();
+  const preview = dialog.locator('img[src^="blob:"]');
+  await expect.poll(() => preview.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+  await save.click();
+  await expect(dialog).not.toBeVisible();
+  await expect(edit).toBeFocused();
+  await expect(card.getByText(name, { exact: true })).toBeVisible();
+  await expect(accountButton).toBeVisible();
+  await expect(card.locator('img[src^="/api/avatars/"]')).toBeVisible();
   const avatar = accountButton.locator("img");
   await expect(avatar).toHaveAttribute("src", /(?:\/|%2F)api(?:\/|%2F)avatars(?:\/|%2F)/);
   await expect.poll(() => avatar.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
@@ -64,7 +130,7 @@ test("profil modifié sans reconnexion puis historique d’une course", async ({
   await expect(page.getByRole("button", { name: "Lancer l'affaire" })).toBeEnabled();
   await page.getByRole("button", { name: "Lancer l'affaire" }).click();
   await expect(page.getByLabel("Zone de frappe", { exact: true })).toBeEnabled({ timeout: 10000 });
-  const text = await page.getByRole("region", { name: "Texte de la course" }).innerText();
+  const text = await page.getByRole("region", { name: "Texte de la course" }).locator(".race-text-source").innerText();
   await page.getByLabel("Zone de frappe", { exact: true }).focus();
   await page.keyboard.type(text, { delay: 40 });
   await page.getByRole("navigation", { name: "Étapes des résultats" }).getByRole("link", { name: "2 Rapport", exact: true }).click({ timeout: 30000 });

@@ -88,7 +88,7 @@ for (const theme of ["light", "dark"]) {
       await page.keyboard.press("Escape");
       await expect(dialog).not.toBeVisible();
       await expect(input).toBeFocused();
-      const text = await page.getByRole("region", { name: "Texte de la course" }).innerText();
+      const text = await page.getByRole("region", { name: "Texte de la course" }).locator(".race-text-source").innerText();
       await page.keyboard.type(text, { delay: 40 });
       await expect(page.getByRole("heading", { level: 1, name: "Révélation", exact: true })).toBeVisible({ timeout: 30000 });
       await audit(page);

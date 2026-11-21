@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
 import { Avatar } from "@/components/avatar";
 import { useI18n } from "@/i18n/client";
 import { format } from "@/i18n/format";
@@ -47,10 +48,30 @@ export function FaceOffScene(props: RoomSceneProps) {
           </ul>
         </section>)}
         <p className="face-off-vs font-manga" aria-hidden="true">{m.room.versus}</p>
+        <span className="face-off-burst" aria-hidden="true" />
+        <span className="face-off-flash" aria-hidden="true" />
       </div>
       <div className="face-off-countdown">
-        {room.race ? <RaceCountdown key={room.race.startsAt} startsAt={room.race.startsAt} serverNow={room.serverNow} /> : null}
+        {room.race ? <AnimatedCountdown key={room.race.startsAt} startsAt={room.race.startsAt} serverNow={room.serverNow} /> : null}
       </div>
     </div>
   </div>;
+}
+
+function AnimatedCountdown({ startsAt, serverNow }: { startsAt: number; serverNow: number }) {
+  const { locale } = useI18n();
+  const source = useRef<HTMLDivElement>(null);
+  const [value, setValue] = useState(() => new Intl.NumberFormat(locale).format(Math.max(1, Math.ceil((startsAt - serverNow) / 1000))));
+  useEffect(() => {
+    if (!source.current) return;
+    // RaceCountdown reste l'unique horloge : on ne suit que sa valeur affichée.
+    const element = source.current;
+    const observer = new MutationObserver(() => setValue(element.textContent ?? ""));
+    observer.observe(element, { subtree: true, childList: true, characterData: true });
+    return () => observer.disconnect();
+  }, []);
+  return <>
+    <div ref={source} className="sr-only"><RaceCountdown startsAt={startsAt} serverNow={serverNow} /></div>
+    <p key={value} className="face-off-count font-manga text-7xl text-cyan sm:text-8xl" aria-hidden="true">{value}</p>
+  </>;
 }

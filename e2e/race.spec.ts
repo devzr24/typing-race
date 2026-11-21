@@ -25,7 +25,7 @@ test("course complète avec un bot et arrivée du joueur", async ({ page }) => {
     const pixels = canvas.getContext("2d")?.getImageData(0, 0, canvas.width, canvas.height).data;
     return pixels?.some((value, index) => index % 4 === 3 && value > 0) ?? false;
   })).toBe(true);
-  const text = await page.getByRole("region", { name: "Texte de la course" }).innerText();
+  const text = await page.getByRole("region", { name: "Texte de la course" }).locator(".race-text-source").innerText();
   expect(text.split(/\s+/)).toHaveLength(10);
   await page.getByLabel("Zone de frappe", { exact: true }).focus();
   await page.keyboard.type(text, { delay: 40 });
@@ -55,7 +55,7 @@ test("résultats en pages : clavier, historique, actions et participants avec un
   await page.setViewportSize({ width: 360, height: 740 });
   await startShortRace(page);
   const roomUrl = page.url();
-  const text = await page.getByRole("region", { name: "Texte de la course" }).innerText();
+  const text = await page.getByRole("region", { name: "Texte de la course" }).locator(".race-text-source").innerText();
   await page.getByLabel("Zone de frappe", { exact: true }).focus();
   await page.keyboard.type(text, { delay: 40 });
   const title = page.locator("h1#reveal-title");
@@ -84,25 +84,25 @@ test("résultats en pages : clavier, historique, actions et participants avec un
   const leave = page.getByRole("button", { name: "Quitter la salle", exact: true });
   await expect(newRace).toBeInViewport({ ratio: 1 });
   await expect(leave).toBeInViewport({ ratio: 1 });
-  await expect(page.getByRole("button", { name: "Précédent", exact: true })).toHaveCount(0);
-  await page.getByRole("button", { name: "Suivant", exact: true }).click();
+  await expect(page.getByRole("button", { name: /^Étape précédente/ })).toHaveCount(0);
+  await page.getByRole("button", { name: "Étape suivante : Rapport", exact: true }).click();
   await expect(title).toHaveText("Rapport");
   await expect(title).toBeFocused();
-  await page.getByRole("button", { name: "Suivant", exact: true }).click();
+  await page.getByRole("button", { name: "Étape suivante : Analyse", exact: true }).click();
   await expect(title).toHaveText("Analyse");
   await expect(title).toBeFocused();
   await expect(page.locator(".investigation-report")).toHaveCount(1);
   await expect(page.getByRole("img", { name: /Évolution du MPM/ })).toBeVisible();
   await expect(page.getByRole("heading", { name: /Touches manquées/ })).toBeVisible();
-  await page.getByRole("button", { name: "Suivant", exact: true }).click();
+  await page.getByRole("button", { name: "Étape suivante : Prochaine course", exact: true }).click();
   await expect(page).toHaveURL(`${roomUrl}?etape=suite`);
   await expect(title).toHaveText("Prochaine course");
   await expect(page.getByRole("heading", { name: "Participants (2)", exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Suivant", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^Étape suivante/ })).toHaveCount(0);
   await expect(newRace).toBeInViewport({ ratio: 1 });
   await expect(leave).toBeInViewport({ ratio: 1 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await page.getByRole("button", { name: "Précédent", exact: true }).click();
+  await page.getByRole("button", { name: "Étape précédente : Analyse", exact: true }).click();
   await expect(title).toHaveText("Analyse");
   await expect(title).toBeFocused();
   await newRace.click();
@@ -120,7 +120,7 @@ test("COURSE-08 — reprendre après rechargement conserve la progression et per
     .filter({ has: page.getByText("toi", { exact: true }) });
   const input = page.getByLabel("Zone de frappe", { exact: true });
   const raceText = page.getByRole("region", { name: "Texte de la course" });
-  const text = await raceText.innerText();
+  const text = await raceText.locator(".race-text-source").innerText();
   const wrongCharacter = text[0] === "x" ? "z" : "x";
   // La dernière frappe change le pourcentage arrondi, donc son affichage confirme tout le préfixe.
   const position = Math.ceil(text.length * 0.245);
@@ -135,7 +135,7 @@ test("COURSE-08 — reprendre après rechargement conserve la progression et per
   await page.reload();
   await expect(input).toBeVisible({ timeout: 10000 });
   await expect(input).toBeEnabled({ timeout: 10000 });
-  await expect(raceText.locator("span").first()).toHaveClass(/underline/);
+  await expect(raceText.locator(".race-letter").first()).toHaveClass(/underline/);
   await expect(self.getByText(percentage)).toBeVisible();
   await expect(self.getByText("En course", { exact: true })).toBeVisible();
   expect(Date.now() - disconnectedAt).toBeLessThan(30000);
@@ -148,7 +148,7 @@ test("le joueur arrivé voit les résultats sans attendre le bot Novice", async 
   test.setTimeout(60000);
   await prepareRace(page, { botLevels: ["NOOB"] });
   await launchRace(page);
-  const text = await page.getByRole("region", { name: "Texte de la course" }).innerText();
+  const text = await page.getByRole("region", { name: "Texte de la course" }).locator(".race-text-source").innerText();
   await page.getByLabel("Zone de frappe", { exact: true }).focus();
   await page.keyboard.type(text, { delay: 40 });
   await openReport(page);
@@ -175,12 +175,13 @@ test("le premier arrivé attend le second humain avant le rapport d'enquête", a
     await launchRace(host);
     const playerInput = player.getByLabel("Zone de frappe", { exact: true });
     await expect(playerInput).toBeEnabled({ timeout: 10000 });
-    const text = await host.getByRole("region", { name: "Texte de la course" }).innerText();
+    const text = await host.getByRole("region", { name: "Texte de la course" }).locator(".race-text-source").innerText();
     await host.getByLabel("Zone de frappe", { exact: true }).focus();
     await host.keyboard.type(text, { delay: 40 });
-    const result = host.getByRole("region", { name: "Tu as terminé 1er", exact: true });
-    await expect(result.getByRole("heading", { name: "Tu as terminé 1er", exact: true })).toBeVisible();
-    await expect(result).toContainText(/En attente de : second-e2e \(0\s*%\)/);
+    const result = host.getByRole("region", { name: "Ta course est close", exact: true });
+    await expect(result.getByRole("heading", { name: "Ta course est close", exact: true })).toBeVisible();
+    await expect(result.getByText("1er", { exact: true })).toBeVisible();
+    await expect(result.getByRole("link", { name: "La course continue : 1 coureur en piste", exact: true })).toBeVisible();
     await expect(host.getByRole("heading", { name: "Rapport d'enquête" })).toHaveCount(0);
     await expect(player.getByRole("heading", { name: "Rapport d'enquête" })).toHaveCount(0);
     await expect(playerInput).toBeEnabled();
@@ -201,7 +202,7 @@ test("BONUS-03 — annonce du bonus au joueur retardataire", async ({ page }) =>
   const track = page.getByRole("region", { name: "Piste de course" });
   const self = track.getByRole("listitem").filter({ has: page.getByText("toi", { exact: true }) });
   const bot = track.getByRole("listitem").filter({ has: page.getByText("bot", { exact: true }) });
-  const text = await page.getByRole("region", { name: "Texte de la course" }).innerText();
+  const text = await page.getByRole("region", { name: "Texte de la course" }).locator(".race-text-source").innerText();
   await page.getByLabel("Zone de frappe", { exact: true }).focus();
   await page.keyboard.type(text[0]);
   await expect(bot.getByText(/^[1-9]\d*\s*%$/)).toBeVisible();
@@ -210,7 +211,7 @@ test("BONUS-03 — annonce du bonus au joueur retardataire", async ({ page }) =>
   await expect(self.getByText(/^(?:a déclenché : )?(?:−3 mots|\+3 mots pour le meneur|Brouillard)$/))
     .toBeVisible({ timeout: 30000 });
   // Le joueur franchit ensuite lui-même 25 %, quelle que soit la modification de son texte.
-  const currentText = await page.getByRole("region", { name: "Texte de la course" }).innerText();
+  const currentText = await page.getByRole("region", { name: "Texte de la course" }).locator(".race-text-source").innerText();
   const position = Math.ceil(currentText.length * 0.26);
   await page.keyboard.type(currentText.slice(1, position), { delay: 100 });
   await expect(self.getByText(/^(?:2[6-9]|[3-9]\d|100)\s*%$/)).toBeVisible();
@@ -220,7 +221,7 @@ test("BONUS-03 — annonce du bonus au joueur retardataire", async ({ page }) =>
 test("coller et déposer ne font pas progresser le joueur", async ({ page }) => {
   test.setTimeout(60000);
   await startShortRace(page);
-  const text = await page.getByRole("region", { name: "Texte de la course" }).innerText();
+  const text = await page.getByRole("region", { name: "Texte de la course" }).locator(".race-text-source").innerText();
   const input = page.getByLabel("Zone de frappe", { exact: true });
   const prevented = await input.evaluate((element, text) => {
     const clipboardData = new DataTransfer();
@@ -236,7 +237,7 @@ test("coller et déposer ne font pas progresser le joueur", async ({ page }) => 
   // Une frappe suivante part toujours du premier caractère.
   await input.focus();
   await page.keyboard.type(text[0]);
-  await expect(page.getByRole("region", { name: "Texte de la course" }).locator("span").first()).toHaveClass(/text-cyan/);
+  await expect(page.getByRole("region", { name: "Texte de la course" }).locator(".race-letter").first()).toHaveClass(/text-cyan/);
 });
 
 test("abandon avec confirmation puis résultats immédiats", async ({ page }) => {
