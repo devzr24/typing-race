@@ -9,10 +9,17 @@ async function continueAsGuest(page: Page, pseudo = "invite-e2e") {
   await page.getByLabel("Pseudo temporaire").fill(pseudo);
   await page.getByRole("button", { name: "Continuer en invité" }).click();
   await expect(page).toHaveURL("/");
-  await expect(page.getByRole("banner").getByText("(invité)")).toBeVisible();
+  await page.getByRole("banner").getByRole("button", { name: pseudo, exact: true }).click();
+  const account = page.getByRole("region", { name: "Menu de compte", exact: true });
+  await expect(account.getByText("(invité)", { exact: true })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(account).toBeHidden();
 }
 
 async function registerHost(page: Page) {
+  // Chaque hôte a sa propre adresse de test, y compris lors des relances.
+  const octet = () => Math.floor(Math.random() * 254) + 1;
+  await page.setExtraHTTPHeaders({ "x-forwarded-for": `10.25.${octet()}.${octet()}` });
   await page.goto("/register");
   await page.getByLabel("Nom d'utilisateur", { exact: true }).fill(`hote-${crypto.randomUUID().slice(0, 18)}`);
   await page.getByLabel("Mot de passe", { exact: true }).fill("Password-e2e-123");

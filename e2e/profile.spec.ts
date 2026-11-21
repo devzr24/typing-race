@@ -31,21 +31,21 @@ test("profil modifié sans reconnexion puis historique d’une course", async ({
   await tabs.getByRole("link", { name: "Profil", exact: true }).click();
   await expect(tabs.getByRole("link", { name: "Profil", exact: true })).toHaveAttribute("aria-current", "page");
   const name = `joueur-${crypto.randomUUID().slice(0, 8)}`;
+  const accountButton = header.getByRole("button", { name, exact: true });
   await page.getByLabel("Pseudonyme d’affichage", { exact: true }).fill(name);
   await page.getByRole("button", { name: "Enregistrer le pseudonyme" }).click();
-  await expect(header.getByText(name, { exact: true })).toBeVisible();
+  await expect(accountButton).toBeVisible();
 
   const image = await sharp({ create: { width: 8, height: 6, channels: 3, background: "red" } }).png().toBuffer();
   await page.getByLabel("Photo de profil", { exact: true }).setInputFiles({
     name: "photo.png", mimeType: "image/png", buffer: image,
   });
   await page.getByRole("button", { name: "Téléverser la photo" }).click();
-  // L'en-tête contient aussi le logo de Kei : on cible l'avatar par son adresse.
-  const avatar = header.locator('img[src*="/api/avatars/"]');
+  const avatar = accountButton.locator("img");
   await expect(avatar).toHaveAttribute("src", /(?:\/|%2F)api(?:\/|%2F)avatars(?:\/|%2F)/);
   await expect.poll(() => avatar.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
   await page.reload();
-  await expect(header.getByText(name, { exact: true })).toBeVisible();
+  await expect(accountButton).toBeVisible();
 
   // Configuration de course courte identique au helper startShortRace de race.spec.ts.
   await page.goto("/");
