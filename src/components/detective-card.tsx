@@ -1,7 +1,6 @@
 "use client";
 
 import { Paperclip } from "lucide-react";
-import { motion, useMotionValue } from "motion/react";
 import Image from "next/image";
 import { useCallback, useEffect, useId, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { useI18n } from "@/i18n/client";
@@ -52,14 +51,12 @@ export function DetectiveCard(props: DetectiveCardProps) {
   } : props.data;
   const heading = useId();
   const stage = useRef<HTMLDivElement>(null);
+  const card = useRef<HTMLElement>(null);
   const [entered, setEntered] = useState(false);
-  const rotateX = useMotionValue(0);
-  const rotateY = useMotionValue(0);
   const resetTilt = useCallback(() => {
-    rotateX.set(0);
-    rotateY.set(0);
+    card.current?.style.removeProperty("transform");
     stage.current?.style.removeProperty("--detective-reflection-x");
-  }, [rotateX, rotateY]);
+  }, []);
   const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
   const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1 });
   const stats = [
@@ -94,14 +91,15 @@ export function DetectiveCard(props: DetectiveCardProps) {
     const bounds = event.currentTarget.getBoundingClientRect();
     const x = Math.min(1, Math.max(0, (event.clientX - bounds.left) / bounds.width));
     const y = Math.min(1, Math.max(0, (event.clientY - bounds.top) / bounds.height));
-    rotateX.set((0.5 - y) * 14);
-    rotateY.set((x - 0.5) * 18);
+    if (card.current) {
+      card.current.style.transform = `rotateX(${(0.5 - y) * 14}deg) rotateY(${(x - 0.5) * 18}deg)`;
+    }
     event.currentTarget.style.setProperty("--detective-reflection-x", `${(x - 0.5) * 60}%`);
   }
 
   return <div ref={stage} className="detective-stage mx-auto w-full max-w-md"
     data-editing={props.editing || undefined} onPointerMove={tilt} onPointerLeave={resetTilt} onPointerCancel={resetTilt}>
-    <motion.article aria-labelledby={heading} className="detective-tilt" style={{ rotateX, rotateY }}>
+    <article ref={card} aria-labelledby={heading} className="detective-tilt">
       <PaperCard tilt={0} className="detective-card space-y-4 p-4 break-words sm:p-6">
         <span aria-hidden="true" className="detective-reflection" />
         <header className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-b border-paper-ink/30 pb-3">
@@ -133,6 +131,6 @@ export function DetectiveCard(props: DetectiveCardProps) {
           {props.action}
         </footer>
       </PaperCard>
-    </motion.article>
+    </article>
   </div>;
 }
