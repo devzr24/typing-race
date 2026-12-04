@@ -155,7 +155,7 @@ INTERMEDIATE Doc Vega (Agence), EXPERT Onyx (Cercle), IMPOSSIBLE le Fantôme (Ce
 « Complice de … » (Cercle) et « Recrue de … » (Agence), numérotés. Les humains sont dans l'Agence.
 Monsieur Corbeau seulement au face-à-face sans bot du Cercle ; absent de la révélation (pas d'image
 de victoire/défaite, il ne court pas) ; le vainqueur humain est illustré par Kei `victoire`.
-Bangers chargée par `src/app/rooms/[code]/manga-font.ts` (jeton `font-manga`). Avec Effets coupés
+Bangers auto-hébergée (`public/fonts/`, `@font-face` de `src/app/globals.css`) (jeton `font-manga`). Avec Effets coupés
 ou mouvement réduit, le face-à-face se réduit au décompte. L'archive `/races/[id]` ne connaît pas le
 niveau des bots : icône générique et nom enregistré. Le sélecteur d'adversaire remplace le `<select>`
 « Niveau du bot » (sélecteurs e2e : bouton nommé « … bot <Niveau> … », « Lancer l'affaire »).

@@ -8,14 +8,13 @@ import { format } from "@/i18n/format";
 import { botCharacters, botImageId, characterImage } from "@/lib/bots/characters";
 import { RaceCountdown } from "./room-configuration";
 import { botDisplayName, type RoomSceneProps } from "./room-scene-parts";
-import { mangaFont } from "./manga-font";
 
 export function FaceOffScene(props: RoomSceneProps) {
   const { room } = props;
   const { locale, m } = useI18n();
   const characters = botCharacters(room.bots);
   const hasCercle = [...characters.values()].some((bot) => bot.camp === "cercle");
-  return <div className={`${mangaFont.variable} flex min-w-0 flex-col gap-4`}>
+  return <div className="flex min-w-0 flex-col gap-4">
     <header className="flex flex-wrap items-center justify-between gap-2">
       <h1 className="text-2xl font-semibold">{m.room.faceOff}</h1>
       <p className="font-mono text-sm text-mist">{format(m.room.title, { code: room.code })}</p>

@@ -4,7 +4,6 @@ import { format } from "@/i18n/format";
 import { getLocale, getMessages } from "@/i18n/server";
 import { chaseTextConfig } from "@/lib/home/chase-demo";
 import { loadRaceText } from "@/lib/text/load";
-import { mangaFont } from "@/app/rooms/[code]/manga-font";
 import { ThreadBriefingDesk } from "./briefing-desk";
 import { ThreadChapter } from "./chapter";
 import { ThreadChase } from "./chase-demo";
@@ -33,7 +32,7 @@ export async function HomeCaseThread() {
     { camp: "agence", name: m.characters.bourdon.name, icon: "/characters/bourdon-icone.webp" },
     { camp: "cercle", name: m.characters.onyx.name, icon: "/characters/onyx-icone.webp" },
   ] as const;
-  return <section id="affaire" aria-labelledby="home-thread-title" className={`${mangaFont.variable} home-thread`}>
+  return <section id="affaire" aria-labelledby="home-thread-title" className="home-thread">
     <div className="home-wrap">
       <div className="home-thread-line" aria-hidden="true">
         <div className="home-thread-fill" />

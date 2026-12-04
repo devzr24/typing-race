@@ -22,7 +22,6 @@ import { RoomDossier } from "./briefing-scene";
 import { botDisplayName, RoomTeam, RoomExit, type RoomSceneProps } from "./room-scene-parts";
 import { RoomInvitations } from "./room-invitations";
 import { OpponentPicker } from "./opponent-picker";
-import { mangaFont } from "./manga-font";
 import { rememberBots, revealOutcome } from "./reveal";
 import { adjacentRevealSteps, parseRevealStep, revealSteps, type RevealStep } from "./reveal-steps";
 import type { CreatedInvite, PublicInvite } from "@/lib/rooms/types";
@@ -78,7 +77,7 @@ export function RevealScene(props: RoomSceneProps & { invites: PublicInvite[]; c
   const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1 });
   const seconds = new Intl.NumberFormat(locale, { style: "unit", unit: "second", maximumFractionDigits: 1 });
   const winnerBot = bots.find((bot) => bot.id === outcome.winner?.id);
-  return <div className={mangaFont.variable + " reveal-scene flex min-w-0 flex-col gap-4"}>
+  return <div className="reveal-scene flex min-w-0 flex-col gap-4">
     <h1 id="reveal-title" ref={title} tabIndex={-1} className="scroll-mt-4 text-xl font-semibold">{m.room.revealSteps[step]}</h1>
     <StepNav label={m.room.revealSteps.label} active={step} onNavigate={followStep}
       items={revealSteps.map((value, index) => ({ value, label: m.room.revealSteps[value], number: new Intl.NumberFormat(locale).format(index + 1) }))} />
